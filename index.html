@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>أذكار الأوابين</title>
+    <meta
+      name="description"
+      content="تطبيق أذكار الأوابين الشامل: 136 باباً من الأذكار والأدعية بالتشكيل، مواقيت الصلاة وصلاة الضحى وقيام الليل بتوقيت ليبيا، منبّه الأيام البيض، السبحة الإلكترونية، وبوصلة القبلة."
+    />
+    <meta property="og:title" content="أذكار الأوابين" />
+    <meta
+      property="og:description"
+      content="تطبيق أذكار الأوابين الشامل: 136 باباً من الأذكار والأدعية بالتشكيل، مواقيت الصلاة وصلاة الضحى وقيام الليل بتوقيت ليبيا، منبّه الأيام البيض، السبحة الإلكترونية، وبوصلة القبلة."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#6B21A8" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('sakinah_adhkar_settings_v1');
+          var parsed = raw ? JSON.parse(raw) : {};
+          var theme = parsed.theme;
+          if (
+            theme === 'dark' ||
+            (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)
+          ) {
+            document.documentElement.classList.add('dark');
+          }
+          var colorMap = {
+            purple: ['#6B21A8', '#581C87', '#F3E8FF', '#2E1065', '#C084FC'],
+            blue: ['#1D4ED8', '#1E40AF', '#DBEAFE', '#172554', '#60A5FA'],
+            teal: ['#0F766E', '#115E59', '#CCFBF1', '#042F2E', '#2DD4BF'],
+            orange: ['#EA580C', '#C2410C', '#FFEDD5', '#431407', '#FB923C'],
+            red: ['#DC2626', '#B91C1C', '#FEE2E2', '#450A0A', '#F87171'],
+            pink: ['#DB2777', '#BE185D', '#FCE7F3', '#500724', '#F472B6'],
+          };
+          var c = colorMap[parsed.accentColor || 'purple'] || colorMap.purple;
+          var r = document.documentElement.style;
+          r.setProperty('--theme-primary', c[0]);
+          r.setProperty('--theme-primary-dark', c[1]);
+          r.setProperty('--theme-primary-soft', c[2]);
+          r.setProperty('--theme-primary-deep', c[3]);
+          r.setProperty('--theme-primary-light', c[4]);
+          var fontName = parsed.sacredFont === 'scheherazade' ? '"Scheherazade New"' : '"Amiri"';
+          r.setProperty('--font-sacred-active', fontName + ', Georgia, serif');
+          var lh = Number(parsed.lineHeightScale);
+          if (Number.isFinite(lh)) {
+            r.setProperty('--sacred-line-height', String(Math.min(2.9, Math.max(1.7, lh))));
+          }
+          var themeMeta = document.querySelector('meta[name="theme-color"]');
+          if (themeMeta) {
+            themeMeta.setAttribute('content', c[0]);
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-[#F7F8FA] text-[#111827] dark:bg-[#0D1117] dark:text-[#F1F5F9] antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

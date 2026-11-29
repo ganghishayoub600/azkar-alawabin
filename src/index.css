@@ -1,0 +1,479 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Tajawal", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sacred: "Amiri", Georgia, "Times New Roman", serif;
+}
+
+:root {
+  --theme-primary: #6B21A8;
+  --theme-primary-dark: #581C87;
+  --theme-primary-soft: #F3E8FF;
+  --theme-primary-deep: #2E1065;
+  --theme-primary-light: #C084FC;
+  --font-sacred-active: "Amiri", Georgia, "Times New Roman", serif;
+  --sacred-line-height: 2.25;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    overflow-x: clip;
+  }
+
+  .font-sacred {
+    font-family: var(--font-sacred-active);
+    font-feature-settings: "liga" 1, "calt" 1;
+  }
+
+  .sacred-reading-text {
+    font-family: var(--font-sacred-active);
+    line-height: var(--sacred-line-height);
+    font-feature-settings: "liga" 1, "calt" 1;
+  }
+}
+
+.theme-bg {
+  background-color: var(--theme-primary);
+}
+
+.theme-bg-dark {
+  background-color: var(--theme-primary-dark);
+}
+
+.theme-bg-soft {
+  background-color: var(--theme-primary-soft);
+}
+
+.dark .theme-bg-soft {
+  background-color: color-mix(in srgb, var(--theme-primary) 22%, #161C24);
+}
+
+.theme-text {
+  color: var(--theme-primary);
+}
+
+.dark .theme-text {
+  color: var(--theme-primary-light);
+}
+
+.theme-border {
+  border-color: var(--theme-primary);
+}
+
+.dark .theme-border {
+  border-color: var(--theme-primary-light);
+}
+
+.pt-safe-header {
+  padding-top: calc(1.5rem + env(safe-area-inset-top, 0px));
+}
+
+.pt-safe-compact {
+  padding-top: calc(1.25rem + env(safe-area-inset-top, 0px));
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pb-safe-main {
+  padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
+}
+
+.bottom-safe-toast {
+  bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ==========================================================================
+   CSS-Only Time-of-Day Atmospheric Backdrops (Main Adhkar Screen)
+   Harmonized with --theme-primary across all 6 themes & Light/Dark modes
+   ========================================================================== */
+
+@keyframes sky-orb-breathe {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.92;
+  }
+  50% {
+    transform: translate3d(0, -3px, 0) scale(1.05);
+    opacity: 1;
+  }
+}
+
+@keyframes sky-cloud-drift {
+  0% {
+    transform: translate3d(-16px, 0, 0);
+  }
+  50% {
+    transform: translate3d(18px, -2px, 0);
+  }
+  100% {
+    transform: translate3d(-16px, 0, 0);
+  }
+}
+
+@keyframes sky-star-twinkle {
+  0%, 100% {
+    opacity: 0.42;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+/* --- Layer A: Curved Header Sky Scene --- */
+
+.sky-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transition: opacity 700ms ease, background 700ms ease;
+}
+
+.sky-scene--fajr {
+  background:
+    radial-gradient(115% 85% at 50% 108%, rgba(251, 191, 152, 0.46) 0%, rgba(196, 134, 189, 0.28) 38%, transparent 72%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--theme-primary-deep) 78%, #0F172A) 0%,
+      color-mix(in srgb, var(--theme-primary) 72%, #312E81) 58%,
+      color-mix(in srgb, var(--theme-primary) 54%, #9D5C7E) 100%
+    );
+}
+
+.sky-scene--sunrise {
+  background:
+    radial-gradient(95% 85% at 22% 104%, rgba(254, 240, 138, 0.56) 0%, rgba(251, 146, 60, 0.42) 34%, rgba(244, 114, 182, 0.16) 64%, transparent 82%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--theme-primary) 80%, #1E3A5F) 0%,
+      color-mix(in srgb, var(--theme-primary) 62%, #B45309) 62%,
+      color-mix(in srgb, var(--theme-primary) 42%, #EA580C) 100%
+    );
+}
+
+.sky-scene--day {
+  background:
+    radial-gradient(85% 75% at 18% 8%, rgba(255, 255, 255, 0.24) 0%, rgba(224, 242, 254, 0.14) 42%, transparent 72%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--theme-primary) 86%, #0284C7) 0%,
+      color-mix(in srgb, var(--theme-primary) 92%, #38BDF8) 65%,
+      color-mix(in srgb, var(--theme-primary-dark) 88%, #0369A1) 100%
+    );
+}
+
+.sky-scene--sunset {
+  background:
+    radial-gradient(110% 88% at 76% 106%, rgba(253, 224, 71, 0.44) 0%, rgba(249, 115, 22, 0.52) 30%, rgba(190, 24, 93, 0.34) 60%, transparent 84%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--theme-primary-deep) 74%, #1E1B4B) 0%,
+      color-mix(in srgb, var(--theme-primary) 58%, #9A3412) 58%,
+      color-mix(in srgb, var(--theme-primary) 38%, #C2410C) 100%
+    );
+}
+
+.sky-scene--night {
+  background:
+    radial-gradient(90% 75% at 18% 18%, rgba(226, 232, 240, 0.16) 0%, transparent 56%),
+    radial-gradient(120% 70% at 50% 112%, color-mix(in srgb, var(--theme-primary-light) 22%, transparent) 0%, transparent 65%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--theme-primary-deep) 72%, #070B19) 0%,
+      color-mix(in srgb, var(--theme-primary-dark) 68%, #0F172A) 62%,
+      color-mix(in srgb, var(--theme-primary) 62%, #1E293B) 100%
+    );
+}
+
+/* Soft horizon haze right behind the mosque silhouette */
+.sky-horizon-glow {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: -26px;
+  height: 112px;
+  border-radius: 50%;
+  filter: blur(22px);
+  pointer-events: none;
+}
+
+.sky-horizon-glow--fajr {
+  background: radial-gradient(ellipse at center, rgba(253, 213, 177, 0.55) 0%, rgba(216, 180, 254, 0.22) 55%, transparent 78%);
+}
+
+.sky-horizon-glow--sunrise {
+  background: radial-gradient(ellipse at 28% 50%, rgba(254, 243, 199, 0.68) 0%, rgba(251, 146, 60, 0.34) 48%, transparent 76%);
+}
+
+.sky-horizon-glow--day {
+  background: radial-gradient(ellipse at 50% 60%, rgba(255, 255, 255, 0.24) 0%, rgba(186, 230, 253, 0.12) 50%, transparent 76%);
+}
+
+.sky-horizon-glow--sunset {
+  background: radial-gradient(ellipse at 74% 55%, rgba(253, 186, 116, 0.72) 0%, rgba(244, 63, 94, 0.34) 48%, transparent 78%);
+}
+
+.sky-horizon-glow--night {
+  background: radial-gradient(ellipse at center, rgba(148, 163, 184, 0.16) 0%, rgba(99, 102, 241, 0.12) 48%, transparent 76%);
+}
+
+/* Pure CSS Sun Disc + Soft Halo (Sunrise, Day, Sunset) */
+.sky-sun-orb {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  animation: sky-orb-breathe 9s ease-in-out infinite;
+}
+
+.sky-sun-orb--sunrise {
+  width: 76px;
+  height: 76px;
+  left: 14%;
+  bottom: 22px;
+  background: radial-gradient(circle, rgba(255, 251, 235, 0.92) 0%, rgba(253, 224, 71, 0.72) 45%, rgba(251, 146, 60, 0) 75%);
+  box-shadow: 0 0 42px 14px rgba(253, 224, 71, 0.36);
+}
+
+.sky-sun-orb--day {
+  width: 96px;
+  height: 96px;
+  left: 10%;
+  top: -18px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.42) 0%, rgba(254, 249, 195, 0.22) 45%, rgba(255, 255, 255, 0) 75%);
+  box-shadow: 0 0 48px 18px rgba(255, 255, 255, 0.16);
+}
+
+.sky-sun-orb--sunset {
+  width: 84px;
+  height: 84px;
+  right: 14%;
+  bottom: 16px;
+  background: radial-gradient(circle, rgba(255, 247, 237, 0.9) 0%, rgba(251, 146, 60, 0.74) 44%, rgba(244, 63, 94, 0) 76%);
+  box-shadow: 0 0 48px 16px rgba(251, 146, 60, 0.4);
+}
+
+/* Pure CSS Crescent Moon (Night & Fajr) */
+.sky-crescent {
+  position: absolute;
+  left: 16%;
+  top: 22px;
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  box-shadow: inset 10px -6px 0 0 rgba(254, 249, 195, 0.92);
+  filter: drop-shadow(0 0 12px rgba(254, 249, 195, 0.42));
+  transform: rotate(-16deg);
+  pointer-events: none;
+}
+
+.sky-crescent--fajr {
+  opacity: 0.52;
+  width: 24px;
+  height: 24px;
+  top: 24px;
+  box-shadow: inset 8px -5px 0 0 rgba(254, 243, 199, 0.85);
+}
+
+/* Pure CSS Twinkling Starfield (Night & Fajr) */
+.sky-stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sky-stars::before,
+.sky-stars::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2px;
+  height: 2px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.sky-stars::before {
+  box-shadow:
+    38px 26px 0 0 rgba(255, 255, 255, 0.8),
+    112px 18px 0 0.4px rgba(254, 249, 195, 0.75),
+    194px 42px 0 0 rgba(255, 255, 255, 0.65),
+    276px 20px 0 0.5px rgba(255, 255, 255, 0.82),
+    364px 36px 0 0 rgba(254, 249, 195, 0.7),
+    458px 16px 0 0.4px rgba(255, 255, 255, 0.78),
+    552px 44px 0 0 rgba(255, 255, 255, 0.65),
+    648px 24px 0 0.5px rgba(254, 249, 195, 0.82),
+    742px 38px 0 0 rgba(255, 255, 255, 0.72),
+    836px 20px 0 0 rgba(255, 255, 255, 0.76);
+  animation: sky-star-twinkle 5.5s ease-in-out infinite;
+}
+
+.sky-stars::after {
+  box-shadow:
+    74px 54px 0 0 rgba(255, 255, 255, 0.6),
+    158px 34px 0 0.3px rgba(255, 255, 255, 0.72),
+    236px 64px 0 0 rgba(254, 249, 195, 0.62),
+    318px 46px 0 0.3px rgba(255, 255, 255, 0.75),
+    414px 58px 0 0 rgba(255, 255, 255, 0.58),
+    508px 32px 0 0.4px rgba(254, 249, 195, 0.74),
+    604px 62px 0 0 rgba(255, 255, 255, 0.64),
+    696px 48px 0 0 rgba(255, 255, 255, 0.7),
+    792px 60px 0 0.3px rgba(254, 249, 195, 0.66),
+    884px 36px 0 0 rgba(255, 255, 255, 0.62);
+  animation: sky-star-twinkle 7.2s ease-in-out 1.8s infinite;
+}
+
+.sky-stars--fajr {
+  opacity: 0.45;
+}
+
+/* Pure CSS Gossamer Cloud Wisps (Sunrise, Day, Sunset) */
+.sky-cloud {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  filter: blur(12px);
+}
+
+.sky-cloud--primary {
+  top: 24px;
+  right: 12%;
+  width: 170px;
+  height: 36px;
+  animation: sky-cloud-drift 36s ease-in-out infinite;
+}
+
+.sky-cloud--secondary {
+  top: 66px;
+  left: 24%;
+  width: 136px;
+  height: 28px;
+  animation: sky-cloud-drift 48s ease-in-out infinite reverse;
+}
+
+.sky-cloud--sunrise {
+  background: linear-gradient(90deg, transparent, rgba(254, 243, 199, 0.26), rgba(253, 186, 116, 0.22), transparent);
+}
+
+.sky-cloud--day {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), rgba(240, 249, 255, 0.16), transparent);
+}
+
+.sky-cloud--sunset {
+  background: linear-gradient(90deg, transparent, rgba(254, 215, 170, 0.26), rgba(251, 113, 133, 0.2), transparent);
+}
+
+/* Subtle protective scrim so white header copy stays >= WCAG AA contrast */
+.sky-readability-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(15, 23, 42, 0.22) 0%,
+    rgba(15, 23, 42, 0.08) 52%,
+    rgba(15, 23, 42, 0.24) 100%
+  );
+}
+
+/* --- Layer B: Ambient Main Adhkar Page Canvas Wash --- */
+
+.page-atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  transition: background 700ms ease, opacity 700ms ease;
+}
+
+.page-atmosphere--fajr {
+  background:
+    radial-gradient(85% 42% at 50% 0%, rgba(167, 139, 250, 0.13) 0%, transparent 70%),
+    radial-gradient(70% 40% at 85% 32%, rgba(251, 191, 152, 0.12) 0%, transparent 72%);
+}
+
+.dark .page-atmosphere--fajr {
+  background:
+    radial-gradient(85% 45% at 50% 0%, rgba(139, 92, 246, 0.14) 0%, transparent 72%),
+    radial-gradient(70% 40% at 82% 30%, rgba(244, 114, 182, 0.08) 0%, transparent 74%);
+}
+
+.page-atmosphere--sunrise {
+  background:
+    radial-gradient(88% 46% at 22% 0%, rgba(251, 191, 36, 0.16) 0%, transparent 68%),
+    radial-gradient(76% 44% at 84% 28%, rgba(251, 146, 60, 0.11) 0%, transparent 74%);
+}
+
+.dark .page-atmosphere--sunrise {
+  background:
+    radial-gradient(88% 46% at 22% 0%, rgba(245, 158, 11, 0.13) 0%, transparent 70%),
+    radial-gradient(76% 44% at 84% 28%, rgba(234, 88, 12, 0.09) 0%, transparent 74%);
+}
+
+.page-atmosphere--day {
+  background:
+    radial-gradient(85% 42% at 18% 0%, rgba(56, 189, 248, 0.11) 0%, transparent 68%),
+    radial-gradient(72% 42% at 84% 34%, color-mix(in srgb, var(--theme-primary) 7%, transparent) 0%, transparent 74%);
+}
+
+.dark .page-atmosphere--day {
+  background:
+    radial-gradient(85% 42% at 18% 0%, rgba(56, 189, 248, 0.09) 0%, transparent 70%),
+    radial-gradient(72% 42% at 84% 34%, color-mix(in srgb, var(--theme-primary) 11%, transparent) 0%, transparent 74%);
+}
+
+.page-atmosphere--sunset {
+  background:
+    radial-gradient(92% 46% at 78% 0%, rgba(249, 115, 22, 0.15) 0%, transparent 68%),
+    radial-gradient(74% 44% at 20% 34%, rgba(244, 63, 94, 0.1) 0%, transparent 72%);
+}
+
+.dark .page-atmosphere--sunset {
+  background:
+    radial-gradient(92% 46% at 78% 0%, rgba(234, 88, 12, 0.15) 0%, transparent 70%),
+    radial-gradient(74% 44% at 20% 34%, rgba(190, 24, 93, 0.1) 0%, transparent 74%);
+}
+
+.page-atmosphere--night {
+  background:
+    radial-gradient(85% 44% at 20% 0%, rgba(99, 102, 241, 0.11) 0%, transparent 70%),
+    radial-gradient(76% 42% at 82% 36%, rgba(71, 85, 105, 0.1) 0%, transparent 74%);
+}
+
+.dark .page-atmosphere--night {
+  background:
+    radial-gradient(85% 44% at 20% 0%, rgba(99, 102, 241, 0.15) 0%, transparent 72%),
+    radial-gradient(76% 42% at 82% 36%, color-mix(in srgb, var(--theme-primary) 13%, transparent) 0%, transparent 76%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .sky-sun-orb,
+  .sky-cloud,
+  .sky-stars::before,
+  .sky-stars::after {
+    animation: none !important;
+  }
+}
+
