@@ -1,4 +1,4 @@
-import { memo, useMemo } from 'react';
+import { memo, useMemo, useState } from 'react';
 import {
   Bell,
   BellOff,
@@ -34,6 +34,7 @@ import {
   QiyamSchedule,
   WhiteDaysInfo,
 } from '../utils/libyaTime';
+import { NotificationPermStatus } from '../utils/nativeNotifications';
 import { formatDigits } from '../utils/themeAndDigits';
 import { LibyanCityPicker } from './LibyanCityPicker';
 import { MosqueHeaderBackdrop } from './MosqueHeaderBackdrop';
@@ -42,6 +43,7 @@ export interface PrayerViewProps {
   readonly now: Date;
   readonly useArabicDigits: boolean;
   readonly reminders: ReminderSettings;
+  readonly notificationPermission: NotificationPermStatus;
   readonly dailyPrayers: DailyPrayersSchedule;
   readonly duhaSchedule: DuhaSchedule;
   readonly qiyamSchedule: QiyamSchedule;
@@ -50,6 +52,11 @@ export interface PrayerViewProps {
   readonly resolvedQiyamHHMM: string;
   readonly onUpdateReminders: (patch: Partial<ReminderSettings>) => void;
   readonly onTogglePrayerAlert: (prayerId: PrayerId) => void;
+  readonly onToggleNotifications: (enabled: boolean) => Promise<{
+    enabled: boolean;
+    permission: NotificationPermStatus;
+    scheduledCount: number;
+  }>;
   readonly onTestDuhaAlarm: () => void;
   readonly onTestQiyamAlarm: () => void;
   readonly onTestWhiteDaysAlarm: () => void;
@@ -94,6 +101,7 @@ export const PrayerView = memo(function PrayerView({
   now,
   useArabicDigits,
   reminders,
+  notificationPermission,
   dailyPrayers,
   duhaSchedule,
   qiyamSchedule,
@@ -102,6 +110,7 @@ export const PrayerView = memo(function PrayerView({
   resolvedQiyamHHMM,
   onUpdateReminders,
   onTogglePrayerAlert,
+  onToggleNotifications,
   onTestDuhaAlarm,
   onTestQiyamAlarm,
   onTestWhiteDaysAlarm,
@@ -110,6 +119,8 @@ export const PrayerView = memo(function PrayerView({
   onTestFridayKahfAlarm,
   onNotify,
 }: Readonly<PrayerViewProps>) {
+  const [notifBusy, setNotifBusy] = useState(false);
+
   const d = (val: string | number) => formatDigits(val, useArabicDigits);
   const libyaParts = getLibyaDateParts(now);
   const dateKey = libyaParts.dateKey;
@@ -130,6 +141,25 @@ export const PrayerView = memo(function PrayerView({
   );
   const kahfTimeHHMM = reminders.fridayKahfTime || '11:00';
   const fridayKahfAlertTime12h = formatMinutesTo12h(parseHHMMToMinutes(kahfTimeHHMM));
+
+  const showEnableNotifCard =
+    notificationPermission !== 'unsupported' &&
+    (!reminders.notificationsEnabled || notificationPermission !== 'granted');
+
+  const handleEnableNotifications = async () => {
+    if (notifBusy) return;
+    setNotifBusy(true);
+    try {
+      const res = await onToggleNotifications(true);
+      if (res.enabled) {
+        onNotify('تم تشغيل الإشعارات بنجاح');
+      } else if (res.permission === 'denied') {
+        onNotify('تم رفض إذن الإشعارات — يمكنك السماح بها من إعدادات الجهاز');
+      }
+    } finally {
+      setNotifBusy(false);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -198,6 +228,38 @@ export const PrayerView = memo(function PrayerView({
       </header>
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-6">
+        {showEnableNotifCard && (
+          <section
+            aria-label="تشغيل إشعارات النظام"
+            className="rounded-2xl bg-app-surface dark:bg-app-surface-dark border border-slate-200/80 dark:border-slate-800 p-4 shadow-2xs flex flex-wrap items-center justify-between gap-3"
+          >
+            <div className="flex items-center gap-3 min-w-0 flex-1">
+              <div className="w-10 h-10 rounded-xl theme-bg-soft theme-text flex items-center justify-center shrink-0">
+                <BellRing className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                  تشغيل إشعارات النظام
+                </p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                  {notificationPermission === 'denied'
+                    ? 'إذن الإشعارات مرفوض في إعدادات الجهاز — اسمح بها لاستلام التنبيهات'
+                    : 'فعّل الإشعارات لتصلك تنبيهات الصلوات والأذكار في أوقاتها تلقائياً'}
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              disabled={notifBusy}
+              onClick={handleEnableNotifications}
+              className="min-h-[40px] px-4 rounded-xl theme-bg text-white text-xs font-bold whitespace-nowrap shrink-0 active:scale-95 transition-transform disabled:opacity-50"
+            >
+              تشغيل الإشعارات
+            </button>
+          </section>
+        )}
+
         {/* 6 Daily Prayers List with Interactive Bell Toggle */}
         <section aria-labelledby="six-prayers-heading" className="space-y-3">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">

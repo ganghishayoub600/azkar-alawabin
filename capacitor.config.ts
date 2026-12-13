@@ -1,3 +1,5 @@
+/// <reference types="@capacitor/local-notifications" />
+
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
@@ -16,6 +18,10 @@ const config: CapacitorConfig = {
       style: 'DARK',
       hidden: false,
       initialViewportFitValueHint: 'cover',
+    },
+    LocalNotifications: {
+      smallIcon: 'ic_stat_azkar',
+      iconColor: '#6B21A8',
     },
   },
 };

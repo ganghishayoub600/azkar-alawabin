@@ -36,9 +36,9 @@ import {
   UserSettings,
 } from '../hooks/useAdhkarStore';
 import {
-  getBrowserNotificationPermission,
-  requestBrowserNotificationPermission,
-} from '../utils/alarmAudio';
+  ExactAlarmStatus,
+  NotificationPermStatus,
+} from '../utils/nativeNotifications';
 import {
   formatMinutesTo12h,
   parseHHMMToMinutes,
@@ -58,8 +58,18 @@ import { ThemePickerSheet } from './ThemePickerSheet';
 export interface SettingsViewProps {
   readonly settings: UserSettings;
   readonly reminders: ReminderSettings;
+  readonly notificationPermission: NotificationPermStatus;
+  readonly exactAlarmStatus: ExactAlarmStatus;
+  readonly scheduledNotificationsCount: number;
   readonly onUpdateSettings: (patch: Partial<UserSettings>) => void;
   readonly onUpdateReminders: (patch: Partial<ReminderSettings>) => void;
+  readonly onToggleNotifications: (enabled: boolean) => Promise<{
+    enabled: boolean;
+    permission: NotificationPermStatus;
+    scheduledCount: number;
+  }>;
+  readonly onSendTestNotification: () => Promise<boolean>;
+  readonly onRequestExactAlarms: () => Promise<ExactAlarmStatus>;
   readonly onAddCustomReminder: (chapterId: string, timeHHMM: string, note?: string) => void;
   readonly onUpdateCustomReminder: (
     id: string,
@@ -89,8 +99,14 @@ const QUICK_TIME_PRESETS = [
 export const SettingsView = memo(function SettingsView({
   settings,
   reminders,
+  notificationPermission,
+  exactAlarmStatus,
+  scheduledNotificationsCount,
   onUpdateSettings,
   onUpdateReminders,
+  onToggleNotifications,
+  onSendTestNotification,
+  onRequestExactAlarms,
   onAddCustomReminder,
   onUpdateCustomReminder,
   onRemoveCustomReminder,
@@ -104,7 +120,7 @@ export const SettingsView = memo(function SettingsView({
   const [newTimeHHMM, setNewTimeHHMM] = useState<string>('21:00');
   const [newNote, setNewNote] = useState<string>('');
   const [chapterSearch, setChapterSearch] = useState<string>('');
-  const [notifPerm, setNotifPerm] = useState(getBrowserNotificationPermission);
+  const [notifBusy, setNotifBusy] = useState(false);
 
   useEffect(() => {
     if (!addReminderOpen) return;
@@ -137,11 +153,93 @@ export const SettingsView = memo(function SettingsView({
     });
   }, [chapterSearch]);
 
-  const handleRequestNotif = async () => {
-    const res = await requestBrowserNotificationPermission();
-    setNotifPerm(res);
-    if (res === 'granted') onNotify('تم تفعيل إشعارات المتصفح');
-    else if (res === 'denied') onNotify('إشعارات المتصفح مرفوضة في إعدادات الجهاز');
+  const isNotificationsActive =
+    reminders.notificationsEnabled && notificationPermission === 'granted';
+
+  const notifSubtitle = (() => {
+    if (isNotificationsActive) {
+      if (Capacitor.isNativePlatform()) {
+        return scheduledNotificationsCount > 0
+          ? `مفعّلة — ${formatArabicCount(
+              scheduledNotificationsCount,
+              'إشعار مجدول',
+              'إشعاران مجدولان',
+              'إشعارات مجدولة',
+              'إشعاراً مجدولاً',
+              settings.useArabicDigits
+            )} للأيام القادمة`
+          : 'مفعّلة — فعّل أي تنبيه للصلاة أو الأذكار للجدولة';
+      }
+      return 'مفعّلة ومسموح بها لإشعارات المتصفح';
+    }
+    if (notificationPermission === 'denied') {
+      return 'الإذن مرفوض — اسمح بالإشعارات للتطبيق من إعدادات الجهاز';
+    }
+    if (notificationPermission === 'unsupported') {
+      return 'هذا المتصفح لا يدعم إشعارات النظام';
+    }
+    return 'لتلقي تنبيهات الصلاة والأذكار وقيام الليل والأيام البيض حتى عند إغلاق التطبيق';
+  })();
+
+  const handleToggleSystemNotifications = async () => {
+    if (notifBusy) return;
+    if (notificationPermission === 'unsupported') {
+      onNotify('هذا المتصفح لا يدعم إشعارات النظام');
+      return;
+    }
+    setNotifBusy(true);
+    try {
+      const nextTarget = !isNotificationsActive;
+      const res = await onToggleNotifications(nextTarget);
+      if (!nextTarget) {
+        onNotify('تم إيقاف الإشعارات');
+      } else if (res.enabled) {
+        if (Capacitor.isNativePlatform()) {
+          onNotify(
+            res.scheduledCount > 0
+              ? `تم تشغيل الإشعارات (${formatArabicCount(
+                  res.scheduledCount,
+                  'إشعار مجدول',
+                  'إشعاران مجدولان',
+                  'إشعارات مجدولة',
+                  'إشعاراً مجدولاً',
+                  settings.useArabicDigits
+                )})`
+              : 'تم تشغيل الإشعارات'
+          );
+        } else {
+          onNotify('تم تفعيل إشعارات المتصفح');
+        }
+      } else if (res.permission === 'denied') {
+        onNotify('تم رفض إذن الإشعارات — يمكنك تفعيله من إعدادات الجهاز');
+      } else if (res.permission === 'unsupported') {
+        onNotify('هذا المتصفح لا يدعم إشعارات النظام');
+      }
+    } finally {
+      setNotifBusy(false);
+    }
+  };
+
+  const handleSendTestNotification = async () => {
+    const sent = await onSendTestNotification();
+    if (sent) {
+      onNotify(
+        Capacitor.isNativePlatform()
+          ? 'سيصل إشعار تجريبي خلال لحظات'
+          : 'تم إرسال إشعار تجريبي'
+      );
+    } else {
+      onNotify('تعذر إرسال الإشعار التجريبي — تأكد من منح إذن الإشعارات');
+    }
+  };
+
+  const handleRequestExactAlarms = async () => {
+    const status = await onRequestExactAlarms();
+    if (status === 'granted') {
+      onNotify('تم تفعيل التنبيهات الدقيقة لمواقيت الصلاة');
+    } else {
+      onNotify('اختر «السماح بضبط التنبيهات والتذكيرات» لتوقيت دقيق تماماً');
+    }
   };
 
   const handleSaveCustomReminder = (e: React.FormEvent) => {
@@ -294,7 +392,153 @@ export const SettingsView = memo(function SettingsView({
           </div>
         </section>
 
-        {/* 2. Custom Daily Adhkar Reminders Scheduler Card */}
+        {/* 2. System Notifications & Alarms Card */}
+        <section
+          aria-labelledby="notifications-settings-title"
+          className="rounded-2xl bg-app-surface dark:bg-app-surface-dark border border-slate-200/80 dark:border-slate-800 shadow-2xs overflow-hidden"
+        >
+          <div className="px-4 sm:px-5 pt-4 pb-2 flex items-center gap-2.5">
+            <Bell className="w-5 h-5 theme-text shrink-0" />
+            <h2
+              id="notifications-settings-title"
+              className="text-base font-bold text-slate-900 dark:text-slate-100"
+            >
+              الإشعارات والتنبيهات
+            </h2>
+          </div>
+
+          <div className="divide-y divide-slate-100 dark:divide-slate-800">
+            {/* Master Notifications Switch */}
+            <div className="min-h-[68px] px-4 sm:px-5 py-3.5 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="w-10 h-10 rounded-xl theme-bg-soft theme-text flex items-center justify-center shrink-0">
+                  <BellRing className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">
+                    تشغيل الإشعارات
+                  </p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed tabular-nums">
+                    {notifSubtitle}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                role="switch"
+                aria-checked={isNotificationsActive}
+                aria-label="تشغيل الإشعارات"
+                disabled={notifBusy || notificationPermission === 'unsupported'}
+                onClick={handleToggleSystemNotifications}
+                className={`relative w-12 h-7 rounded-full transition-colors shrink-0 disabled:opacity-50 ${
+                  isNotificationsActive ? 'theme-bg' : 'bg-slate-300 dark:bg-slate-700'
+                }`}
+              >
+                <span
+                  className={`absolute top-1 right-1 w-5 h-5 rounded-full bg-white shadow-xs transition-transform duration-200 ${
+                    isNotificationsActive ? '-translate-x-5' : 'translate-x-0'
+                  }`}
+                />
+              </button>
+            </div>
+
+            {/* Instant Test Notification */}
+            {isNotificationsActive && (
+              <div className="min-h-[64px] px-4 sm:px-5 py-3.5 flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <div className="w-10 h-10 rounded-xl theme-bg-soft theme-text flex items-center justify-center shrink-0">
+                    <Check className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">
+                      تجربة إشعار الآن
+                    </p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      إرسال إشعار تجريبي للتحقق من عمل التنبيهات على جهازك
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleSendTestNotification}
+                  className="min-h-[38px] px-3.5 rounded-xl theme-bg text-white text-xs font-bold whitespace-nowrap shrink-0 active:scale-95 transition-transform"
+                >
+                  تجربة
+                </button>
+              </div>
+            )}
+
+            {/* Android Exact Alarm Setting Helper */}
+            {Capacitor.isNativePlatform() &&
+              isNotificationsActive &&
+              exactAlarmStatus !== 'granted' &&
+              exactAlarmStatus !== 'unsupported' && (
+                <div className="min-h-[64px] px-4 sm:px-5 py-3.5 flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0">
+                      <Clock className="w-5 h-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">
+                        دقة مواقيت التنبيه
+                      </p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                        فعّل «التنبيهات والتذكيرات الدقيقة» لوصول إشعارات الصلاة والأذكار في الثانية المحددة
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleRequestExactAlarms}
+                    className="min-h-[38px] px-3.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold whitespace-nowrap shrink-0 transition-colors"
+                  >
+                    ضبط الدقة
+                  </button>
+                </div>
+              )}
+
+            {/* Alarm Sound Toggle */}
+            <div className="min-h-[64px] px-4 sm:px-5 py-3.5 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3.5">
+                <div className="w-10 h-10 rounded-xl theme-bg-soft theme-text flex items-center justify-center shrink-0">
+                  <Volume2 className="w-5 h-5" />
+                </div>
+                <div>
+                  <p className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">
+                    نغمة التنبيهات
+                  </p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    صوت الإشعار ونغمة تنبيهات الصلاة وقيام الليل والأذكار
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                role="switch"
+                aria-checked={reminders.soundEnabled}
+                aria-label="نغمة التنبيهات"
+                onClick={() =>
+                  onUpdateReminders({ soundEnabled: !reminders.soundEnabled })
+                }
+                className={`relative w-12 h-7 rounded-full transition-colors shrink-0 ${
+                  reminders.soundEnabled ? 'theme-bg' : 'bg-slate-300 dark:bg-slate-700'
+                }`}
+              >
+                <span
+                  className={`absolute top-1 right-1 w-5 h-5 rounded-full bg-white shadow-xs transition-transform duration-200 ${
+                    reminders.soundEnabled ? '-translate-x-5' : 'translate-x-0'
+                  }`}
+                />
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* 3. Custom Daily Adhkar Reminders Scheduler Card */}
         <section
           aria-labelledby="custom-adhkar-reminders-title"
           className="rounded-2xl bg-app-surface dark:bg-app-surface-dark border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 shadow-2xs space-y-4"
@@ -736,78 +980,6 @@ export const SettingsView = memo(function SettingsView({
                 />
               </button>
             </div>
-
-            {/* Alarm Sound Toggle */}
-            <div className="min-h-[64px] px-4 sm:px-5 py-3.5 flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-xl theme-bg-soft theme-text flex items-center justify-center shrink-0">
-                  <Volume2 className="w-5 h-5" />
-                </div>
-                <div>
-                  <p className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">
-                    نغمة التنبيهات
-                  </p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    نغمة هادئة لتنبيهات الأذكار والصلاة وقيام الليل والأيام البيض
-                  </p>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                role="switch"
-                aria-checked={reminders.soundEnabled}
-                aria-label="نغمة التنبيهات"
-                onClick={() =>
-                  onUpdateReminders({ soundEnabled: !reminders.soundEnabled })
-                }
-                className={`relative w-12 h-7 rounded-full transition-colors shrink-0 ${
-                  reminders.soundEnabled ? 'theme-bg' : 'bg-slate-300 dark:bg-slate-700'
-                }`}
-              >
-                <span
-                  className={`absolute top-1 right-1 w-5 h-5 rounded-full bg-white shadow-xs transition-transform duration-200 ${
-                    reminders.soundEnabled ? '-translate-x-5' : 'translate-x-0'
-                  }`}
-                />
-              </button>
-            </div>
-
-            {/* Browser Notifications (Web only) */}
-            {!Capacitor.isNativePlatform() && notifPerm !== 'unsupported' && (
-              <div className="min-h-[64px] px-4 sm:px-5 py-3.5 flex items-center justify-between gap-4">
-                <div className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-xl theme-bg-soft theme-text flex items-center justify-center shrink-0">
-                    <Bell className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <p className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">
-                      إشعارات المتصفح
-                    </p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      {notifPerm === 'granted'
-                        ? 'مفعّلة ومسموح بها'
-                        : 'لعرض تنبيهات الأذكار والصلاة وقيام الليل والأيام البيض'}
-                    </p>
-                  </div>
-                </div>
-
-                {notifPerm === 'granted' ? (
-                  <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-1">
-                    <Check className="w-4 h-4" />
-                    <span>مفعّلة</span>
-                  </span>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={handleRequestNotif}
-                    className="min-h-[38px] px-3.5 rounded-xl theme-bg text-white text-xs font-bold whitespace-nowrap"
-                  >
-                    تفعيل
-                  </button>
-                )}
-              </div>
-            )}
           </div>
         </section>
       </div>

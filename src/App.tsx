@@ -2,8 +2,9 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { AlarmAlertModal } from './components/AlarmAlertModal';
 import { BottomNavBar, MainTabId } from './components/BottomNavBar';
 import { HisnHomeView } from './components/HisnHomeView';
-import { HisnCategoryId } from './data/azkarData';
+import { HISN_CHAPTER_BY_ID, HisnCategoryId } from './data/azkarData';
 import { useAdhkarStore } from './hooks/useAdhkarStore';
+import { registerNotificationTapListener } from './utils/nativeNotifications';
 
 const PrayerView = lazy(() =>
   import('./components/PrayerView').then((m) => ({ default: m.PrayerView }))
@@ -189,6 +190,16 @@ export default function App(_props: Readonly<AppProps>) {
     navigateTab('tasbeeh');
   }, [navigateTab]);
 
+  useEffect(() => {
+    return registerNotificationTapListener((extra) => {
+      if (extra.chapterId && HISN_CHAPTER_BY_ID[extra.chapterId]) {
+        openChapter(extra.chapterId);
+      } else if (extra.tab === 'prayer') {
+        openPrayerTab();
+      }
+    });
+  }, [openChapter, openPrayerTab]);
+
   return (
     <div className="min-h-dvh flex flex-col bg-app-bg text-app-ink dark:bg-app-bg-dark dark:text-app-ink-dark transition-colors duration-200">
       {/* Main Active Screen */}
@@ -231,6 +242,7 @@ export default function App(_props: Readonly<AppProps>) {
                 now={store.now}
                 useArabicDigits={store.settings.useArabicDigits}
                 reminders={store.reminders}
+                notificationPermission={store.notificationPermission}
                 dailyPrayers={store.dailyPrayers}
                 duhaSchedule={store.duhaSchedule}
                 qiyamSchedule={store.qiyamSchedule}
@@ -239,6 +251,7 @@ export default function App(_props: Readonly<AppProps>) {
                 resolvedQiyamHHMM={store.resolvedQiyamHHMM}
                 onUpdateReminders={store.updateReminders}
                 onTogglePrayerAlert={store.togglePrayerAlert}
+                onToggleNotifications={store.setNotificationsEnabled}
                 onTestDuhaAlarm={store.testDuhaAlarm}
                 onTestQiyamAlarm={store.testQiyamAlarm}
                 onTestWhiteDaysAlarm={store.testWhiteDaysAlarm}
@@ -280,8 +293,14 @@ export default function App(_props: Readonly<AppProps>) {
               <SettingsView
                 settings={store.settings}
                 reminders={store.reminders}
+                notificationPermission={store.notificationPermission}
+                exactAlarmStatus={store.exactAlarmStatus}
+                scheduledNotificationsCount={store.scheduledNotificationsCount}
                 onUpdateSettings={store.updateSettings}
                 onUpdateReminders={store.updateReminders}
+                onToggleNotifications={store.setNotificationsEnabled}
+                onSendTestNotification={store.sendTestNotification}
+                onRequestExactAlarms={store.requestExactAlarms}
                 onAddCustomReminder={store.addCustomAdhkarReminder}
                 onUpdateCustomReminder={store.updateCustomAdhkarReminder}
                 onRemoveCustomReminder={store.removeCustomAdhkarReminder}

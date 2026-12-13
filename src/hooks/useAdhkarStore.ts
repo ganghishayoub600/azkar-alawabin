@@ -7,7 +7,22 @@ import {
   HISN_ITEM_BY_ID,
   TasbeehFormula,
 } from '../data/azkarData';
-import { playSereneChime, sendBrowserNotification } from '../utils/alarmAudio';
+import {
+  getBrowserNotificationPermission,
+  playSereneChime,
+  sendBrowserNotification,
+} from '../utils/alarmAudio';
+import {
+  cancelScheduledNativeNotifications,
+  checkExactAlarmSetting,
+  checkSystemNotificationPermission,
+  type ExactAlarmStatus,
+  type NotificationPermStatus,
+  openExactAlarmSettings,
+  requestSystemNotificationPermission,
+  sendTestSystemNotification,
+  syncNativeNotifications,
+} from '../utils/nativeNotifications';
 import {
   calculateLibyaDailyPrayers,
   calculateLibyaDuhaSchedule,
@@ -58,6 +73,7 @@ export interface CustomAdhkarReminder {
 
 export interface ReminderSettings {
   cityId: string;
+  notificationsEnabled: boolean;
   prayerAlerts: Record<PrayerId, boolean>;
   duhaEnabled: boolean;
   duhaMode: DuhaAlarmMode;
@@ -248,6 +264,7 @@ function sanitizeCustomReminders(raw: unknown): CustomAdhkarReminder[] {
 function getInitialReminders(): ReminderSettings {
   const defaults: ReminderSettings = {
     cityId: 'tripoli',
+    notificationsEnabled: false,
     prayerAlerts: {
       fajr: true,
       sunrise: false,
@@ -316,6 +333,7 @@ function getInitialReminders(): ReminderSettings {
     ...defaults,
     ...saved,
     cityId: validCityId,
+    notificationsEnabled: Boolean(saved.notificationsEnabled),
     duhaMode: validDuhaMode,
     duhaCustomTime: validDuhaCustomTime,
     qiyamMode: validQiyamMode,
@@ -474,6 +492,48 @@ export function useAdhkarStore(enableSecondTicker = true) {
   const [tasbeeh, setTasbeeh] = useState<TasbeehState>(getInitialTasbeeh);
   const [now, setNow] = useState<Date>(() => new Date());
   const [activeAlarm, setActiveAlarm] = useState<ActiveAlarm | null>(null);
+  const [notificationPermission, setNotificationPermission] = useState<NotificationPermStatus>(
+    () => {
+      if (Capacitor.isNativePlatform()) return 'prompt';
+      const browserPerm = getBrowserNotificationPermission();
+      if (browserPerm === 'granted') return 'granted';
+      if (browserPerm === 'denied') return 'denied';
+      if (browserPerm === 'default') return 'prompt';
+      return 'unsupported';
+    }
+  );
+  const [exactAlarmStatus, setExactAlarmStatus] = useState<ExactAlarmStatus>('unsupported');
+  const [scheduledNotificationsCount, setScheduledNotificationsCount] = useState<number>(0);
+
+  const activeAccentHex = useMemo(
+    () => (ACCENT_THEMES.find((t) => t.id === settings.accentColor) ?? ACCENT_THEMES[0]).primary,
+    [settings.accentColor]
+  );
+
+  // Check native/browser notification permission and exact-alarm status on mount & resume
+  useEffect(() => {
+    let active = true;
+    const refreshPermissions = async () => {
+      const [perm, exact] = await Promise.all([
+        checkSystemNotificationPermission(),
+        checkExactAlarmSetting(),
+      ]);
+      if (!active) return;
+      setNotificationPermission(perm);
+      setExactAlarmStatus(exact);
+    };
+    refreshPermissions();
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        refreshPermissions();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      active = false;
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, []);
 
   // Sync dark mode + 6-color CSS variables + native SystemBars icon contrast
   useEffect(() => {
@@ -613,15 +673,140 @@ export function useAdhkarStore(enableSecondTicker = true) {
         playSereneChime();
       }
       triggerHaptic([140, 90, 140, 90, 220], settings.hapticsEnabled);
-      if (!alarm.isTest) {
+      if (!Capacitor.isNativePlatform() && reminders.notificationsEnabled && !alarm.isTest) {
         sendBrowserNotification(
           formatDigits(alarm.title, settings.useArabicDigits),
           formatDigits(alarm.body, settings.useArabicDigits)
         );
       }
     },
-    [reminders.soundEnabled, settings.hapticsEnabled, settings.useArabicDigits]
+    [
+      reminders.notificationsEnabled,
+      reminders.soundEnabled,
+      settings.hapticsEnabled,
+      settings.useArabicDigits,
+    ]
   );
+
+  // Sync rolling 7-day scheduled native notifications (debounced) whenever settings/date/permission change
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    let active = true;
+
+    const runSync = async () => {
+      if (!reminders.notificationsEnabled || notificationPermission !== 'granted') {
+        await cancelScheduledNativeNotifications();
+        if (active) setScheduledNotificationsCount(0);
+        return;
+      }
+      const count = await syncNativeNotifications(reminders, {
+        useArabicDigits: settings.useArabicDigits,
+        accentHex: activeAccentHex,
+      });
+      if (active) {
+        setScheduledNotificationsCount(count);
+      }
+    };
+
+    const timerId = window.setTimeout(runSync, 350);
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible' && reminders.notificationsEnabled) {
+        runSync();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      active = false;
+      window.clearTimeout(timerId);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [
+    activeAccentHex,
+    exactAlarmStatus,
+    libyaParts.dateKey,
+    notificationPermission,
+    reminders,
+    settings.useArabicDigits,
+  ]);
+
+  const setNotificationsEnabled = useCallback(
+    async (
+      enabled: boolean
+    ): Promise<{
+      enabled: boolean;
+      permission: NotificationPermStatus;
+      scheduledCount: number;
+    }> => {
+      if (!enabled) {
+        setReminders((prev) => ({ ...prev, notificationsEnabled: false }));
+        await cancelScheduledNativeNotifications();
+        setScheduledNotificationsCount(0);
+        return {
+          enabled: false,
+          permission: notificationPermission,
+          scheduledCount: 0,
+        };
+      }
+
+      const perm = await requestSystemNotificationPermission();
+      setNotificationPermission(perm);
+
+      if (perm !== 'granted') {
+        setReminders((prev) => ({ ...prev, notificationsEnabled: false }));
+        await cancelScheduledNativeNotifications();
+        setScheduledNotificationsCount(0);
+        return { enabled: false, permission: perm, scheduledCount: 0 };
+      }
+
+      const nextReminders: ReminderSettings = {
+        ...reminders,
+        notificationsEnabled: true,
+      };
+      setReminders((prev) => ({ ...prev, notificationsEnabled: true }));
+
+      if (Capacitor.isNativePlatform()) {
+        const exact = await checkExactAlarmSetting();
+        setExactAlarmStatus(exact);
+        const count = await syncNativeNotifications(nextReminders, {
+          useArabicDigits: settings.useArabicDigits,
+          accentHex: activeAccentHex,
+        });
+        setScheduledNotificationsCount(count);
+        return { enabled: true, permission: perm, scheduledCount: count };
+      }
+
+      return { enabled: true, permission: perm, scheduledCount: 0 };
+    },
+    [activeAccentHex, notificationPermission, reminders, settings.useArabicDigits]
+  );
+
+  const sendTestNotification = useCallback(async (): Promise<boolean> => {
+    const perm = await requestSystemNotificationPermission();
+    setNotificationPermission(perm);
+    if (perm !== 'granted') return false;
+    return sendTestSystemNotification({
+      soundEnabled: reminders.soundEnabled,
+      accentHex: activeAccentHex,
+      useArabicDigits: settings.useArabicDigits,
+    });
+  }, [activeAccentHex, reminders.soundEnabled, settings.useArabicDigits]);
+
+  const requestExactAlarms = useCallback(async (): Promise<ExactAlarmStatus> => {
+    const status = await openExactAlarmSettings();
+    setExactAlarmStatus(status);
+    if (
+      status === 'granted' &&
+      reminders.notificationsEnabled &&
+      notificationPermission === 'granted'
+    ) {
+      const count = await syncNativeNotifications(reminders, {
+        useArabicDigits: settings.useArabicDigits,
+        accentHex: activeAccentHex,
+      });
+      setScheduledNotificationsCount(count);
+    }
+    return status;
+  }, [activeAccentHex, notificationPermission, reminders, settings.useArabicDigits]);
 
   // Check Libya alarms strictly once per minute change (or settings/city change) — never per second
   useEffect(() => {
@@ -1171,6 +1356,9 @@ export function useAdhkarStore(enableSecondTicker = true) {
     settings,
     reminders,
     activeAlarm,
+    notificationPermission,
+    exactAlarmStatus,
+    scheduledNotificationsCount,
     daily,
     favoriteChapterIds,
     tasbeeh,
@@ -1181,6 +1369,9 @@ export function useAdhkarStore(enableSecondTicker = true) {
     toggleFeedbackMuted,
     updateReminders,
     togglePrayerAlert,
+    setNotificationsEnabled,
+    sendTestNotification,
+    requestExactAlarms,
     dismissActiveAlarm,
     testDuhaAlarm,
     testQiyamAlarm,

@@ -327,6 +327,18 @@ export function parseHHMMToMinutes(hhmm: string): number {
   return ((Math.trunc(h) % 24) * 60 + (Math.trunc(m) % 60) + 1440) % 1440;
 }
 
+export function libyaMinutesToDate(
+  year: number,
+  month: number,
+  day: number,
+  minutesFromMidnight: number
+): Date {
+  const normalizedMin = ((Math.floor(minutesFromMidnight) % 1440) + 1440) % 1440;
+  const hour = Math.floor(normalizedMin / 60);
+  const minute = normalizedMin % 60;
+  return new Date(Date.UTC(year, month - 1, day, hour - LIBYA_UTC_OFFSET, minute, 0, 0));
+}
+
 export function formatLibyaClockNow(date: Date = new Date()): string {
   const parts = getLibyaDateParts(date);
   return formatLibyaTime12h(parts.hour, parts.minute);
