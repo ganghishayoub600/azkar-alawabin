@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   BookMarked,
@@ -45,6 +45,7 @@ import {
   WhiteDaysInfo,
 } from '../utils/libyaTime';
 import {
+  formatArabicCount,
   formatDigits,
   matchesArabicTokens,
   tokenizeArabicQuery,
@@ -54,6 +55,8 @@ import { DhikrReaderView } from './DhikrReaderView';
 import { MosqueHeaderBackdrop } from './MosqueHeaderBackdrop';
 import { ProgressRing } from './ProgressRing';
 import { HeaderSkyAtmosphere, PageTimeBackdrop } from './TimeOfDayBackdrop';
+
+type CategorySelection = HisnCategoryId | 'all' | null;
 
 export interface HisnHomeViewProps {
   readonly now: Date;
@@ -69,18 +72,20 @@ export interface HisnHomeViewProps {
   readonly duhaSchedule: DuhaSchedule;
   readonly qiyamSchedule: QiyamSchedule;
   readonly whiteDaysInfo: WhiteDaysInfo;
+  readonly selectedCategory: CategorySelection;
+  readonly openFavoritesOnCategory: boolean;
+  readonly selectedChapterId: string | null;
+  readonly onOpenCategory: (category: CategorySelection, favoritesFirst?: boolean) => void;
+  readonly onOpenChapter: (chapterId: string) => void;
+  readonly onGoBack: () => void;
   readonly onIncrementDhikr: (itemId: string) => void;
   readonly onResetDhikr: (itemId: string) => void;
   readonly onResetChapter: (chapterId: string) => void;
   readonly onToggleFavoriteChapter: (chapterId: string) => void;
   readonly onToggleFeedbackMuted: () => void;
-  readonly externalChapterId?: string | null;
-  readonly onClearExternalChapter?: () => void;
   readonly onOpenPrayerTab: () => void;
   readonly onNotify: (message: string) => void;
 }
-
-type CategorySelection = HisnCategoryId | 'all' | null;
 
 function getCategoryIcon(iconName: HisnCategory['iconName']) {
   switch (iconName) {
@@ -123,33 +128,22 @@ export const HisnHomeView = memo(function HisnHomeView({
   duhaSchedule,
   qiyamSchedule,
   whiteDaysInfo,
+  selectedCategory,
+  openFavoritesOnCategory,
+  selectedChapterId,
+  onOpenCategory,
+  onOpenChapter,
+  onGoBack,
   onIncrementDhikr,
   onResetDhikr,
   onResetChapter,
   onToggleFavoriteChapter,
   onToggleFeedbackMuted,
-  externalChapterId,
-  onClearExternalChapter,
   onOpenPrayerTab,
   onNotify,
 }: Readonly<HisnHomeViewProps>) {
-  const [selectedCategory, setSelectedCategory] = useState<CategorySelection>(null);
-  const [openFavoritesOnCategory, setOpenFavoritesOnCategory] = useState(false);
-  const [selectedChapterId, setSelectedChapterId] = useState<string | null>(null);
   const [homeQuery, setHomeQuery] = useState('');
   const [previewPhase, setPreviewPhase] = useState<TimeOfDayPhaseId | null>(null);
-
-  useEffect(() => {
-    if (!externalChapterId) return;
-    const targetChapter = HISN_CHAPTER_BY_ID[externalChapterId];
-    if (targetChapter) {
-      setSelectedCategory(targetChapter.categoryId);
-      setOpenFavoritesOnCategory(false);
-      setSelectedChapterId(targetChapter.id);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-    onClearExternalChapter?.();
-  }, [externalChapterId, onClearExternalChapter]);
 
   const d = (val: string | number) => formatDigits(val, useArabicDigits);
   const libyaParts = getLibyaDateParts(now);
@@ -199,18 +193,6 @@ export const HisnHomeView = memo(function HisnHomeView({
 
   const activeChapter = selectedChapterId ? HISN_CHAPTER_BY_ID[selectedChapterId] : null;
 
-  const openCategory = (cat: CategorySelection, favoritesFirst = false) => {
-    setSelectedCategory(cat);
-    setOpenFavoritesOnCategory(favoritesFirst);
-    setSelectedChapterId(null);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const openChapter = (chapterId: string) => {
-    setSelectedChapterId(chapterId);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
   // --- LEVEL 3: SINGLE-DHIKR READER VIEW (WITH COMPLETION CELEBRATION) ---
   if (activeChapter) {
     const parentCategoryTitle =
@@ -226,7 +208,7 @@ export const HisnHomeView = memo(function HisnHomeView({
         hapticsEnabled={hapticsEnabled}
         feedbackMuted={feedbackMuted}
         autoScrollNext={autoScrollNext}
-        onBack={() => setSelectedChapterId(null)}
+        onBack={onGoBack}
         onIncrementDhikr={onIncrementDhikr}
         onResetDhikr={onResetDhikr}
         onResetChapter={onResetChapter}
@@ -257,11 +239,8 @@ export const HisnHomeView = memo(function HisnHomeView({
         favoriteSet={favoriteSet}
         useArabicDigits={useArabicDigits}
         initialFavoritesOnly={openFavoritesOnCategory}
-        onBack={() => {
-          setSelectedCategory(null);
-          setOpenFavoritesOnCategory(false);
-        }}
-        onOpenChapter={openChapter}
+        onBack={onGoBack}
+        onOpenChapter={onOpenChapter}
         onToggleFavoriteChapter={onToggleFavoriteChapter}
         onNotify={onNotify}
       />
@@ -412,7 +391,7 @@ export const HisnHomeView = memo(function HisnHomeView({
                     >
                       <button
                         type="button"
-                        onClick={() => openChapter(chapter.id)}
+                        onClick={() => onOpenChapter(chapter.id)}
                         className="flex-1 min-h-[60px] px-4 py-3 text-right min-w-0"
                       >
                         <p className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">
@@ -420,8 +399,14 @@ export const HisnHomeView = memo(function HisnHomeView({
                         </p>
                         <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                           {HISN_CATEGORY_BY_ID[chapter.categoryId]?.title} ·{' '}
-                          {d(chapter.items.length)}{' '}
-                          {chapter.items.length === 1 ? 'ذكر' : 'أذكار'}
+                          {formatArabicCount(
+                            chapter.items.length,
+                            'ذكر',
+                            'ذكران',
+                            'أذكار',
+                            'ذكراً',
+                            useArabicDigits
+                          )}
                         </p>
                       </button>
                       <button
@@ -449,7 +434,7 @@ export const HisnHomeView = memo(function HisnHomeView({
               <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar py-1">
                 <button
                   type="button"
-                  onClick={() => openChapter('dn-2-morning')}
+                  onClick={() => onOpenChapter('dn-2-morning')}
                   className="shrink-0 min-h-[40px] flex items-center gap-2 bg-app-surface dark:bg-app-surface-dark border border-slate-200/80 dark:border-slate-800 rounded-full px-4 py-2 shadow-2xs active:scale-95 transition-transform"
                 >
                   <Sun className="w-[17px] h-[17px] theme-text shrink-0" />
@@ -460,7 +445,7 @@ export const HisnHomeView = memo(function HisnHomeView({
 
                 <button
                   type="button"
-                  onClick={() => openChapter('dn-3-evening')}
+                  onClick={() => onOpenChapter('dn-3-evening')}
                   className="shrink-0 min-h-[40px] flex items-center gap-2 bg-app-surface dark:bg-app-surface-dark border border-slate-200/80 dark:border-slate-800 rounded-full px-4 py-2 shadow-2xs active:scale-95 transition-transform"
                 >
                   <MoonStar className="w-[17px] h-[17px] theme-text shrink-0" />
@@ -471,7 +456,7 @@ export const HisnHomeView = memo(function HisnHomeView({
 
                 <button
                   type="button"
-                  onClick={() => openChapter('dn-4-sleep')}
+                  onClick={() => onOpenChapter('dn-4-sleep')}
                   className="shrink-0 min-h-[40px] flex items-center gap-2 bg-app-surface dark:bg-app-surface-dark border border-slate-200/80 dark:border-slate-800 rounded-full px-4 py-2 shadow-2xs active:scale-95 transition-transform"
                 >
                   <Moon className="w-[17px] h-[17px] theme-text shrink-0" />
@@ -482,7 +467,7 @@ export const HisnHomeView = memo(function HisnHomeView({
 
                 <button
                   type="button"
-                  onClick={() => openChapter('wp-16-after-salam')}
+                  onClick={() => onOpenChapter('wp-16-after-salam')}
                   className="shrink-0 min-h-[40px] flex items-center gap-2 bg-app-surface dark:bg-app-surface-dark border border-slate-200/80 dark:border-slate-800 rounded-full px-4 py-2 shadow-2xs active:scale-95 transition-transform"
                 >
                   <BookOpen className="w-[17px] h-[17px] theme-text shrink-0" />
@@ -493,7 +478,7 @@ export const HisnHomeView = memo(function HisnHomeView({
 
                 <button
                   type="button"
-                  onClick={() => openCategory('all', true)}
+                  onClick={() => onOpenCategory('all', true)}
                   className="shrink-0 min-h-[40px] flex items-center gap-2 bg-app-surface dark:bg-app-surface-dark border border-slate-200/80 dark:border-slate-800 rounded-full px-4 py-2 shadow-2xs active:scale-95 transition-transform"
                 >
                   <Heart className="w-[17px] h-[17px] fill-rose-500 text-rose-500 shrink-0" />
@@ -511,11 +496,19 @@ export const HisnHomeView = memo(function HisnHomeView({
                   id="hisn-categories-title"
                   className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 tabular-nums"
                 >
-                  أقسام الأذكار · {d(ALL_HISN_CHAPTERS.length)} باباً
+                  أقسام الأذكار ·{' '}
+                  {formatArabicCount(
+                    ALL_HISN_CHAPTERS.length,
+                    'باب',
+                    'بابان',
+                    'أبواب',
+                    'باباً',
+                    useArabicDigits
+                  )}
                 </h2>
                 <button
                   type="button"
-                  onClick={() => openCategory('all', false)}
+                  onClick={() => onOpenCategory('all', false)}
                   className="text-xs font-bold theme-text hover:underline"
                 >
                   عرض الكل
@@ -526,7 +519,7 @@ export const HisnHomeView = memo(function HisnHomeView({
                 {/* Featured Full-Width All Adhkar Card */}
                 <button
                   type="button"
-                  onClick={() => openCategory('all', false)}
+                  onClick={() => onOpenCategory('all', false)}
                   className="col-span-2 md:col-span-3 lg:col-span-4 rounded-2xl theme-bg text-white p-4 sm:p-5 text-right shadow-sm hover:opacity-95 active:scale-[0.98] transition-all flex items-center justify-between gap-3"
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
@@ -538,7 +531,15 @@ export const HisnHomeView = memo(function HisnHomeView({
                         جميع الأذكار
                       </h3>
                       <p className="text-xs text-white/80 mt-0.5 tabular-nums">
-                        {d(ALL_HISN_CHAPTERS.length)} · المفضلة {d(favoriteChapterIds.length)}
+                        {formatArabicCount(
+                          ALL_HISN_CHAPTERS.length,
+                          'باب',
+                          'بابان',
+                          'أبواب',
+                          'باباً',
+                          useArabicDigits
+                        )}{' '}
+                        · المفضلة {d(favoriteChapterIds.length)}
                       </p>
                     </div>
                   </div>
@@ -552,7 +553,7 @@ export const HisnHomeView = memo(function HisnHomeView({
                     <button
                       key={category.id}
                       type="button"
-                      onClick={() => openCategory(category.id, false)}
+                      onClick={() => onOpenCategory(category.id, false)}
                       className="group rounded-2xl bg-app-surface dark:bg-app-surface-dark border border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 p-4 text-right shadow-2xs active:scale-[0.98] transition-all flex flex-col justify-between min-h-[120px]"
                     >
                       <div className="flex items-center justify-between gap-2">
@@ -568,7 +569,14 @@ export const HisnHomeView = memo(function HisnHomeView({
                           {category.title}
                         </h3>
                         <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
-                          {d(category.chapters.length)} باباً
+                          {formatArabicCount(
+                            category.chapters.length,
+                            'باب',
+                            'بابان',
+                            'أبواب',
+                            'باباً',
+                            useArabicDigits
+                          )}
                         </p>
                       </div>
                     </button>

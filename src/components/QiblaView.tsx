@@ -124,6 +124,10 @@ export const QiblaView = memo(function QiblaView({
         setSensorActive(true);
       }
 
+      if (rafId === null && isMounted) {
+        rafId = window.requestAnimationFrame(animateCompass);
+      }
+
       // Measure high-frequency raw jitter to detect magnetic interference / calibration need
       if (prevRawHeadingRef.current !== null) {
         const rawStep = Math.abs(shortestAngleDelta(prevRawHeadingRef.current, normalized));
@@ -246,7 +250,6 @@ export const QiblaView = memo(function QiblaView({
       true
     );
     window.addEventListener('deviceorientation', handleFallbackOrientation, true);
-    rafId = window.requestAnimationFrame(animateCompass);
 
     return () => {
       isMounted = false;
@@ -326,8 +329,7 @@ export const QiblaView = memo(function QiblaView({
       try {
         const res = await DeviceOrient.requestPermission();
         if (res === 'granted') {
-          setSensorActive(true);
-          onNotify('تم تفعيل حساس البوصلة');
+          onNotify('تم تفعيل حساس البوصلة — حرّك الهاتف قليلاً للقراءة');
         } else {
           onNotify('لم يتم السماح بحساس البوصلة');
         }
@@ -435,7 +437,6 @@ export const QiblaView = memo(function QiblaView({
                   ref={compassSvgRef}
                   viewBox="0 0 280 280"
                   className="w-full h-full will-change-transform"
-                  style={{ transform: `rotate(${-cumulativeHeadingRef.current}deg)` }}
                 >
                   {/* Outer Circle */}
                   <circle
@@ -652,7 +653,8 @@ export const QiblaView = memo(function QiblaView({
                 className="text-xs font-bold text-slate-900 dark:text-slate-100 tabular-nums"
                 dir="ltr"
               >
-                {d(coords.lat.toFixed(4))}° N, {d(coords.lng.toFixed(4))}° E
+                {d(Math.abs(coords.lat).toFixed(4))}° {coords.lat >= 0 ? 'N' : 'S'},{' '}
+                {d(Math.abs(coords.lng).toFixed(4))}° {coords.lng >= 0 ? 'E' : 'W'}
               </p>
             </div>
           </div>
@@ -682,7 +684,7 @@ export const QiblaView = memo(function QiblaView({
       {/* Compass Calibration Guide Modal */}
       {showCalibrationModal && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 pb-safe bg-black/50 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           onClick={() => setShowCalibrationModal(false)}

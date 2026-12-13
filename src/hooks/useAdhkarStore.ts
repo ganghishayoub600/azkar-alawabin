@@ -1,3 +1,4 @@
+import { Capacitor, SystemBars, SystemBarsStyle, SystemBarType } from '@capacitor/core';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   DAILY_ESSENTIAL_ITEMS,
@@ -474,7 +475,7 @@ export function useAdhkarStore(enableSecondTicker = true) {
   const [now, setNow] = useState<Date>(() => new Date());
   const [activeAlarm, setActiveAlarm] = useState<ActiveAlarm | null>(null);
 
-  // Sync dark mode + 6-color CSS variables
+  // Sync dark mode + 6-color CSS variables + native SystemBars icon contrast
   useEffect(() => {
     const root = document.documentElement;
     if (settings.theme === 'dark') {
@@ -484,6 +485,18 @@ export function useAdhkarStore(enableSecondTicker = true) {
     }
     applyAccentTheme(settings.accentColor);
     applySacredTypography(settings.sacredFont, settings.lineHeightScale);
+
+    if (Capacitor.isNativePlatform()) {
+      SystemBars.setStyle({
+        bar: SystemBarType.StatusBar,
+        style: SystemBarsStyle.Dark,
+      }).catch(() => {});
+      SystemBars.setStyle({
+        bar: SystemBarType.NavigationBar,
+        style: settings.theme === 'dark' ? SystemBarsStyle.Dark : SystemBarsStyle.Light,
+      }).catch(() => {});
+    }
+
     try {
       localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(settings));
     } catch {
@@ -684,8 +697,9 @@ export function useAdhkarStore(enableSecondTicker = true) {
     if (reminders.whiteDaysEnabled) {
       if (reminders.whiteDaysNotifyEve && whiteDaysInfo.isTodayEveOfWhiteDays) {
         const eveTargetMin = parseHHMMToMinutes(reminders.whiteDaysEveTime);
-        if (nowMin === eveTargetMin && !hasFired('white_days_eve')) {
-          markFired('white_days_eve');
+        const eveFireKey = `white_days_eve_${reminders.whiteDaysEveTime}`;
+        if (nowMin === eveTargetMin && !hasFired(eveFireKey)) {
+          markFired(eveFireKey);
           fireAlarm({
             kind: 'white_days',
             title: 'تذكير بصيام الأيام البيض غداً',
@@ -697,8 +711,9 @@ export function useAdhkarStore(enableSecondTicker = true) {
 
       if (reminders.whiteDaysNotifyDays && whiteDaysInfo.isTodayWhiteDay) {
         const morningTargetMin = parseHHMMToMinutes(reminders.whiteDaysMorningTime);
-        if (nowMin === morningTargetMin && !hasFired('white_days_day')) {
-          markFired('white_days_day');
+        const dayFireKey = `white_days_day_${reminders.whiteDaysMorningTime}`;
+        if (nowMin === morningTargetMin && !hasFired(dayFireKey)) {
+          markFired(dayFireKey);
           fireAlarm({
             kind: 'white_days',
             title: whiteDaysInfo.headline,
@@ -1102,7 +1117,7 @@ export function useAdhkarStore(enableSecondTicker = true) {
     const trimmed = text.trim();
     if (!trimmed) return;
     const newFormula: TasbeehFormula = {
-      id: `custom-${Date.now()}`,
+      id: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       text: trimmed,
       virtue: 'ذكر مضاف شخصياً للسبحة.',
       defaultTarget: 33,

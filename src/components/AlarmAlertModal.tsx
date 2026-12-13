@@ -70,7 +70,7 @@ export const AlarmAlertModal = memo(function AlarmAlertModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-black/55 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 pb-safe bg-black/55 backdrop-blur-xs"
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="alarm-alert-title"

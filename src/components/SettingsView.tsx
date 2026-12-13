@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core';
 import React, { memo, useEffect, useMemo, useState } from 'react';
 import {
   AlignJustify,
@@ -44,6 +45,7 @@ import {
 } from '../utils/libyaTime';
 import {
   ACCENT_THEMES,
+  formatArabicCount,
   formatDigits,
   matchesArabicTokens,
   SACRED_FONT_OPTIONS,
@@ -771,8 +773,8 @@ export const SettingsView = memo(function SettingsView({
               </button>
             </div>
 
-            {/* Browser Notifications */}
-            {notifPerm !== 'unsupported' && (
+            {/* Browser Notifications (Web only) */}
+            {!Capacitor.isNativePlatform() && notifPerm !== 'unsupported' && (
               <div className="min-h-[64px] px-4 sm:px-5 py-3.5 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3.5">
                   <div className="w-10 h-10 rounded-xl theme-bg-soft theme-text flex items-center justify-center shrink-0">
@@ -947,8 +949,18 @@ export const SettingsView = memo(function SettingsView({
                     value={chapterSearch}
                     onChange={(e) => setChapterSearch(e.target.value)}
                     placeholder="ابحث في جميع أبواب الأذكار..."
-                    className="w-full min-h-[42px] pr-10 pl-3 rounded-xl bg-app-inset dark:bg-app-inset-dark border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-slate-400 dark:focus:border-slate-500"
+                    className="w-full min-h-[42px] pr-10 pl-10 rounded-xl bg-app-inset dark:bg-app-inset-dark border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-slate-400 dark:focus:border-slate-500"
                   />
+                  {chapterSearch && (
+                    <button
+                      type="button"
+                      onClick={() => setChapterSearch('')}
+                      aria-label="مسح البحث"
+                      className="absolute left-1.5 top-1/2 -translate-y-1/2 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  )}
                 </div>
 
                 <div className="max-h-44 overflow-y-auto rounded-2xl border border-slate-200/80 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">
@@ -988,8 +1000,15 @@ export const SettingsView = memo(function SettingsView({
                                 {chapter.title}
                               </p>
                               <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                                {catTitle} · {d(chapter.items.length)}{' '}
-                                {chapter.items.length === 1 ? 'ذكر' : 'أذكار'}
+                                {catTitle} ·{' '}
+                                {formatArabicCount(
+                                  chapter.items.length,
+                                  'ذكر',
+                                  'ذكران',
+                                  'أذكار',
+                                  'ذكراً',
+                                  settings.useArabicDigits
+                                )}
                               </p>
                             </div>
                           </div>
@@ -1022,7 +1041,7 @@ export const SettingsView = memo(function SettingsView({
             </div>
 
             {/* Footer Submit Button */}
-            <div className="p-4 border-t border-slate-100 dark:border-slate-800 shrink-0">
+            <div className="px-4 pt-4 pb-safe-sheet border-t border-slate-100 dark:border-slate-800 shrink-0">
               <button
                 type="submit"
                 className="w-full min-h-[48px] rounded-2xl theme-bg text-white text-sm font-bold shadow-sm hover:opacity-95 active:scale-[0.99] transition-all"

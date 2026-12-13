@@ -46,7 +46,7 @@ export const ThemePickerSheet = memo(function ThemePickerSheet({
       onClick={onClose}
     >
       <section
-        className="w-full max-w-md rounded-t-3xl sm:rounded-3xl bg-app-surface dark:bg-app-surface-dark border border-slate-200 dark:border-slate-800 px-5 pt-3 pb-7 shadow-2xl flex flex-col"
+        className="w-full max-w-md rounded-t-3xl sm:rounded-3xl bg-app-surface dark:bg-app-surface-dark border border-slate-200 dark:border-slate-800 px-5 pt-3 pb-safe-sheet shadow-2xl flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Drag Handle */}

@@ -160,3 +160,20 @@ export function matchesArabicTokens(normalizedHaystack: string, tokens: string[]
   }
   return true;
 }
+
+export function formatArabicCount(
+  count: number,
+  singular: string,
+  dual: string,
+  plural3to10: string,
+  singularAccusative: string,
+  useArabicDigits: boolean
+): string {
+  const safe = Math.max(0, Math.floor(count));
+  const d = (val: string | number) => formatDigits(val, useArabicDigits);
+  if (safe === 1) return `${d(1)} ${singular}`;
+  if (safe === 2) return dual;
+  if (safe >= 3 && safe <= 10) return `${d(safe)} ${plural3to10}`;
+  if (safe >= 11) return `${d(safe)} ${singularAccusative}`;
+  return `${d(0)} ${singular}`;
+}

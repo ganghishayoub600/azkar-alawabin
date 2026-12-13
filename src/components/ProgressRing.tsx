@@ -22,7 +22,7 @@ export const ProgressRing = memo(function ProgressRing({
   children,
 }: Readonly<ProgressRingProps>) {
   const gradientId = useId();
-  const clamped = Math.min(1, Math.max(0, progress));
+  const clamped = Number.isFinite(progress) ? Math.min(1, Math.max(0, progress)) : 0;
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference * (1 - clamped);

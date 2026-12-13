@@ -87,7 +87,7 @@ export const DhikrCompletionView = memo(function DhikrCompletionView({
               تقبّل الله طاعتك!
             </h2>
             <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 leading-relaxed">
-              أتممت جميع {chapterTitle} بنجاح.
+              أتممت «{chapterTitle}» بنجاح.
             </p>
           </div>
 

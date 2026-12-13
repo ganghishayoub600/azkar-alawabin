@@ -235,11 +235,19 @@ export const DhikrReaderView = memo(function DhikrReaderView({
     }
 
     if (autoScrollNext) {
-      const firstUncompletedIdx = chapter.items.findIndex(
-        (candidate) =>
-          candidate.id !== activeItem.id && (counts[candidate.id] ?? 0) < candidate.count
+      const nextAfter = chapter.items.findIndex(
+        (candidate, idx) =>
+          idx > safeIndex &&
+          candidate.id !== activeItem.id &&
+          (counts[candidate.id] ?? 0) < candidate.count
       );
-      const nextIdx = safeIndex + 1 < totalItems ? safeIndex + 1 : firstUncompletedIdx;
+      const nextBefore = chapter.items.findIndex(
+        (candidate, idx) =>
+          idx < safeIndex &&
+          candidate.id !== activeItem.id &&
+          (counts[candidate.id] ?? 0) < candidate.count
+      );
+      const nextIdx = nextAfter >= 0 ? nextAfter : nextBefore;
       if (nextIdx >= 0 && nextIdx !== safeIndex) {
         clearActionTimers();
         autoAdvanceTimerRef.current = window.setTimeout(() => {
@@ -279,8 +287,10 @@ export const DhikrReaderView = memo(function DhikrReaderView({
       try {
         await navigator.share({ title: chapter.title, text });
         return;
-      } catch {
-        // User cancelled or blocked — fall back to copy
+      } catch (err) {
+        if (err instanceof Error && err.name === 'AbortError') {
+          return;
+        }
       }
     }
     await handleCopyItem(item);
@@ -288,6 +298,9 @@ export const DhikrReaderView = memo(function DhikrReaderView({
 
   const isFirst = safeIndex === 0;
   const isLast = safeIndex === totalItems - 1;
+  const remainingUncompletedIdx = chapter.items.findIndex(
+    (item, idx) => idx !== safeIndex && (counts[item.id] ?? 0) < item.count
+  );
 
   return (
     <div className="space-y-5">
@@ -512,11 +525,15 @@ export const DhikrReaderView = memo(function DhikrReaderView({
               <div
                 className="flex items-center gap-1.5 shrink-0"
                 onClick={(e) => e.stopPropagation()}
+                onKeyDown={(e) => e.stopPropagation()}
               >
                 {currentCount > 0 && (
                   <button
                     type="button"
-                    onClick={() => onResetDhikr(activeItem.id)}
+                    onClick={() => {
+                      clearActionTimers();
+                      onResetDhikr(activeItem.id);
+                    }}
                     aria-label="إعادة العداد"
                     title="إعادة العداد"
                     className="w-9 h-9 flex items-center justify-center rounded-xl bg-app-inset dark:bg-app-inset-dark text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
@@ -578,30 +595,34 @@ export const DhikrReaderView = memo(function DhikrReaderView({
           </button>
 
           {isLast ? (
-            <button
-              type="button"
-              disabled={!allItemsCompleted}
-              onClick={() => {
-                if (allItemsCompleted) setShowCompletion(true);
-              }}
-              className={`flex-1 min-h-[48px] py-3 px-4 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all ${
-                allItemsCompleted
-                  ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm active:scale-[0.98]'
-                  : 'bg-slate-100 dark:bg-slate-800/80 text-slate-400 dark:text-slate-500 opacity-60 cursor-not-allowed'
-              }`}
-            >
-              {allItemsCompleted ? (
-                <>
-                  <span>عرض التهنئة</span>
-                  <Check className="w-4 h-4" />
-                </>
-              ) : (
-                <>
-                  <span>الذكر التالي</span>
-                  <ArrowLeft className="w-4 h-4" />
-                </>
-              )}
-            </button>
+            allItemsCompleted ? (
+              <button
+                type="button"
+                onClick={() => setShowCompletion(true)}
+                className="flex-1 min-h-[48px] py-3 px-4 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm active:scale-[0.98]"
+              >
+                <span>عرض التهنئة</span>
+                <Check className="w-4 h-4" />
+              </button>
+            ) : remainingUncompletedIdx >= 0 ? (
+              <button
+                type="button"
+                onClick={() => transitionToIndex(remainingUncompletedIdx)}
+                className="flex-1 min-h-[48px] py-3 px-4 rounded-xl theme-bg text-white text-sm font-bold flex items-center justify-center gap-2 shadow-sm hover:opacity-95 active:scale-[0.98] transition-all"
+              >
+                <span>الذكر المتبقي</span>
+                <ArrowLeft className="w-4 h-4" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled
+                className="flex-1 min-h-[48px] py-3 px-4 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all bg-slate-100 dark:bg-slate-800/80 text-slate-400 dark:text-slate-500 opacity-60 cursor-not-allowed"
+              >
+                <span>الذكر التالي</span>
+                <ArrowLeft className="w-4 h-4" />
+              </button>
+            )
           ) : (
             <button
               type="button"

@@ -191,7 +191,7 @@ export const LibyanCityPicker = memo(function LibyanCityPicker({
             </div>
 
             {/* Cities List */}
-            <div className="flex-1 overflow-y-auto px-4 py-3 space-y-4">
+            <div className="flex-1 overflow-y-auto px-4 pt-3 pb-safe-sheet space-y-4">
               {totalMatches === 0 ? (
                 <div className="py-10 text-center space-y-1.5">
                   <p className="text-sm font-bold text-slate-700 dark:text-slate-200">

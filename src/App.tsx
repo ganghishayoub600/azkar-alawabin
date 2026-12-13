@@ -2,6 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { AlarmAlertModal } from './components/AlarmAlertModal';
 import { BottomNavBar, MainTabId } from './components/BottomNavBar';
 import { HisnHomeView } from './components/HisnHomeView';
+import { HisnCategoryId } from './data/azkarData';
 import { useAdhkarStore } from './hooks/useAdhkarStore';
 
 const PrayerView = lazy(() =>
@@ -16,6 +17,26 @@ const QiblaView = lazy(() =>
 const SettingsView = lazy(() =>
   import('./components/SettingsView').then((m) => ({ default: m.SettingsView }))
 );
+
+export type CategorySelection = HisnCategoryId | 'all' | null;
+
+interface AppNavState {
+  azkarAppNav: true;
+  tab: MainTabId;
+  category: CategorySelection;
+  favoritesOnly: boolean;
+  chapterId: string | null;
+  depth: number;
+}
+
+const ROOT_NAV: AppNavState = {
+  azkarAppNav: true,
+  tab: 'azkar',
+  category: null,
+  favoritesOnly: false,
+  chapterId: null,
+  depth: 0,
+};
 
 function TabLoadingFallback() {
   return (
@@ -34,10 +55,13 @@ export interface AppProps {
 }
 
 export default function App(_props: Readonly<AppProps>) {
-  const [activeTab, setActiveTab] = useState<MainTabId>('azkar');
-  const needsSecondTicker = activeTab === 'azkar' || activeTab === 'prayer';
-  const store = useAdhkarStore(needsSecondTicker);
-  const [requestedChapterId, setRequestedChapterId] = useState<string | null>(null);
+  const [nav, setNav] = useState<AppNavState>(ROOT_NAV);
+  const navRef = useRef<AppNavState>(nav);
+  navRef.current = nav;
+
+  const isOnHomeRoot = nav.tab === 'azkar' && nav.category === null && nav.chapterId === null;
+  const store = useAdhkarStore(isOnHomeRoot || nav.tab === 'prayer');
+
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
@@ -52,14 +76,109 @@ export default function App(_props: Readonly<AppProps>) {
   }, []);
 
   useEffect(() => {
+    window.history.replaceState(ROOT_NAV, '');
+    const onPopState = (event: PopStateEvent) => {
+      const state = event.state as Partial<AppNavState> | null;
+      if (state && state.azkarAppNav) {
+        setNav({
+          azkarAppNav: true,
+          tab: state.tab ?? 'azkar',
+          category: state.category ?? null,
+          favoritesOnly: Boolean(state.favoritesOnly),
+          chapterId: state.chapterId ?? null,
+          depth: typeof state.depth === 'number' ? state.depth : 0,
+        });
+      } else {
+        setNav(ROOT_NAV);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    window.addEventListener('popstate', onPopState);
     return () => {
+      window.removeEventListener('popstate', onPopState);
       if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
     };
   }, []);
 
   const navigateTab = useCallback((tab: MainTabId) => {
-    setActiveTab(tab);
+    const cur = navRef.current;
+    if (tab === 'azkar') {
+      if (cur.depth > 0) {
+        window.history.go(-cur.depth);
+      } else {
+        setNav(ROOT_NAV);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      return;
+    }
+
+    if (cur.tab === tab) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    if (cur.tab === 'azkar') {
+      const nextState: AppNavState = {
+        azkarAppNav: true,
+        tab,
+        category: null,
+        favoritesOnly: false,
+        chapterId: null,
+        depth: cur.depth + 1,
+      };
+      window.history.pushState(nextState, '');
+      setNav(nextState);
+    } else {
+      const nextState: AppNavState = {
+        azkarAppNav: true,
+        tab,
+        category: null,
+        favoritesOnly: false,
+        chapterId: null,
+        depth: cur.depth,
+      };
+      window.history.replaceState(nextState, '');
+      setNav(nextState);
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const openCategory = useCallback((category: CategorySelection, favoritesOnly = false) => {
+    const nextState: AppNavState = {
+      azkarAppNav: true,
+      tab: 'azkar',
+      category,
+      favoritesOnly,
+      chapterId: null,
+      depth: navRef.current.depth + 1,
+    };
+    window.history.pushState(nextState, '');
+    setNav(nextState);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const openChapter = useCallback((chapterId: string) => {
+    const cur = navRef.current;
+    const nextState: AppNavState = {
+      azkarAppNav: true,
+      tab: 'azkar',
+      category: cur.tab === 'azkar' ? cur.category : null,
+      favoritesOnly: cur.tab === 'azkar' ? cur.favoritesOnly : false,
+      chapterId,
+      depth: cur.depth + 1,
+    };
+    window.history.pushState(nextState, '');
+    setNav(nextState);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const goBack = useCallback(() => {
+    if (navRef.current.depth > 0) {
+      window.history.back();
+    } else {
+      setNav(ROOT_NAV);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   }, []);
 
   const openPrayerTab = useCallback(() => {
@@ -70,20 +189,11 @@ export default function App(_props: Readonly<AppProps>) {
     navigateTab('tasbeeh');
   }, [navigateTab]);
 
-  const openChapterFromAnywhere = useCallback((chapterId: string) => {
-    setRequestedChapterId(chapterId);
-    setActiveTab('azkar');
-  }, []);
-
-  const clearRequestedChapter = useCallback(() => {
-    setRequestedChapterId(null);
-  }, []);
-
   return (
     <div className="min-h-dvh flex flex-col bg-app-bg text-app-ink dark:bg-app-bg-dark dark:text-app-ink-dark transition-colors duration-200">
       {/* Main Active Screen */}
       <main className="flex-1 w-full pb-safe-main">
-        {activeTab === 'azkar' && (
+        {nav.tab === 'azkar' && (
           <HisnHomeView
             now={store.now}
             counts={store.daily.counts}
@@ -98,21 +208,25 @@ export default function App(_props: Readonly<AppProps>) {
             duhaSchedule={store.duhaSchedule}
             qiyamSchedule={store.qiyamSchedule}
             whiteDaysInfo={store.whiteDaysInfo}
+            selectedCategory={nav.category}
+            openFavoritesOnCategory={nav.favoritesOnly}
+            selectedChapterId={nav.chapterId}
+            onOpenCategory={openCategory}
+            onOpenChapter={openChapter}
+            onGoBack={goBack}
             onIncrementDhikr={store.incrementDhikr}
             onResetDhikr={store.resetDhikr}
             onResetChapter={store.resetChapter}
             onToggleFavoriteChapter={store.toggleFavoriteChapter}
             onToggleFeedbackMuted={store.toggleFeedbackMuted}
-            externalChapterId={requestedChapterId}
-            onClearExternalChapter={clearRequestedChapter}
             onOpenPrayerTab={openPrayerTab}
             onNotify={showToast}
           />
         )}
 
-        {activeTab !== 'azkar' && (
+        {nav.tab !== 'azkar' && (
           <Suspense fallback={<TabLoadingFallback />}>
-            {activeTab === 'prayer' && (
+            {nav.tab === 'prayer' && (
               <PrayerView
                 now={store.now}
                 useArabicDigits={store.settings.useArabicDigits}
@@ -135,7 +249,7 @@ export default function App(_props: Readonly<AppProps>) {
               />
             )}
 
-            {activeTab === 'tasbeeh' && (
+            {nav.tab === 'tasbeeh' && (
               <TasbeehView
                 tasbeeh={store.tasbeeh}
                 formulas={store.allTasbeehFormulas}
@@ -154,7 +268,7 @@ export default function App(_props: Readonly<AppProps>) {
               />
             )}
 
-            {activeTab === 'qibla' && (
+            {nav.tab === 'qibla' && (
               <QiblaView
                 cityId={store.reminders.cityId}
                 useArabicDigits={store.settings.useArabicDigits}
@@ -162,7 +276,7 @@ export default function App(_props: Readonly<AppProps>) {
               />
             )}
 
-            {activeTab === 'settings' && (
+            {nav.tab === 'settings' && (
               <SettingsView
                 settings={store.settings}
                 reminders={store.reminders}
@@ -172,7 +286,7 @@ export default function App(_props: Readonly<AppProps>) {
                 onUpdateCustomReminder={store.updateCustomAdhkarReminder}
                 onRemoveCustomReminder={store.removeCustomAdhkarReminder}
                 onTestCustomReminder={store.testCustomAdhkarReminder}
-                onOpenChapter={openChapterFromAnywhere}
+                onOpenChapter={openChapter}
                 onNotify={showToast}
               />
             )}
@@ -187,7 +301,7 @@ export default function App(_props: Readonly<AppProps>) {
         useArabicDigits={store.settings.useArabicDigits}
         onDismiss={store.dismissActiveAlarm}
         onOpenTasbeeh={openTasbeehTab}
-        onOpenChapter={openChapterFromAnywhere}
+        onOpenChapter={openChapter}
       />
 
       {/* Toast Feedback */}
@@ -203,7 +317,7 @@ export default function App(_props: Readonly<AppProps>) {
       </div>
 
       {/* Fixed Bottom Navigation Bar */}
-      <BottomNavBar activeTab={activeTab} onSelectTab={navigateTab} />
+      <BottomNavBar activeTab={nav.tab} onSelectTab={navigateTab} />
     </div>
   );
 }

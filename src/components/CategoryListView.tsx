@@ -6,6 +6,7 @@ import {
   HisnChapter,
 } from '../data/azkarData';
 import {
+  formatArabicCount,
   formatDigits,
   matchesArabicTokens,
   tokenizeArabicQuery,
@@ -87,7 +88,14 @@ export const CategoryListView = memo(function CategoryListView({
                   {categoryTitle}
                 </h1>
                 <p className="text-xs text-white/80 tabular-nums">
-                  {d(chapters.length)} باباً وذكراً
+                  {formatArabicCount(
+                    chapters.length,
+                    'باب',
+                    'بابان',
+                    'أبواب',
+                    'باباً',
+                    useArabicDigits
+                  )}
                 </p>
               </div>
             </div>
@@ -187,8 +195,14 @@ export const CategoryListView = memo(function CategoryListView({
                       {chapter.title}
                     </h2>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
-                      {d(chapter.items.length)}{' '}
-                      {chapter.items.length === 1 ? 'ذكر' : 'أذكار'}
+                      {formatArabicCount(
+                        chapter.items.length,
+                        'ذكر',
+                        'ذكران',
+                        'أذكار',
+                        'ذكراً',
+                        useArabicDigits
+                      )}
                       {isAllCategory &&
                         ` · ${HISN_CATEGORY_BY_ID[chapter.categoryId]?.title}`}
                     </p>

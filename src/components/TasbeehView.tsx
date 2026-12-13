@@ -197,7 +197,7 @@ export const TasbeehView = memo(function TasbeehView({
                     onClick={() => onSetTarget(opt.value)}
                     className={`min-h-[36px] min-w-[50px] px-3.5 rounded-full text-sm font-bold tabular-nums transition-all ${
                       active
-                        ? 'bg-white theme-text shadow-xs'
+                        ? 'bg-white theme-text-solid shadow-xs'
                         : 'text-white/85 hover:text-white'
                     }`}
                   >
@@ -285,6 +285,7 @@ export const TasbeehView = memo(function TasbeehView({
         <div
           className="w-full flex flex-col items-center gap-3"
           onClick={(e) => e.stopPropagation()}
+          onKeyDown={(e) => e.stopPropagation()}
         >
           <div className="w-full rounded-2xl bg-app-surface dark:bg-app-surface-dark border border-slate-200/80 dark:border-slate-800 p-4 shadow-2xs">
             <div className="grid grid-cols-4 gap-2 text-center">
@@ -391,7 +392,7 @@ export const TasbeehView = memo(function TasbeehView({
 
             <form
               onSubmit={handleAddSubmit}
-              className="p-4 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2 bg-app-inset dark:bg-app-inset-dark"
+              className="px-4 pt-4 pb-safe-sheet border-t border-slate-100 dark:border-slate-800 flex items-center gap-2 bg-app-inset dark:bg-app-inset-dark"
             >
               <input
                 type="text"

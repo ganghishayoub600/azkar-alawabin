@@ -695,6 +695,22 @@ export const PrayerView = memo(function PrayerView({
                   </span>
                   <span>تذكير صباح أيام {d('13-15')}</span>
                 </button>
+                <input
+                  type="time"
+                  dir="ltr"
+                  aria-label="وقت تذكير صباح الأيام البيض"
+                  value={reminders.whiteDaysMorningTime}
+                  disabled={!reminders.whiteDaysNotifyDays}
+                  onChange={(e) => {
+                    if (/^\d{2}:\d{2}$/.test(e.target.value)) {
+                      onUpdateReminders({ whiteDaysMorningTime: e.target.value });
+                    }
+                  }}
+                  className="min-h-[34px] px-2 rounded-lg bg-app-inset dark:bg-app-inset-dark border border-slate-200 dark:border-slate-700 text-xs font-bold tabular-nums text-slate-900 dark:text-slate-100 disabled:opacity-45"
+                />
+              </div>
+
+              <div className="flex justify-end pt-0.5">
                 <button
                   type="button"
                   onClick={onTestWhiteDaysAlarm}

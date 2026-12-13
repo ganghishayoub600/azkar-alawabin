@@ -883,6 +883,10 @@ export function getLibyaWhiteDaysInfo(now: Date = new Date()): WhiteDaysInfo {
     headline =
       daysUntilNextWhiteDay === 1
         ? 'غداً تبدأ الأيام البيض'
+        : daysUntilNextWhiteDay === 2
+        ? 'تبقّى يومان على الأيام البيض'
+        : daysUntilNextWhiteDay <= 10
+        ? `تبقّى ${daysUntilNextWhiteDay} أيام على الأيام البيض`
         : `تبقّى ${daysUntilNextWhiteDay} يوماً على الأيام البيض`;
     subtext = `أيام 13 و14 و15 من شهر ${targetMonth} ${targetYear} هـ`;
   }
