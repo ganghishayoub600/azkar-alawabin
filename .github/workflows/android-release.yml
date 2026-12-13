@@ -1,0 +1,105 @@
+name: Android Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v1.0.0)'
+        required: true
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Ensure Android SDK Platform 36 and Build Tools 35.0.0
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0"
+
+      - name: Install dependencies, lint, build web bundle, and sync Capacitor
+        run: |
+          npm ci
+          npm run lint
+          npm run build
+          npx cap sync android
+
+      - name: Build Android APKs
+        working-directory: android
+        run: sh ./gradlew assembleDebug assembleRelease --no-daemon
+
+      - name: Prepare APK and checksum
+        id: pkg
+        run: |
+          TAG="${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}"
+          APK_NAME="azkar-alawabin-${TAG}-debug.apk"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "$APK_NAME"
+          SHA256="$(sha256sum "$APK_NAME" | awk '{print $1}')"
+          SIZE_HR="$(ls -lh "$APK_NAME" | awk '{print $5}')"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "apk_name=$APK_NAME" >> "$GITHUB_OUTPUT"
+          echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
+          echo "size_hr=$SIZE_HR" >> "$GITHUB_OUTPUT"
+
+      - name: Upload APK build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: azkar-alawabin-android-${{ steps.pkg.outputs.tag }}
+          path: ${{ steps.pkg.outputs.apk_name }}
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.pkg.outputs.tag }}
+          APK_NAME: ${{ steps.pkg.outputs.apk_name }}
+          SHA256: ${{ steps.pkg.outputs.sha256 }}
+          SIZE_HR: ${{ steps.pkg.outputs.size_hr }}
+        run: |
+          cat > release-notes.md <<EOF
+          ## أذكار الأوابين — إصدار أندرويد ${TAG}
+
+          - **اسم التطبيق:** أذكار الأوابين (\`com.azkar.alawabin\`)
+          - **الإصدار:** \`1.0\` (\`versionCode: 1\`)
+          - **التوافق:** أندرويد 7.0 فأحدث (\`minSdk 24\` — \`targetSdk 36\`)
+          - **حجم الملف:** ${SIZE_HR}
+
+          ### أبرز التحديثات
+          - مواءمة كافة واجهات التطبيق مع تصاميم Stitch المعتمدة: الرئيسية، قائمة الأبواب، قارئ الذكر الفردي مع شاشة التهنئة، مواقيت الصلاة، السبحة الإلكترونية، بوصلة القبلة، الإعدادات، ونافذة اختيار لون الواجهة.
+          - تضمين الخطوط العربية للعمل دون إنترنت (\`Amiri\`، \`Scheherazade New\`، \`Tajawal\`) والمؤثرات الصوتية المدمجة عبر Web Audio.
+
+          ### ملاحظة التوقيع والتثبيت
+          - ملف \`${APK_NAME}\` موقّع بتوقيع الاختبار (**APK Signature Scheme v2 / Android Debug**) وجاهز للتنزيل والتثبيت المباشر على هواتف أندرويد للتجربة والاستخدام (غير مخصص للرفع على متجر Google Play الذي يتطلب ملف AAB موقّعاً بمفتاح إصدار خاص Release Keystore).
+
+          ### التحقق من الملف (Checksum)
+          - **SHA-256:** \`${SHA256}\`
+          EOF
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK_NAME" --clobber
+          else
+            gh release create "$TAG" "$APK_NAME" \
+              --target "${{ github.sha }}" \
+              --title "أذكار الأوابين ${TAG}" \
+              --notes-file release-notes.md
+          fi
