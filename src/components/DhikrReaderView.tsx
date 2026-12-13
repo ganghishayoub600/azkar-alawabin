@@ -1,3 +1,4 @@
+import { Share } from '@capacitor/share';
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
@@ -11,6 +12,10 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { HisnChapter, HisnDhikrItem } from '../data/azkarData';
+import {
+  classifyDhikrSharia,
+  formatDhikrShareText,
+} from '../data/shariaMetadata';
 import { triggerHaptic } from '../hooks/useAdhkarStore';
 import {
   playChapterCompleteChime,
@@ -258,7 +263,7 @@ export const DhikrReaderView = memo(function DhikrReaderView({
   };
 
   const handleCopyItem = async (item: HisnDhikrItem) => {
-    const formatted = `${chapter.title}\n\n${item.text}\n\n— ${item.source}`;
+    const formatted = formatDhikrShareText(chapter.title, item);
     try {
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(formatted);
@@ -282,15 +287,18 @@ export const DhikrReaderView = memo(function DhikrReaderView({
   };
 
   const handleShareItem = async (item: HisnDhikrItem) => {
-    const text = `${chapter.title}\n\n${item.text}\n\n— ${item.source}`;
-    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
-      try {
-        await navigator.share({ title: chapter.title, text });
+    const text = formatDhikrShareText(chapter.title, item);
+    try {
+      await Share.share({
+        title: chapter.title,
+        text,
+        dialogTitle: 'مشاركة الذكر',
+      });
+      return;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message.toLowerCase() : '';
+      if (msg.includes('cancel') || msg.includes('dismiss')) {
         return;
-      } catch (err) {
-        if (err instanceof Error && err.name === 'AbortError') {
-          return;
-        }
       }
     }
     await handleCopyItem(item);
@@ -464,16 +472,28 @@ export const DhikrReaderView = memo(function DhikrReaderView({
             </p>
 
             {/* Virtue & Source */}
-            <div className="mt-5 pt-3.5 border-t border-slate-100 dark:border-slate-800 space-y-1">
-              {activeItem.virtue && (
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  {activeItem.virtue}
-                </p>
-              )}
-              <p className="text-xs text-slate-400 dark:text-slate-500">
-                {d(activeItem.source)}
-              </p>
-            </div>
+            {(() => {
+              const shariaInfo = classifyDhikrSharia(activeItem);
+              return (
+                <div className="mt-5 pt-3.5 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                  {activeItem.virtue && (
+                    <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+                      {activeItem.virtue}
+                    </p>
+                  )}
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                    <p className="text-xs font-medium text-slate-600 dark:text-slate-300 leading-relaxed">
+                      المصدر: {d(activeItem.source)}
+                    </p>
+                    {shariaInfo.explicitGrade && (
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60 shrink-0">
+                        {shariaInfo.explicitGrade}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
 
             {/* Footer Ring Counter & Copy / Share / Reset Actions */}
             <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">

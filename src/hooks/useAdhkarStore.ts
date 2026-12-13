@@ -1,5 +1,5 @@
 import { Capacitor, SystemBars, SystemBarsStyle, SystemBarType } from '@capacitor/core';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   DAILY_ESSENTIAL_ITEMS,
   DEFAULT_TASBEEH_FORMULAS,
@@ -8,17 +8,49 @@ import {
   TasbeehFormula,
 } from '../data/azkarData';
 import {
-  getBrowserNotificationPermission,
-  playSereneChime,
-  sendBrowserNotification,
-} from '../utils/alarmAudio';
+  initializeAppStorage,
+  persistDailyProgress,
+  persistFavorites,
+  persistReminders,
+  persistSettings,
+  persistTasbeeh,
+} from '../storage/appStorage';
+import {
+  exportBackupToAndroidShare,
+  restoreBackupAtomically,
+} from '../storage/backup';
+import type {
+  ActiveAlarm,
+  AtomicRestoreResult,
+  BackupValidationResult,
+  CustomAdhkarReminder,
+  DailyProgressState,
+  DuhaAlarmMode,
+  PersistedAppState,
+  QiyamAlarmMode,
+  ReminderSettings,
+  TasbeehState,
+  ThemeMode,
+  UserSettings,
+} from '../storage/types';
+import {
+  getDefaultDailyProgress,
+  getDefaultReminders,
+  getDefaultSettings,
+  getDefaultTasbeeh,
+  validateBackupJson,
+} from '../storage/validators';
+import { playSereneChime } from '../utils/alarmAudio';
 import {
   cancelScheduledNativeNotifications,
-  checkExactAlarmSetting,
-  checkSystemNotificationPermission,
   type ExactAlarmStatus,
+  getNativeNotificationStatus,
   type NotificationPermStatus,
+  openBatteryOptimizationSettings as openNativeBatterySettings,
   openExactAlarmSettings,
+  openSystemNotificationSettings as openNativeNotifSettings,
+  registerForegroundAlarmListener,
+  registerNativeResumeListener,
   requestSystemNotificationPermission,
   sendTestSystemNotification,
   syncNativeNotifications,
@@ -39,101 +71,23 @@ import {
 } from '../utils/libyaTime';
 import {
   ACCENT_THEMES,
-  AccentColorId,
   applyAccentTheme,
   applySacredTypography,
-  formatDigits,
-  SacredFontId,
 } from '../utils/themeAndDigits';
 
-export type ThemeMode = 'light' | 'dark';
-export type QiyamAlarmMode = 'last_third' | 'before_fajr_60' | 'before_fajr_30' | 'custom';
-export type DuhaAlarmMode = 'start' | 'best' | 'before_end_30' | 'custom';
-
-export interface UserSettings {
-  theme: ThemeMode;
-  accentColor: AccentColorId;
-  useArabicDigits: boolean;
-  digitsDefaultVersion?: number;
-  fontScalePercent: number; // 80 to 160
-  sacredFont: SacredFontId; // 'amiri' | 'scheherazade'
-  lineHeightScale: number; // 1.7 to 2.9
-  hapticsEnabled: boolean;
-  feedbackMuted: boolean;
-  autoScrollNext: boolean;
-}
-
-export interface CustomAdhkarReminder {
-  id: string;
-  chapterId: string;
-  timeHHMM: string; // "HH:MM" in 24h Libya time
-  enabled: boolean;
-  note?: string;
-}
-
-export interface ReminderSettings {
-  cityId: string;
-  notificationsEnabled: boolean;
-  prayerAlerts: Record<PrayerId, boolean>;
-  duhaEnabled: boolean;
-  duhaMode: DuhaAlarmMode;
-  duhaCustomTime: string;
-  qiyamEnabled: boolean;
-  qiyamMode: QiyamAlarmMode;
-  qiyamCustomTime: string;
-  whiteDaysEnabled: boolean;
-  whiteDaysNotifyEve: boolean;
-  whiteDaysNotifyDays: boolean;
-  whiteDaysEveTime: string;
-  whiteDaysMorningTime: string;
-  monThuFastingEnabled: boolean;
-  fridayDuaEnabled: boolean;
-  fridayDuaMinutesBeforeMaghrib: number; // 15 | 30 | 45 | 60
-  fridayKahfEnabled: boolean;
-  fridayKahfTime: string; // default "11:00"
-  customAdhkarReminders: CustomAdhkarReminder[];
-  soundEnabled: boolean;
-}
-
-export interface ActiveAlarm {
-  kind:
-    | 'prayer'
-    | 'duha'
-    | 'qiyam'
-    | 'white_days'
-    | 'custom_dhikr'
-    | 'mon_thu_fasting'
-    | 'friday_dua'
-    | 'friday_kahf';
-  title: string;
-  body: string;
-  timeLabel: string;
-  chapterId?: string;
-  isTest?: boolean;
-}
-
-export interface DailyProgressState {
-  dateKey: string;
-  counts: Record<string, number>;
-}
-
-export interface TasbeehState {
-  dateKey: string;
-  selectedFormulaId: string;
-  currentCount: number;
-  target: number; // 33 | 100 | 0 (infinity)
-  todayTotal: number;
-  lifetimeTotal: number;
-  customFormulas: TasbeehFormula[];
-}
-
-const STORAGE_KEYS = {
-  settings: 'sakinah_adhkar_settings_v1',
-  daily: 'sakinah_hisn_daily_v2',
-  favorites: 'sakinah_hisn_favorites_v2',
-  tasbeeh: 'sakinah_adhkar_tasbeeh_v1',
-  reminders: 'sakinah_adhkar_reminders_v2',
-  firedAlarms: 'sakinah_adhkar_fired_alarms_v2',
+export type {
+  ActiveAlarm,
+  AtomicRestoreResult,
+  BackupValidationResult,
+  CustomAdhkarReminder,
+  DailyProgressState,
+  DuhaAlarmMode,
+  PersistedAppState,
+  QiyamAlarmMode,
+  ReminderSettings,
+  TasbeehState,
+  ThemeMode,
+  UserSettings,
 };
 
 export function triggerHaptic(pattern: number | number[], enabled: boolean): void {
@@ -145,311 +99,6 @@ export function triggerHaptic(pattern: number | number[], enabled: boolean): voi
   } catch {
     // Ignore unsupported vibration
   }
-}
-
-function readJson<T>(key: string, fallback: T): T {
-  try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return fallback;
-    return JSON.parse(raw) as T;
-  } catch {
-    return fallback;
-  }
-}
-
-function isValidHHMM(value: unknown): value is string {
-  return typeof value === 'string' && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value);
-}
-
-function toSafeNonNegInt(value: unknown, fallback = 0): number {
-  const num = Number(value);
-  return Number.isFinite(num) && num >= 0 ? Math.floor(num) : fallback;
-}
-
-function getInitialSettings(): UserSettings {
-  const prefersDark =
-    typeof window !== 'undefined' &&
-    window.matchMedia?.('(prefers-color-scheme: dark)').matches;
-  const defaults: UserSettings = {
-    theme: prefersDark ? 'dark' : 'light',
-    accentColor: 'purple',
-    useArabicDigits: false,
-    digitsDefaultVersion: 2,
-    fontScalePercent: 100,
-    sacredFont: 'amiri',
-    lineHeightScale: 2.25,
-    hapticsEnabled: true,
-    feedbackMuted: false,
-    autoScrollNext: true,
-  };
-  const saved = readJson<Partial<UserSettings>>(STORAGE_KEYS.settings, {});
-  const rawScale = Number(saved.fontScalePercent ?? defaults.fontScalePercent);
-  const rawLineHeight = Number(saved.lineHeightScale ?? defaults.lineHeightScale);
-  const resolvedUseArabicDigits =
-    saved.digitsDefaultVersion === 2 ? Boolean(saved.useArabicDigits) : false;
-  const validTheme: ThemeMode =
-    saved.theme === 'dark' || saved.theme === 'light' ? saved.theme : defaults.theme;
-  const validAccent: AccentColorId = ACCENT_THEMES.some((t) => t.id === saved.accentColor)
-    ? (saved.accentColor as AccentColorId)
-    : defaults.accentColor;
-  return {
-    ...defaults,
-    ...saved,
-    theme: validTheme,
-    accentColor: validAccent,
-    useArabicDigits: resolvedUseArabicDigits,
-    digitsDefaultVersion: 2,
-    sacredFont: saved.sacredFont === 'scheherazade' ? 'scheherazade' : 'amiri',
-    hapticsEnabled:
-      typeof saved.hapticsEnabled === 'boolean' ? saved.hapticsEnabled : defaults.hapticsEnabled,
-    feedbackMuted:
-      typeof saved.feedbackMuted === 'boolean' ? saved.feedbackMuted : defaults.feedbackMuted,
-    autoScrollNext:
-      typeof saved.autoScrollNext === 'boolean' ? saved.autoScrollNext : defaults.autoScrollNext,
-    fontScalePercent: Number.isFinite(rawScale)
-      ? Math.min(160, Math.max(80, rawScale))
-      : 100,
-    lineHeightScale: Number.isFinite(rawLineHeight)
-      ? Math.min(2.9, Math.max(1.7, rawLineHeight))
-      : 2.25,
-  };
-}
-
-const DEFAULT_CUSTOM_ADHKAR_REMINDERS: CustomAdhkarReminder[] = [
-  {
-    id: 'preset-morning',
-    chapterId: 'dn-2-morning',
-    timeHHMM: '06:30',
-    enabled: false,
-    note: 'افتتاح اليوم بالذكر والحفظ',
-  },
-  {
-    id: 'preset-evening',
-    chapterId: 'dn-3-evening',
-    timeHHMM: '17:30',
-    enabled: false,
-    note: 'التحصين عند المساء',
-  },
-  {
-    id: 'preset-istighfar',
-    chapterId: 'ts-6-istighfar-tawbah',
-    timeHHMM: '22:00',
-    enabled: false,
-    note: 'ختام اليوم بالاستغفار والتوبة',
-  },
-];
-
-function sanitizeCustomReminders(raw: unknown): CustomAdhkarReminder[] {
-  if (!Array.isArray(raw)) return DEFAULT_CUSTOM_ADHKAR_REMINDERS;
-  return raw
-    .filter(
-      (item): item is CustomAdhkarReminder =>
-        Boolean(item) &&
-        typeof item === 'object' &&
-        typeof (item as CustomAdhkarReminder).id === 'string' &&
-        typeof (item as CustomAdhkarReminder).chapterId === 'string' &&
-        Boolean(HISN_CHAPTER_BY_ID[(item as CustomAdhkarReminder).chapterId]) &&
-        typeof (item as CustomAdhkarReminder).timeHHMM === 'string' &&
-        /^\d{2}:\d{2}$/.test((item as CustomAdhkarReminder).timeHHMM)
-    )
-    .map((item) => ({
-      id: item.id,
-      chapterId: item.chapterId,
-      timeHHMM: item.timeHHMM,
-      enabled: Boolean(item.enabled),
-      note: typeof item.note === 'string' ? item.note.trim().slice(0, 80) : undefined,
-    }));
-}
-
-function getInitialReminders(): ReminderSettings {
-  const defaults: ReminderSettings = {
-    cityId: 'tripoli',
-    notificationsEnabled: false,
-    prayerAlerts: {
-      fajr: true,
-      sunrise: false,
-      dhuhr: true,
-      asr: true,
-      maghrib: true,
-      isha: true,
-    },
-    duhaEnabled: false,
-    duhaMode: 'start',
-    duhaCustomTime: '09:30',
-    qiyamEnabled: false,
-    qiyamMode: 'last_third',
-    qiyamCustomTime: '03:00',
-    whiteDaysEnabled: false,
-    whiteDaysNotifyEve: true,
-    whiteDaysNotifyDays: true,
-    whiteDaysEveTime: '20:00',
-    whiteDaysMorningTime: '07:30',
-    monThuFastingEnabled: true,
-    fridayDuaEnabled: true,
-    fridayDuaMinutesBeforeMaghrib: 30,
-    fridayKahfEnabled: true,
-    fridayKahfTime: '11:00',
-    customAdhkarReminders: DEFAULT_CUSTOM_ADHKAR_REMINDERS,
-    soundEnabled: true,
-  };
-  const saved = readJson<Partial<ReminderSettings>>(STORAGE_KEYS.reminders, {});
-  const rawFridayLead = Number(
-    saved.fridayDuaMinutesBeforeMaghrib ?? defaults.fridayDuaMinutesBeforeMaghrib
-  );
-  const validFridayLead = [15, 30, 45, 60].includes(rawFridayLead) ? rawFridayLead : 30;
-  const validCityId = isValidLibyanCityId(saved.cityId) ? saved.cityId : defaults.cityId;
-  const validKahfTime = isValidHHMM(saved.fridayKahfTime)
-    ? saved.fridayKahfTime
-    : defaults.fridayKahfTime;
-  const validDuhaCustomTime = isValidHHMM(saved.duhaCustomTime)
-    ? saved.duhaCustomTime
-    : defaults.duhaCustomTime;
-  const validQiyamCustomTime = isValidHHMM(saved.qiyamCustomTime)
-    ? saved.qiyamCustomTime
-    : defaults.qiyamCustomTime;
-  const validWhiteDaysEveTime = isValidHHMM(saved.whiteDaysEveTime)
-    ? saved.whiteDaysEveTime
-    : defaults.whiteDaysEveTime;
-  const validWhiteDaysMorningTime = isValidHHMM(saved.whiteDaysMorningTime)
-    ? saved.whiteDaysMorningTime
-    : defaults.whiteDaysMorningTime;
-  const validDuhaMode: DuhaAlarmMode =
-    saved.duhaMode === 'start' ||
-    saved.duhaMode === 'best' ||
-    saved.duhaMode === 'before_end_30' ||
-    saved.duhaMode === 'custom'
-      ? saved.duhaMode
-      : defaults.duhaMode;
-  const validQiyamMode: QiyamAlarmMode =
-    saved.qiyamMode === 'last_third' ||
-    saved.qiyamMode === 'before_fajr_60' ||
-    saved.qiyamMode === 'before_fajr_30' ||
-    saved.qiyamMode === 'custom'
-      ? saved.qiyamMode
-      : defaults.qiyamMode;
-  const savedAlerts: Partial<Record<PrayerId, boolean>> =
-    saved.prayerAlerts && typeof saved.prayerAlerts === 'object' ? saved.prayerAlerts : {};
-  return {
-    ...defaults,
-    ...saved,
-    cityId: validCityId,
-    notificationsEnabled: Boolean(saved.notificationsEnabled),
-    duhaMode: validDuhaMode,
-    duhaCustomTime: validDuhaCustomTime,
-    qiyamMode: validQiyamMode,
-    qiyamCustomTime: validQiyamCustomTime,
-    whiteDaysEveTime: validWhiteDaysEveTime,
-    whiteDaysMorningTime: validWhiteDaysMorningTime,
-    fridayDuaMinutesBeforeMaghrib: validFridayLead,
-    fridayKahfTime: validKahfTime,
-    prayerAlerts: {
-      fajr: typeof savedAlerts.fajr === 'boolean' ? savedAlerts.fajr : defaults.prayerAlerts.fajr,
-      sunrise:
-        typeof savedAlerts.sunrise === 'boolean'
-          ? savedAlerts.sunrise
-          : defaults.prayerAlerts.sunrise,
-      dhuhr:
-        typeof savedAlerts.dhuhr === 'boolean' ? savedAlerts.dhuhr : defaults.prayerAlerts.dhuhr,
-      asr: typeof savedAlerts.asr === 'boolean' ? savedAlerts.asr : defaults.prayerAlerts.asr,
-      maghrib:
-        typeof savedAlerts.maghrib === 'boolean'
-          ? savedAlerts.maghrib
-          : defaults.prayerAlerts.maghrib,
-      isha: typeof savedAlerts.isha === 'boolean' ? savedAlerts.isha : defaults.prayerAlerts.isha,
-    },
-    customAdhkarReminders:
-      saved.customAdhkarReminders !== undefined
-        ? sanitizeCustomReminders(saved.customAdhkarReminders)
-        : defaults.customAdhkarReminders,
-  };
-}
-
-function getInitialDailyProgress(): DailyProgressState {
-  const today = getLibyaDateKey();
-  const saved = readJson<DailyProgressState | null>(STORAGE_KEYS.daily, null);
-  if (!saved || saved.dateKey !== today || !saved.counts || typeof saved.counts !== 'object') {
-    return { dateKey: today, counts: {} };
-  }
-  const cleanCounts: Record<string, number> = {};
-  for (const [itemId, val] of Object.entries(saved.counts)) {
-    const item = HISN_ITEM_BY_ID[itemId];
-    if (!item) continue;
-    const safeVal = Math.min(item.count, toSafeNonNegInt(val, 0));
-    if (safeVal > 0) {
-      cleanCounts[itemId] = safeVal;
-    }
-  }
-  return {
-    dateKey: today,
-    counts: cleanCounts,
-  };
-}
-
-function getInitialFavorites(): string[] {
-  const saved = readJson<unknown>(STORAGE_KEYS.favorites, []);
-  if (!Array.isArray(saved)) return [];
-  const seen = new Set<string>();
-  const result: string[] = [];
-  for (const id of saved) {
-    if (typeof id === 'string' && HISN_CHAPTER_BY_ID[id] && !seen.has(id)) {
-      seen.add(id);
-      result.push(id);
-    }
-  }
-  return result;
-}
-
-function getInitialTasbeeh(): TasbeehState {
-  const today = getLibyaDateKey();
-  const defaults: TasbeehState = {
-    dateKey: today,
-    selectedFormulaId: DEFAULT_TASBEEH_FORMULAS[0].id,
-    currentCount: 0,
-    target: 33,
-    todayTotal: 0,
-    lifetimeTotal: 0,
-    customFormulas: [],
-  };
-  const saved = readJson<Partial<TasbeehState> | null>(STORAGE_KEYS.tasbeeh, null);
-  if (!saved || typeof saved !== 'object') return defaults;
-  const isSameDay = saved.dateKey === today;
-  const targetVal = Number(saved.target ?? 33);
-  const cleanCustomFormulas: TasbeehFormula[] = Array.isArray(saved.customFormulas)
-    ? saved.customFormulas
-        .filter(
-          (f): f is TasbeehFormula =>
-            Boolean(f) &&
-            typeof f === 'object' &&
-            typeof f.id === 'string' &&
-            typeof f.text === 'string' &&
-            f.text.trim().length > 0
-        )
-        .map((f) => ({
-          id: f.id,
-          text: f.text.trim().slice(0, 140),
-          virtue: typeof f.virtue === 'string' ? f.virtue : 'ذكر مضاف شخصياً للسبحة.',
-          defaultTarget: 33,
-          isCustom: true,
-        }))
-    : [];
-  const allIds = new Set([
-    ...DEFAULT_TASBEEH_FORMULAS.map((f) => f.id),
-    ...cleanCustomFormulas.map((f) => f.id),
-  ]);
-  const selectedId =
-    typeof saved.selectedFormulaId === 'string' && allIds.has(saved.selectedFormulaId)
-      ? saved.selectedFormulaId
-      : defaults.selectedFormulaId;
-  return {
-    ...defaults,
-    dateKey: today,
-    selectedFormulaId: selectedId,
-    todayTotal: isSameDay ? toSafeNonNegInt(saved.todayTotal, 0) : 0,
-    lifetimeTotal: toSafeNonNegInt(saved.lifetimeTotal, 0),
-    currentCount: toSafeNonNegInt(saved.currentCount, 0),
-    target: targetVal === 33 || targetVal === 100 || targetVal === 0 ? targetVal : 33,
-    customFormulas: cleanCustomFormulas,
-  };
 }
 
 export function getResolvedQiyamAlarmHHMM(
@@ -484,59 +133,113 @@ export function getResolvedDuhaAlarmHHMM(
   }
 }
 
+type StorageSlice = 'settings' | 'reminders' | 'daily' | 'favorites' | 'tasbeeh';
+
 export function useAdhkarStore(enableSecondTicker = true) {
-  const [settings, setSettings] = useState<UserSettings>(getInitialSettings);
-  const [reminders, setReminders] = useState<ReminderSettings>(getInitialReminders);
-  const [daily, setDaily] = useState<DailyProgressState>(getInitialDailyProgress);
-  const [favoriteChapterIds, setFavoriteChapterIds] = useState<string[]>(getInitialFavorites);
-  const [tasbeeh, setTasbeeh] = useState<TasbeehState>(getInitialTasbeeh);
+  const [isHydrated, setIsHydrated] = useState(false);
+  const dirtySlicesRef = useRef<Set<StorageSlice>>(new Set());
+
+  const [settings, setSettings] = useState<UserSettings>(() => {
+    const prefersDark =
+      typeof window !== 'undefined' &&
+      Boolean(window.matchMedia?.('(prefers-color-scheme: dark)').matches);
+    return getDefaultSettings(prefersDark);
+  });
+  const [reminders, setReminders] = useState<ReminderSettings>(getDefaultReminders);
+  const [daily, setDaily] = useState<DailyProgressState>(() => getDefaultDailyProgress());
+  const [favoriteChapterIds, setFavoriteChapterIds] = useState<string[]>([]);
+  const [tasbeeh, setTasbeeh] = useState<TasbeehState>(() => getDefaultTasbeeh());
   const [now, setNow] = useState<Date>(() => new Date());
   const [activeAlarm, setActiveAlarm] = useState<ActiveAlarm | null>(null);
-  const [notificationPermission, setNotificationPermission] = useState<NotificationPermStatus>(
-    () => {
-      if (Capacitor.isNativePlatform()) return 'prompt';
-      const browserPerm = getBrowserNotificationPermission();
-      if (browserPerm === 'granted') return 'granted';
-      if (browserPerm === 'denied') return 'denied';
-      if (browserPerm === 'default') return 'prompt';
-      return 'unsupported';
-    }
-  );
+  const [notificationPermission, setNotificationPermission] =
+    useState<NotificationPermStatus>('prompt');
   const [exactAlarmStatus, setExactAlarmStatus] = useState<ExactAlarmStatus>('unsupported');
+  const [ignoringBatteryOptimizations, setIgnoringBatteryOptimizations] =
+    useState<boolean | null>(null);
+  const [workScheduled, setWorkScheduled] = useState<boolean>(false);
   const [scheduledNotificationsCount, setScheduledNotificationsCount] = useState<number>(0);
+
+  const settingsRef = useRef<UserSettings>(settings);
+  settingsRef.current = settings;
+  const remindersRef = useRef<ReminderSettings>(reminders);
+  remindersRef.current = reminders;
 
   const activeAccentHex = useMemo(
     () => (ACCENT_THEMES.find((t) => t.id === settings.accentColor) ?? ACCENT_THEMES[0]).primary,
     [settings.accentColor]
   );
 
-  // Check native/browser notification permission and exact-alarm status on mount & resume
+  // Hydrate all state from Capacitor Preferences (running safe one-time localStorage migration first)
   useEffect(() => {
     let active = true;
-    const refreshPermissions = async () => {
-      const [perm, exact] = await Promise.all([
-        checkSystemNotificationPermission(),
-        checkExactAlarmSetting(),
-      ]);
-      if (!active) return;
-      setNotificationPermission(perm);
-      setExactAlarmStatus(exact);
+    initializeAppStorage()
+      .then(({ state }) => {
+        if (!active) return;
+        const dirty = dirtySlicesRef.current;
+        if (!dirty.has('settings')) setSettings(state.settings);
+        if (!dirty.has('reminders')) setReminders(state.reminders);
+        if (!dirty.has('daily')) setDaily(state.daily);
+        if (!dirty.has('favorites')) setFavoriteChapterIds(state.favorites);
+        if (!dirty.has('tasbeeh')) setTasbeeh(state.tasbeeh);
+        setIsHydrated(true);
+      })
+      .catch(() => {
+        if (!active) return;
+        setIsHydrated(true);
+      });
+    return () => {
+      active = false;
     };
-    refreshPermissions();
+  }, []);
+
+  // Check native notification, exact-alarm, battery optimization & WorkManager status on mount and resume
+  useEffect(() => {
+    let active = true;
+    const applySnapshot = (snap: Awaited<ReturnType<typeof getNativeNotificationStatus>>) => {
+      if (!active) return;
+      setNotificationPermission(snap.notificationPermission);
+      setExactAlarmStatus(snap.exactAlarmStatus);
+      setIgnoringBatteryOptimizations(snap.ignoringBatteryOptimizations);
+      setWorkScheduled(snap.workScheduled);
+      if (snap.scheduledCount > 0 || snap.notificationPermission !== 'granted') {
+        setScheduledNotificationsCount(snap.scheduledCount);
+      }
+    };
+
+    getNativeNotificationStatus().then(applySnapshot).catch(() => {});
+
+    const unlistenResume = registerNativeResumeListener(async (snap) => {
+      applySnapshot(snap);
+      const curReminders = remindersRef.current;
+      if (curReminders.notificationsEnabled && snap.notificationPermission === 'granted') {
+        await Promise.all([
+          persistSettings(settingsRef.current),
+          persistReminders(curReminders),
+        ]).catch(() => {});
+        const syncRes = await syncNativeNotifications();
+        if (!active) return;
+        setScheduledNotificationsCount(syncRes.scheduledCount);
+        setWorkScheduled(syncRes.workScheduled);
+        setExactAlarmStatus(syncRes.exactAlarmsGranted ? 'granted' : snap.exactAlarmStatus);
+      }
+    });
+
     const onVisibility = () => {
       if (document.visibilityState === 'visible') {
-        refreshPermissions();
+        getNativeNotificationStatus().then(applySnapshot).catch(() => {});
       }
     };
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
       active = false;
+      unlistenResume();
       document.removeEventListener('visibilitychange', onVisibility);
     };
   }, []);
 
-  // Sync dark mode + 6-color CSS variables + native SystemBars icon contrast
+  // Sync dark mode + 6-color CSS variables + native SystemBars icon contrast + Preferences
   useEffect(() => {
+    if (!isHydrated) return;
     const root = document.documentElement;
     if (settings.theme === 'dark') {
       root.classList.add('dark');
@@ -557,44 +260,28 @@ export function useAdhkarStore(enableSecondTicker = true) {
       }).catch(() => {});
     }
 
-    try {
-      localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(settings));
-    } catch {
-      // Ignore quota errors
-    }
-  }, [settings]);
+    persistSettings(settings).catch(() => {});
+  }, [isHydrated, settings]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEYS.reminders, JSON.stringify(reminders));
-    } catch {
-      // Ignore quota errors
-    }
-  }, [reminders]);
+    if (!isHydrated) return;
+    persistReminders(reminders).catch(() => {});
+  }, [isHydrated, reminders]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEYS.daily, JSON.stringify(daily));
-    } catch {
-      // Ignore quota errors
-    }
-  }, [daily]);
+    if (!isHydrated) return;
+    persistDailyProgress(daily).catch(() => {});
+  }, [isHydrated, daily]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEYS.favorites, JSON.stringify(favoriteChapterIds));
-    } catch {
-      // Ignore quota errors
-    }
-  }, [favoriteChapterIds]);
+    if (!isHydrated) return;
+    persistFavorites(favoriteChapterIds).catch(() => {});
+  }, [isHydrated, favoriteChapterIds]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEYS.tasbeeh, JSON.stringify(tasbeeh));
-    } catch {
-      // Ignore quota errors
-    }
-  }, [tasbeeh]);
+    if (!isHydrated) return;
+    persistTasbeeh(tasbeeh).catch(() => {});
+  }, [isHydrated, tasbeeh]);
 
   // Live ticker: 1s for countdown tabs (azkar/prayer), 15s elsewhere for midnight/alarm accuracy
   useEffect(() => {
@@ -627,7 +314,6 @@ export function useAdhkarStore(enableSecondTicker = true) {
 
   const libyaParts = useMemo(() => getLibyaDateParts(now), [now]);
   const libyaMinuteKey = `${libyaParts.dateKey}-${libyaParts.hour}-${libyaParts.minute}`;
-  const libyaWeekdayIdx = useMemo(() => getLibyaWeekdayIndex(now), [libyaParts.dateKey]);
 
   const dailyPrayers = useMemo(
     () => calculateLibyaDailyPrayers(reminders.cityId, now),
@@ -646,7 +332,7 @@ export function useAdhkarStore(enableSecondTicker = true) {
     [libyaParts.dateKey]
   );
 
-  // Minute-stable daily prayer list & Duha snapshot for the once-per-minute alarm checker
+  // Minute-stable Duha snapshot for resolvedDuhaHHMM and test buttons
   const alarmPrayerSnapshot = useMemo(
     () => calculateLibyaDailyPrayers(reminders.cityId, now),
     [reminders.cityId, libyaParts.dateKey]
@@ -669,64 +355,82 @@ export function useAdhkarStore(enableSecondTicker = true) {
   const fireAlarm = useCallback(
     (alarm: ActiveAlarm) => {
       setActiveAlarm(alarm);
-      if (reminders.soundEnabled) {
+      if (remindersRef.current.soundEnabled) {
         playSereneChime();
       }
-      triggerHaptic([140, 90, 140, 90, 220], settings.hapticsEnabled);
-      if (!Capacitor.isNativePlatform() && reminders.notificationsEnabled && !alarm.isTest) {
-        sendBrowserNotification(
-          formatDigits(alarm.title, settings.useArabicDigits),
-          formatDigits(alarm.body, settings.useArabicDigits)
-        );
-      }
+      triggerHaptic([140, 90, 140, 90, 220], settingsRef.current.hapticsEnabled);
     },
-    [
-      reminders.notificationsEnabled,
-      reminders.soundEnabled,
-      settings.hapticsEnabled,
-      settings.useArabicDigits,
-    ]
+    []
   );
 
-  // Sync rolling 7-day scheduled native notifications (debounced) whenever settings/date/permission change
+  // Foreground alarms delivered directly by native AzkarAlarmReceiver (prevents double audio/notification)
   useEffect(() => {
-    if (!Capacitor.isNativePlatform()) return;
+    const validKinds: ReadonlySet<string> = new Set([
+      'prayer',
+      'duha',
+      'qiyam',
+      'white_days',
+      'custom_dhikr',
+      'mon_thu_fasting',
+      'friday_dua',
+      'friday_kahf',
+    ]);
+    return registerForegroundAlarmListener((payload) => {
+      const safeKind = (
+        validKinds.has(payload.kind) ? payload.kind : 'prayer'
+      ) as ActiveAlarm['kind'];
+      fireAlarm({
+        kind: safeKind,
+        title: payload.title,
+        body: payload.body,
+        timeLabel: payload.timeLabel,
+        chapterId: payload.chapterId,
+      });
+    });
+  }, [fireAlarm]);
+
+  // Sync rolling 7-day native alarms whenever settings/date/permission change,
+  // explicitly awaiting Capacitor Preferences persistence first so Java reads fresh JSON.
+  useEffect(() => {
+    if (!isHydrated || !Capacitor.isNativePlatform()) return;
     let active = true;
 
     const runSync = async () => {
+      await Promise.all([
+        persistSettings(settings),
+        persistReminders(reminders),
+      ]).catch(() => {});
+      if (!active) return;
+
       if (!reminders.notificationsEnabled || notificationPermission !== 'granted') {
         await cancelScheduledNativeNotifications();
-        if (active) setScheduledNotificationsCount(0);
+        if (active) {
+          setScheduledNotificationsCount(0);
+          setWorkScheduled(false);
+        }
         return;
       }
-      const count = await syncNativeNotifications(reminders, {
-        useArabicDigits: settings.useArabicDigits,
-        accentHex: activeAccentHex,
-      });
+      const syncRes = await syncNativeNotifications();
       if (active) {
-        setScheduledNotificationsCount(count);
+        setScheduledNotificationsCount(syncRes.scheduledCount);
+        setWorkScheduled(syncRes.workScheduled);
+        setExactAlarmStatus(syncRes.exactAlarmsGranted ? 'granted' : 'prompt');
       }
     };
 
     const timerId = window.setTimeout(runSync, 350);
-    const onVisibility = () => {
-      if (document.visibilityState === 'visible' && reminders.notificationsEnabled) {
-        runSync();
-      }
-    };
-    document.addEventListener('visibilitychange', onVisibility);
     return () => {
       active = false;
       window.clearTimeout(timerId);
-      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [
     activeAccentHex,
     exactAlarmStatus,
+    isHydrated,
     libyaParts.dateKey,
     notificationPermission,
     reminders,
-    settings.useArabicDigits,
+    settings,
   ]);
 
   const setNotificationsEnabled = useCallback(
@@ -737,10 +441,17 @@ export function useAdhkarStore(enableSecondTicker = true) {
       permission: NotificationPermStatus;
       scheduledCount: number;
     }> => {
+      dirtySlicesRef.current.add('reminders');
       if (!enabled) {
+        const nextReminders: ReminderSettings = {
+          ...reminders,
+          notificationsEnabled: false,
+        };
         setReminders((prev) => ({ ...prev, notificationsEnabled: false }));
+        await persistReminders(nextReminders).catch(() => {});
         await cancelScheduledNativeNotifications();
         setScheduledNotificationsCount(0);
+        setWorkScheduled(false);
         return {
           enabled: false,
           permission: notificationPermission,
@@ -752,9 +463,15 @@ export function useAdhkarStore(enableSecondTicker = true) {
       setNotificationPermission(perm);
 
       if (perm !== 'granted') {
+        const nextReminders: ReminderSettings = {
+          ...reminders,
+          notificationsEnabled: false,
+        };
         setReminders((prev) => ({ ...prev, notificationsEnabled: false }));
+        await persistReminders(nextReminders).catch(() => {});
         await cancelScheduledNativeNotifications();
         setScheduledNotificationsCount(0);
+        setWorkScheduled(false);
         return { enabled: false, permission: perm, scheduledCount: 0 };
       }
 
@@ -765,19 +482,24 @@ export function useAdhkarStore(enableSecondTicker = true) {
       setReminders((prev) => ({ ...prev, notificationsEnabled: true }));
 
       if (Capacitor.isNativePlatform()) {
-        const exact = await checkExactAlarmSetting();
-        setExactAlarmStatus(exact);
-        const count = await syncNativeNotifications(nextReminders, {
-          useArabicDigits: settings.useArabicDigits,
-          accentHex: activeAccentHex,
-        });
-        setScheduledNotificationsCount(count);
-        return { enabled: true, permission: perm, scheduledCount: count };
+        await Promise.all([
+          persistSettings(settings),
+          persistReminders(nextReminders),
+        ]).catch(() => {});
+        const syncRes = await syncNativeNotifications();
+        setExactAlarmStatus(syncRes.exactAlarmsGranted ? 'granted' : 'prompt');
+        setScheduledNotificationsCount(syncRes.scheduledCount);
+        setWorkScheduled(syncRes.workScheduled);
+        return {
+          enabled: true,
+          permission: perm,
+          scheduledCount: syncRes.scheduledCount,
+        };
       }
 
       return { enabled: true, permission: perm, scheduledCount: 0 };
     },
-    [activeAccentHex, notificationPermission, reminders, settings.useArabicDigits]
+    [notificationPermission, reminders, settings]
   );
 
   const sendTestNotification = useCallback(async (): Promise<boolean> => {
@@ -794,224 +516,16 @@ export function useAdhkarStore(enableSecondTicker = true) {
   const requestExactAlarms = useCallback(async (): Promise<ExactAlarmStatus> => {
     const status = await openExactAlarmSettings();
     setExactAlarmStatus(status);
-    if (
-      status === 'granted' &&
-      reminders.notificationsEnabled &&
-      notificationPermission === 'granted'
-    ) {
-      const count = await syncNativeNotifications(reminders, {
-        useArabicDigits: settings.useArabicDigits,
-        accentHex: activeAccentHex,
-      });
-      setScheduledNotificationsCount(count);
-    }
     return status;
-  }, [activeAccentHex, notificationPermission, reminders, settings.useArabicDigits]);
+  }, []);
 
-  // Check Libya alarms strictly once per minute change (or settings/city change) — never per second
-  useEffect(() => {
-    const rawFired = readJson<Record<string, string>>(STORAGE_KEYS.firedAlarms, {});
-    const firedMap: Record<string, string> = {};
-    let updatedFired = false;
+  const openNotificationSettings = useCallback(async (): Promise<boolean> => {
+    return openNativeNotifSettings();
+  }, []);
 
-    // Prune stale entries from previous days so localStorage never grows unboundedly
-    for (const [k, dateVal] of Object.entries(rawFired)) {
-      if (dateVal === libyaParts.dateKey) {
-        firedMap[k] = dateVal;
-      } else {
-        updatedFired = true;
-      }
-    }
-
-    const nowMin = libyaParts.hour * 60 + libyaParts.minute;
-    const cityKey = alarmPrayerSnapshot.city.id;
-
-    const hasFired = (key: string) => firedMap[key] === libyaParts.dateKey;
-    const markFired = (key: string) => {
-      firedMap[key] = libyaParts.dateKey;
-      updatedFired = true;
-    };
-
-    // 1. Check the 6 Prayer Alarms (scoped by city so changing city never suppresses alerts)
-    for (const p of alarmPrayerSnapshot.prayers) {
-      const fireKey = `prayer_${cityKey}_${p.id}`;
-      if (reminders.prayerAlerts[p.id] && nowMin === p.minutes && !hasFired(fireKey)) {
-        markFired(fireKey);
-        fireAlarm({
-          kind: 'prayer',
-          title: `حان الآن موعد ${p.name}`,
-          body: `دخل وقت ${p.name} بتوقيت ليبيا (${alarmPrayerSnapshot.city.name}) الساعة ${p.time12h}.`,
-          timeLabel: p.time12h,
-        });
-      }
-    }
-
-    // 2. Check Duha Prayer Alarm
-    if (reminders.duhaEnabled) {
-      const duhaTargetMin = parseHHMMToMinutes(resolvedDuhaHHMM);
-      const fireKey = `duha_${cityKey}_${resolvedDuhaHHMM}`;
-      if (nowMin === duhaTargetMin && !hasFired(fireKey)) {
-        markFired(fireKey);
-        const duhaTime12h = formatMinutesTo12h(duhaTargetMin);
-        fireAlarm({
-          kind: 'duha',
-          title: 'حان وقت صلاة الضحى',
-          body: `دخل وقت منبّه صلاة الضحى بتوقيت ليبيا (${alarmDuhaSnapshot.city.name}) الساعة ${duhaTime12h}. يستمر وقت الضحى حتى ${alarmDuhaSnapshot.endLabel} (قبل الظهر بـ 10 دقائق).`,
-          timeLabel: duhaTime12h,
-        });
-      }
-    }
-
-    // 3. Check Qiyam al-Layl Alarm
-    if (reminders.qiyamEnabled) {
-      const targetMin = parseHHMMToMinutes(resolvedQiyamHHMM);
-      const fireKey = `qiyam_${cityKey}_${resolvedQiyamHHMM}`;
-      if (nowMin === targetMin && !hasFired(fireKey)) {
-        markFired(fireKey);
-        const qiyamTime12h = formatMinutesTo12h(targetMin);
-        fireAlarm({
-          kind: 'qiyam',
-          title: 'حان وقت قيام الليل',
-          body: `دخل وقت منبّه قيام الليل بتوقيت ليبيا (${qiyamSchedule.city.name}). يُستحب الدعاء والاستغفار وصلاة الوتر قبل الفجر (${qiyamSchedule.fajrLabel}).`,
-          timeLabel: qiyamTime12h,
-        });
-      }
-    }
-
-    // 4. Check White Days Alarm
-    if (reminders.whiteDaysEnabled) {
-      if (reminders.whiteDaysNotifyEve && whiteDaysInfo.isTodayEveOfWhiteDays) {
-        const eveTargetMin = parseHHMMToMinutes(reminders.whiteDaysEveTime);
-        const eveFireKey = `white_days_eve_${reminders.whiteDaysEveTime}`;
-        if (nowMin === eveTargetMin && !hasFired(eveFireKey)) {
-          markFired(eveFireKey);
-          fireAlarm({
-            kind: 'white_days',
-            title: 'تذكير بصيام الأيام البيض غداً',
-            body: `غداً يبدأ أول الأيام البيض (13، 14، 15 من ${whiteDaysInfo.monthNameAr}). لا تنسَ تبييت نية الصيام الليلة.`,
-            timeLabel: formatMinutesTo12h(eveTargetMin),
-          });
-        }
-      }
-
-      if (reminders.whiteDaysNotifyDays && whiteDaysInfo.isTodayWhiteDay) {
-        const morningTargetMin = parseHHMMToMinutes(reminders.whiteDaysMorningTime);
-        const dayFireKey = `white_days_day_${reminders.whiteDaysMorningTime}`;
-        if (nowMin === morningTargetMin && !hasFired(dayFireKey)) {
-          markFired(dayFireKey);
-          fireAlarm({
-            kind: 'white_days',
-            title: whiteDaysInfo.headline,
-            body: `اليوم هو ${whiteDaysInfo.todayHijri.day} من ${whiteDaysInfo.todayHijri.monthNameAr} بتوقيت ليبيا. صيام ثلاثة أيام من كل شهر كصيام الدهر.`,
-            timeLabel: formatMinutesTo12h(morningTargetMin),
-          });
-        }
-      }
-    }
-
-    // 5. Check Custom Daily Adhkar Reminders
-    for (const item of reminders.customAdhkarReminders) {
-      if (!item.enabled) continue;
-      const targetMin = parseHHMMToMinutes(item.timeHHMM);
-      const fireKey = `custom_dhikr_${item.id}_${item.timeHHMM}`;
-      if (nowMin === targetMin && !hasFired(fireKey)) {
-        const chapter = HISN_CHAPTER_BY_ID[item.chapterId];
-        if (!chapter) continue;
-        markFired(fireKey);
-        const time12h = formatMinutesTo12h(targetMin);
-        fireAlarm({
-          kind: 'custom_dhikr',
-          chapterId: chapter.id,
-          title: `حان موعد ${chapter.title}`,
-          body: item.note
-            ? `${item.note} — تذكير يومي مجدول في «أذكار الأوابين» الساعة ${time12h} بتوقيت ليبيا.`
-            : `تذكير يومي مجدول لقراءة ${chapter.title} الساعة ${time12h} بتوقيت ليبيا.`,
-          timeLabel: time12h,
-        });
-      }
-    }
-
-    // 6. Check Sunday & Wednesday Fasting Reminder (10 minutes before Isha — Libya Time)
-    if (reminders.monThuFastingEnabled && (libyaWeekdayIdx === 0 || libyaWeekdayIdx === 3)) {
-      const ishaEntry = alarmPrayerSnapshot.prayers.find((p) => p.id === 'isha');
-      if (ishaEntry) {
-        const targetMin = (ishaEntry.minutes - 10 + 1440) % 1440;
-        const fireKey = `mon_thu_fasting_${cityKey}_${libyaWeekdayIdx}`;
-        if (nowMin === targetMin && !hasFired(fireKey)) {
-          markFired(fireKey);
-          const fastingDayName = libyaWeekdayIdx === 0 ? 'الاثنين' : 'الخميس';
-          const alertTime12h = formatMinutesTo12h(targetMin);
-          fireAlarm({
-            kind: 'mon_thu_fasting',
-            title: `تذكير بصيام يوم ${fastingDayName} غداً`,
-            body: `تبقّى 10 دقائق على صلاة العشاء (${ishaEntry.time12h}) في ${alarmPrayerSnapshot.city.name} بتوقيت ليبيا. لا تنسَ تبييت نية صيام يوم ${fastingDayName} اغتناماً لسنة النبي ﷺ.`,
-            timeLabel: alertTime12h,
-          });
-        }
-      }
-    }
-
-    // 7. Check Friday Last-Hour Dua Reminder (Before Maghrib — Libya Time)
-    if (reminders.fridayDuaEnabled && libyaWeekdayIdx === 5) {
-      const maghribEntry = alarmPrayerSnapshot.prayers.find((p) => p.id === 'maghrib');
-      if (maghribEntry) {
-        const leadMins = reminders.fridayDuaMinutesBeforeMaghrib || 30;
-        const targetMin = (maghribEntry.minutes - leadMins + 1440) % 1440;
-        const fireKey = `friday_dua_${cityKey}_${leadMins}`;
-        if (nowMin === targetMin && !hasFired(fireKey)) {
-          markFired(fireKey);
-          const alertTime12h = formatMinutesTo12h(targetMin);
-          fireAlarm({
-            kind: 'friday_dua',
-            chapterId: 'ts-6-istighfar-tawbah',
-            title: 'ساعة الاستجابة قبل مغرب الجمعة',
-            body: `تبقّى ${leadMins} دقيقة على صلاة المغرب (${maghribEntry.time12h}) بتوقيت ليبيا (${alarmPrayerSnapshot.city.name}). هذا وقت يُرجى فيه استجابة الدعاء، فأكثر من الدعاء والذكر والتوبة.`,
-            timeLabel: alertTime12h,
-          });
-        }
-      }
-    }
-
-    // 8. Check Friday Surah Al-Kahf Reminder (Every Friday at 11:00 AM — Libya Time)
-    if (reminders.fridayKahfEnabled && libyaWeekdayIdx === 5) {
-      const kahfHHMM = reminders.fridayKahfTime || '11:00';
-      const targetMin = parseHHMMToMinutes(kahfHHMM);
-      const fireKey = `friday_kahf_${kahfHHMM}`;
-      if (nowMin === targetMin && !hasFired(fireKey)) {
-        markFired(fireKey);
-        const alertTime12h = formatMinutesTo12h(targetMin);
-        fireAlarm({
-          kind: 'friday_kahf',
-          title: 'تذكير بقراءة سورة الكهف',
-          body: `جمعة مباركة! حان موعد التذكير الأسبوعي بقراءة سورة الكهف الساعة ${alertTime12h} بتوقيت ليبيا (${alarmPrayerSnapshot.city.name}) لتنال النور ما بين الجمعتين.`,
-          timeLabel: alertTime12h,
-        });
-      }
-    }
-
-    if (updatedFired) {
-      try {
-        localStorage.setItem(STORAGE_KEYS.firedAlarms, JSON.stringify(firedMap));
-      } catch {
-        // Ignore
-      }
-    }
-  }, [
-    libyaMinuteKey,
-    libyaParts.dateKey,
-    libyaParts.hour,
-    libyaParts.minute,
-    libyaWeekdayIdx,
-    alarmPrayerSnapshot,
-    alarmDuhaSnapshot,
-    reminders,
-    resolvedDuhaHHMM,
-    resolvedQiyamHHMM,
-    qiyamSchedule.city.name,
-    qiyamSchedule.fajrLabel,
-    whiteDaysInfo,
-    fireAlarm,
-  ]);
+  const openBatteryOptimizationSettings = useCallback(async (): Promise<boolean> => {
+    return openNativeBatterySettings();
+  }, []);
 
   const dismissActiveAlarm = useCallback(() => setActiveAlarm(null), []);
 
@@ -1096,10 +610,13 @@ export function useAdhkarStore(enableSecondTicker = true) {
 
   const addCustomAdhkarReminder = useCallback(
     (chapterId: string, timeHHMM: string, note?: string) => {
-      if (!HISN_CHAPTER_BY_ID[chapterId] || !/^\d{2}:\d{2}$/.test(timeHHMM)) return;
+      const chapter = HISN_CHAPTER_BY_ID[chapterId];
+      if (!chapter || !/^\d{2}:\d{2}$/.test(timeHHMM)) return;
+      dirtySlicesRef.current.add('reminders');
       const newReminder: CustomAdhkarReminder = {
         id: `custom-dhikr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         chapterId,
+        chapterTitle: chapter.title,
         timeHHMM,
         enabled: true,
         note: note?.trim() ? note.trim().slice(0, 80) : undefined,
@@ -1117,14 +634,16 @@ export function useAdhkarStore(enableSecondTicker = true) {
       id: string,
       patch: Partial<Pick<CustomAdhkarReminder, 'chapterId' | 'timeHHMM' | 'enabled' | 'note'>>
     ) => {
+      dirtySlicesRef.current.add('reminders');
       setReminders((prev) => ({
         ...prev,
         customAdhkarReminders: prev.customAdhkarReminders.map((item) => {
           if (item.id !== id) return item;
-          const nextChapterId =
+          const nextChapter =
             patch.chapterId && HISN_CHAPTER_BY_ID[patch.chapterId]
-              ? patch.chapterId
-              : item.chapterId;
+              ? HISN_CHAPTER_BY_ID[patch.chapterId]
+              : HISN_CHAPTER_BY_ID[item.chapterId];
+          const nextChapterId = nextChapter ? nextChapter.id : item.chapterId;
           const nextTime =
             patch.timeHHMM && /^\d{2}:\d{2}$/.test(patch.timeHHMM)
               ? patch.timeHHMM
@@ -1133,6 +652,7 @@ export function useAdhkarStore(enableSecondTicker = true) {
             ...item,
             ...patch,
             chapterId: nextChapterId,
+            chapterTitle: nextChapter ? nextChapter.title : item.chapterTitle,
             timeHHMM: nextTime,
             note:
               patch.note !== undefined
@@ -1146,6 +666,7 @@ export function useAdhkarStore(enableSecondTicker = true) {
   );
 
   const removeCustomAdhkarReminder = useCallback((id: string) => {
+    dirtySlicesRef.current.add('reminders');
     setReminders((prev) => ({
       ...prev,
       customAdhkarReminders: prev.customAdhkarReminders.filter((item) => item.id !== id),
@@ -1174,18 +695,22 @@ export function useAdhkarStore(enableSecondTicker = true) {
   );
 
   const updateSettings = useCallback((patch: Partial<UserSettings>) => {
+    dirtySlicesRef.current.add('settings');
     setSettings((prev) => ({ ...prev, ...patch }));
   }, []);
 
   const toggleTheme = useCallback(() => {
+    dirtySlicesRef.current.add('settings');
     setSettings((prev) => ({ ...prev, theme: prev.theme === 'dark' ? 'light' : 'dark' }));
   }, []);
 
   const toggleFeedbackMuted = useCallback(() => {
+    dirtySlicesRef.current.add('settings');
     setSettings((prev) => ({ ...prev, feedbackMuted: !prev.feedbackMuted }));
   }, []);
 
   const updateReminders = useCallback((patch: Partial<ReminderSettings>) => {
+    dirtySlicesRef.current.add('reminders');
     setReminders((prev) => {
       const nextCityId =
         patch.cityId !== undefined
@@ -1198,6 +723,7 @@ export function useAdhkarStore(enableSecondTicker = true) {
   }, []);
 
   const togglePrayerAlert = useCallback((prayerId: PrayerId) => {
+    dirtySlicesRef.current.add('reminders');
     setReminders((prev) => ({
       ...prev,
       prayerAlerts: {
@@ -1211,6 +737,7 @@ export function useAdhkarStore(enableSecondTicker = true) {
   const incrementDhikr = useCallback((itemId: string): void => {
     const item = HISN_ITEM_BY_ID[itemId];
     if (!item) return;
+    dirtySlicesRef.current.add('daily');
     setDaily((prev) => {
       const today = getLibyaDateKey();
       const baseCounts = prev.dateKey === today ? prev.counts : {};
@@ -1226,6 +753,7 @@ export function useAdhkarStore(enableSecondTicker = true) {
   }, []);
 
   const resetDhikr = useCallback((itemId: string) => {
+    dirtySlicesRef.current.add('daily');
     setDaily((prev) => {
       const nextCounts = { ...prev.counts };
       delete nextCounts[itemId];
@@ -1236,6 +764,7 @@ export function useAdhkarStore(enableSecondTicker = true) {
   const resetChapter = useCallback((chapterId: string) => {
     const chapter = HISN_CHAPTER_BY_ID[chapterId];
     if (!chapter) return;
+    dirtySlicesRef.current.add('daily');
     setDaily((prev) => {
       const nextCounts = { ...prev.counts };
       for (const item of chapter.items) {
@@ -1246,6 +775,7 @@ export function useAdhkarStore(enableSecondTicker = true) {
   }, []);
 
   const toggleFavoriteChapter = useCallback((chapterId: string) => {
+    dirtySlicesRef.current.add('favorites');
     setFavoriteChapterIds((prev) =>
       prev.includes(chapterId)
         ? prev.filter((id) => id !== chapterId)
@@ -1260,6 +790,7 @@ export function useAdhkarStore(enableSecondTicker = true) {
   );
 
   const tapTasbeeh = useCallback((): void => {
+    dirtySlicesRef.current.add('tasbeeh');
     setTasbeeh((prev) => {
       const today = getLibyaDateKey();
       const baseToday = prev.dateKey === today ? prev.todayTotal : 0;
@@ -1274,6 +805,7 @@ export function useAdhkarStore(enableSecondTicker = true) {
   }, []);
 
   const selectTasbeehFormula = useCallback((formulaId: string) => {
+    dirtySlicesRef.current.add('tasbeeh');
     setTasbeeh((prev) => ({
       ...prev,
       selectedFormulaId: formulaId,
@@ -1282,14 +814,17 @@ export function useAdhkarStore(enableSecondTicker = true) {
   }, []);
 
   const setTasbeehTarget = useCallback((target: number) => {
+    dirtySlicesRef.current.add('tasbeeh');
     setTasbeeh((prev) => ({ ...prev, target }));
   }, []);
 
   const resetTasbeehCurrent = useCallback(() => {
+    dirtySlicesRef.current.add('tasbeeh');
     setTasbeeh((prev) => ({ ...prev, currentCount: 0 }));
   }, []);
 
   const resetTasbeehAll = useCallback(() => {
+    dirtySlicesRef.current.add('tasbeeh');
     setTasbeeh((prev) => ({
       ...prev,
       currentCount: 0,
@@ -1301,6 +836,7 @@ export function useAdhkarStore(enableSecondTicker = true) {
   const addCustomTasbeehFormula = useCallback((text: string) => {
     const trimmed = text.trim();
     if (!trimmed) return;
+    dirtySlicesRef.current.add('tasbeeh');
     const newFormula: TasbeehFormula = {
       id: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       text: trimmed,
@@ -1317,6 +853,7 @@ export function useAdhkarStore(enableSecondTicker = true) {
   }, []);
 
   const removeCustomTasbeehFormula = useCallback((formulaId: string) => {
+    dirtySlicesRef.current.add('tasbeeh');
     setTasbeeh((prev) => {
       const nextCustom = prev.customFormulas.filter((f) => f.id !== formulaId);
       const nextSelected =
@@ -1332,6 +869,50 @@ export function useAdhkarStore(enableSecondTicker = true) {
     });
   }, []);
 
+  // JSON Backup & Atomic Restore
+  const exportBackup = useCallback(async () => {
+    return exportBackupToAndroidShare({
+      settings,
+      reminders,
+      daily,
+      favorites: favoriteChapterIds,
+      tasbeeh,
+    });
+  }, [settings, reminders, daily, favoriteChapterIds, tasbeeh]);
+
+  const previewBackupJson = useCallback((rawText: string): BackupValidationResult => {
+    return validateBackupJson(rawText);
+  }, []);
+
+  const restoreBackupJson = useCallback(
+    async (rawText: string): Promise<AtomicRestoreResult> => {
+      const result = await restoreBackupAtomically(rawText);
+      if (!result.ok) {
+        return result;
+      }
+      dirtySlicesRef.current.clear();
+
+      const today = getLibyaDateKey();
+      const restoredDaily =
+        result.state.daily.dateKey === today
+          ? result.state.daily
+          : { dateKey: today, counts: {} };
+      const restoredTasbeeh =
+        result.state.tasbeeh.dateKey === today
+          ? result.state.tasbeeh
+          : { ...result.state.tasbeeh, dateKey: today, todayTotal: 0 };
+
+      setSettings(result.state.settings);
+      setReminders(result.state.reminders);
+      setDaily(restoredDaily);
+      setFavoriteChapterIds(result.state.favorites);
+      setTasbeeh(restoredTasbeeh);
+
+      return result;
+    },
+    []
+  );
+
   const overallDailyStats = useMemo(() => {
     const totalItems = DAILY_ESSENTIAL_ITEMS.length;
     let completedItems = 0;
@@ -1345,6 +926,7 @@ export function useAdhkarStore(enableSecondTicker = true) {
   }, [daily.counts]);
 
   return {
+    isHydrated,
     now,
     libyaParts,
     dailyPrayers,
@@ -1358,6 +940,8 @@ export function useAdhkarStore(enableSecondTicker = true) {
     activeAlarm,
     notificationPermission,
     exactAlarmStatus,
+    ignoringBatteryOptimizations,
+    workScheduled,
     scheduledNotificationsCount,
     daily,
     favoriteChapterIds,
@@ -1372,6 +956,8 @@ export function useAdhkarStore(enableSecondTicker = true) {
     setNotificationsEnabled,
     sendTestNotification,
     requestExactAlarms,
+    openNotificationSettings,
+    openBatteryOptimizationSettings,
     dismissActiveAlarm,
     testDuhaAlarm,
     testQiyamAlarm,
@@ -1383,6 +969,9 @@ export function useAdhkarStore(enableSecondTicker = true) {
     updateCustomAdhkarReminder,
     removeCustomAdhkarReminder,
     testCustomAdhkarReminder,
+    exportBackup,
+    previewBackupJson,
+    restoreBackupJson,
     incrementDhikr,
     resetDhikr,
     resetChapter,

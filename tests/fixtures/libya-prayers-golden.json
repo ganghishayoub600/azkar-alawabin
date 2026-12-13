@@ -1,0 +1,1264 @@
+{
+  "meta": {
+    "timezone": "Africa/Tripoli",
+    "utcOffsetHours": 2,
+    "fajrAngleDeg": 19.5,
+    "ishaAngleDeg": 17.5,
+    "sunriseSunsetAngleDeg": 0.8333,
+    "asrShadowFactor": 1,
+    "duhaAfterSunriseMinutes": 15,
+    "duhaBeforeDhuhrMinutes": 10,
+    "offsetsMinutes": {
+      "fajr": 4.5,
+      "sunrise": -1,
+      "dhuhr": 3.5,
+      "asr": -0.5,
+      "maghrib": 3.5,
+      "isha": 4
+    }
+  },
+  "prayerCases": [
+    {
+      "cityId": "tripoli",
+      "cityName": "طرابلس",
+      "lat": 32.8872,
+      "lng": 13.1913,
+      "seasonKey": "winter",
+      "seasonLabelAr": "الشتاء (يناير)",
+      "date": "2026-01-15",
+      "rawMinutesRounded": {
+        "fajr": 396,
+        "sunrise": 490,
+        "dhuhr": 797,
+        "asr": 964,
+        "maghrib": 1104,
+        "isha": 1188
+      },
+      "rawHHMM": {
+        "fajr": "06:36",
+        "sunrise": "08:10",
+        "dhuhr": "13:17",
+        "asr": "16:04",
+        "maghrib": "18:24",
+        "isha": "19:48"
+      },
+      "offsetsMinutes": {
+        "fajr": 4.5,
+        "sunrise": -1,
+        "dhuhr": 3.5,
+        "asr": -0.5,
+        "maghrib": 3.5,
+        "isha": 4
+      },
+      "finalMinutes": {
+        "fajr": 400,
+        "sunrise": 489,
+        "dhuhr": 800,
+        "asr": 964,
+        "maghrib": 1107,
+        "isha": 1192
+      },
+      "finalHHMM": {
+        "fajr": "06:40",
+        "sunrise": "08:09",
+        "dhuhr": "13:20",
+        "asr": "16:04",
+        "maghrib": "18:27",
+        "isha": "19:52"
+      },
+      "zawalMinutesRounded": 797,
+      "zawalHHMM": "13:17",
+      "duha": {
+        "startMinutes": 504,
+        "bestMinutes": 647,
+        "endMinutes": 790,
+        "endVsRawZawalMinutes": 787,
+        "startHHMM": "08:24",
+        "bestHHMM": "10:47",
+        "endHHMM": "13:10",
+        "endVsRawZawalHHMM": "13:07"
+      },
+      "qiyamPredawnAt0005": {
+        "maghribMinutes": 1106,
+        "midnightMinutes": 33,
+        "lastThirdStartMinutes": 155,
+        "fajrMinutes": 400,
+        "nightDurationMinutes": 734,
+        "lastThirdHHMM": "02:35"
+      }
+    },
+    {
+      "cityId": "tripoli",
+      "cityName": "طرابلس",
+      "lat": 32.8872,
+      "lng": 13.1913,
+      "seasonKey": "spring",
+      "seasonLabelAr": "الربيع (الاعتدال الربيعي)",
+      "date": "2026-03-21",
+      "rawMinutesRounded": {
+        "fajr": 340,
+        "sunrise": 430,
+        "dhuhr": 794,
+        "asr": 1002,
+        "maghrib": 1159,
+        "isha": 1240
+      },
+      "rawHHMM": {
+        "fajr": "05:40",
+        "sunrise": "07:10",
+        "dhuhr": "13:14",
+        "asr": "16:42",
+        "maghrib": "19:19",
+        "isha": "20:40"
+      },
+      "offsetsMinutes": {
+        "fajr": 4.5,
+        "sunrise": -1,
+        "dhuhr": 3.5,
+        "asr": -0.5,
+        "maghrib": 3.5,
+        "isha": 4
+      },
+      "finalMinutes": {
+        "fajr": 345,
+        "sunrise": 429,
+        "dhuhr": 798,
+        "asr": 1002,
+        "maghrib": 1163,
+        "isha": 1244
+      },
+      "finalHHMM": {
+        "fajr": "05:45",
+        "sunrise": "07:09",
+        "dhuhr": "13:18",
+        "asr": "16:42",
+        "maghrib": "19:23",
+        "isha": "20:44"
+      },
+      "zawalMinutesRounded": 794,
+      "zawalHHMM": "13:14",
+      "duha": {
+        "startMinutes": 444,
+        "bestMinutes": 616,
+        "endMinutes": 788,
+        "endVsRawZawalMinutes": 784,
+        "startHHMM": "07:24",
+        "bestHHMM": "10:16",
+        "endHHMM": "13:08",
+        "endVsRawZawalHHMM": "13:04"
+      },
+      "qiyamPredawnAt0005": {
+        "maghribMinutes": 1162,
+        "midnightMinutes": 34,
+        "lastThirdStartMinutes": 137,
+        "fajrMinutes": 345,
+        "nightDurationMinutes": 623,
+        "lastThirdHHMM": "02:17"
+      }
+    },
+    {
+      "cityId": "tripoli",
+      "cityName": "طرابلس",
+      "lat": 32.8872,
+      "lng": 13.1913,
+      "seasonKey": "summer",
+      "seasonLabelAr": "الصيف (الانقلاب الصيفي)",
+      "date": "2026-06-21",
+      "rawMinutesRounded": {
+        "fajr": 247,
+        "sunrise": 359,
+        "dhuhr": 789,
+        "asr": 1012,
+        "maghrib": 1219,
+        "isha": 1318
+      },
+      "rawHHMM": {
+        "fajr": "04:07",
+        "sunrise": "05:59",
+        "dhuhr": "13:09",
+        "asr": "16:52",
+        "maghrib": "20:19",
+        "isha": "21:58"
+      },
+      "offsetsMinutes": {
+        "fajr": 4.5,
+        "sunrise": -1,
+        "dhuhr": 3.5,
+        "asr": -0.5,
+        "maghrib": 3.5,
+        "isha": 4
+      },
+      "finalMinutes": {
+        "fajr": 251,
+        "sunrise": 358,
+        "dhuhr": 793,
+        "asr": 1011,
+        "maghrib": 1222,
+        "isha": 1322
+      },
+      "finalHHMM": {
+        "fajr": "04:11",
+        "sunrise": "05:58",
+        "dhuhr": "13:13",
+        "asr": "16:51",
+        "maghrib": "20:22",
+        "isha": "22:02"
+      },
+      "zawalMinutesRounded": 789,
+      "zawalHHMM": "13:09",
+      "duha": {
+        "startMinutes": 373,
+        "bestMinutes": 578,
+        "endMinutes": 783,
+        "endVsRawZawalMinutes": 779,
+        "startHHMM": "06:13",
+        "bestHHMM": "09:38",
+        "endHHMM": "13:03",
+        "endVsRawZawalHHMM": "12:59"
+      },
+      "qiyamPredawnAt0005": {
+        "maghribMinutes": 1222,
+        "midnightMinutes": 17,
+        "lastThirdStartMinutes": 95,
+        "fajrMinutes": 251,
+        "nightDurationMinutes": 469,
+        "lastThirdHHMM": "01:35"
+      }
+    },
+    {
+      "cityId": "tripoli",
+      "cityName": "طرابلس",
+      "lat": 32.8872,
+      "lng": 13.1913,
+      "seasonKey": "autumn",
+      "seasonLabelAr": "الخريف (الاعتدال الخريفي)",
+      "date": "2026-09-23",
+      "rawMinutesRounded": {
+        "fajr": 326,
+        "sunrise": 416,
+        "dhuhr": 780,
+        "asr": 987,
+        "maghrib": 1143,
+        "isha": 1223
+      },
+      "rawHHMM": {
+        "fajr": "05:26",
+        "sunrise": "06:56",
+        "dhuhr": "13:00",
+        "asr": "16:27",
+        "maghrib": "19:03",
+        "isha": "20:23"
+      },
+      "offsetsMinutes": {
+        "fajr": 4.5,
+        "sunrise": -1,
+        "dhuhr": 3.5,
+        "asr": -0.5,
+        "maghrib": 3.5,
+        "isha": 4
+      },
+      "finalMinutes": {
+        "fajr": 331,
+        "sunrise": 415,
+        "dhuhr": 783,
+        "asr": 986,
+        "maghrib": 1146,
+        "isha": 1227
+      },
+      "finalHHMM": {
+        "fajr": "05:31",
+        "sunrise": "06:55",
+        "dhuhr": "13:03",
+        "asr": "16:26",
+        "maghrib": "19:06",
+        "isha": "20:27"
+      },
+      "zawalMinutesRounded": 780,
+      "zawalHHMM": "13:00",
+      "duha": {
+        "startMinutes": 430,
+        "bestMinutes": 602,
+        "endMinutes": 773,
+        "endVsRawZawalMinutes": 770,
+        "startHHMM": "07:10",
+        "bestHHMM": "10:02",
+        "endHHMM": "12:53",
+        "endVsRawZawalHHMM": "12:50"
+      },
+      "qiyamPredawnAt0005": {
+        "maghribMinutes": 1148,
+        "midnightMinutes": 20,
+        "lastThirdStartMinutes": 123,
+        "fajrMinutes": 331,
+        "nightDurationMinutes": 623,
+        "lastThirdHHMM": "02:03"
+      }
+    },
+    {
+      "cityId": "benghazi",
+      "cityName": "بنغازي",
+      "lat": 32.1194,
+      "lng": 20.0868,
+      "seasonKey": "winter",
+      "seasonLabelAr": "الشتاء (يناير)",
+      "date": "2026-01-15",
+      "rawMinutesRounded": {
+        "fajr": 367,
+        "sunrise": 461,
+        "dhuhr": 769,
+        "asr": 938,
+        "maghrib": 1078,
+        "isha": 1161
+      },
+      "rawHHMM": {
+        "fajr": "06:07",
+        "sunrise": "07:41",
+        "dhuhr": "12:49",
+        "asr": "15:38",
+        "maghrib": "17:58",
+        "isha": "19:21"
+      },
+      "offsetsMinutes": {
+        "fajr": 4.5,
+        "sunrise": -1,
+        "dhuhr": 3.5,
+        "asr": -0.5,
+        "maghrib": 3.5,
+        "isha": 4
+      },
+      "finalMinutes": {
+        "fajr": 372,
+        "sunrise": 460,
+        "dhuhr": 773,
+        "asr": 938,
+        "maghrib": 1081,
+        "isha": 1165
+      },
+      "finalHHMM": {
+        "fajr": "06:12",
+        "sunrise": "07:40",
+        "dhuhr": "12:53",
+        "asr": "15:38",
+        "maghrib": "18:01",
+        "isha": "19:25"
+      },
+      "zawalMinutesRounded": 769,
+      "zawalHHMM": "12:49",
+      "duha": {
+        "startMinutes": 475,
+        "bestMinutes": 619,
+        "endMinutes": 763,
+        "endVsRawZawalMinutes": 759,
+        "startHHMM": "07:55",
+        "bestHHMM": "10:19",
+        "endHHMM": "12:43",
+        "endVsRawZawalHHMM": "12:39"
+      },
+      "qiyamPredawnAt0005": {
+        "maghribMinutes": 1080,
+        "midnightMinutes": 6,
+        "lastThirdStartMinutes": 128,
+        "fajrMinutes": 372,
+        "nightDurationMinutes": 732,
+        "lastThirdHHMM": "02:08"
+      }
+    },
+    {
+      "cityId": "benghazi",
+      "cityName": "بنغازي",
+      "lat": 32.1194,
+      "lng": 20.0868,
+      "seasonKey": "spring",
+      "seasonLabelAr": "الربيع (الاعتدال الربيعي)",
+      "date": "2026-03-21",
+      "rawMinutesRounded": {
+        "fajr": 314,
+        "sunrise": 402,
+        "dhuhr": 767,
+        "asr": 975,
+        "maghrib": 1132,
+        "isha": 1211
+      },
+      "rawHHMM": {
+        "fajr": "05:14",
+        "sunrise": "06:42",
+        "dhuhr": "12:47",
+        "asr": "16:15",
+        "maghrib": "18:52",
+        "isha": "20:11"
+      },
+      "offsetsMinutes": {
+        "fajr": 4.5,
+        "sunrise": -1,
+        "dhuhr": 3.5,
+        "asr": -0.5,
+        "maghrib": 3.5,
+        "isha": 4
+      },
+      "finalMinutes": {
+        "fajr": 318,
+        "sunrise": 401,
+        "dhuhr": 770,
+        "asr": 974,
+        "maghrib": 1135,
+        "isha": 1215
+      },
+      "finalHHMM": {
+        "fajr": "05:18",
+        "sunrise": "06:41",
+        "dhuhr": "12:50",
+        "asr": "16:14",
+        "maghrib": "18:55",
+        "isha": "20:15"
+      },
+      "zawalMinutesRounded": 767,
+      "zawalHHMM": "12:47",
+      "duha": {
+        "startMinutes": 416,
+        "bestMinutes": 588,
+        "endMinutes": 760,
+        "endVsRawZawalMinutes": 757,
+        "startHHMM": "06:56",
+        "bestHHMM": "09:48",
+        "endHHMM": "12:40",
+        "endVsRawZawalHHMM": "12:37"
+      },
+      "qiyamPredawnAt0005": {
+        "maghribMinutes": 1135,
+        "midnightMinutes": 7,
+        "lastThirdStartMinutes": 110,
+        "fajrMinutes": 318,
+        "nightDurationMinutes": 623,
+        "lastThirdHHMM": "01:50"
+      }
+    },
+    {
+      "cityId": "benghazi",
+      "cityName": "بنغازي",
+      "lat": 32.1194,
+      "lng": 20.0868,
+      "seasonKey": "summer",
+      "seasonLabelAr": "الصيف (الانقلاب الصيفي)",
+      "date": "2026-06-21",
+      "rawMinutesRounded": {
+        "fajr": 223,
+        "sunrise": 334,
+        "dhuhr": 761,
+        "asr": 982,
+        "maghrib": 1189,
+        "isha": 1286
+      },
+      "rawHHMM": {
+        "fajr": "03:43",
+        "sunrise": "05:34",
+        "dhuhr": "12:41",
+        "asr": "16:22",
+        "maghrib": "19:49",
+        "isha": "21:26"
+      },
+      "offsetsMinutes": {
+        "fajr": 4.5,
+        "sunrise": -1,
+        "dhuhr": 3.5,
+        "asr": -0.5,
+        "maghrib": 3.5,
+        "isha": 4
+      },
+      "finalMinutes": {
+        "fajr": 228,
+        "sunrise": 333,
+        "dhuhr": 765,
+        "asr": 982,
+        "maghrib": 1193,
+        "isha": 1290
+      },
+      "finalHHMM": {
+        "fajr": "03:48",
+        "sunrise": "05:33",
+        "dhuhr": "12:45",
+        "asr": "16:22",
+        "maghrib": "19:53",
+        "isha": "21:30"
+      },
+      "zawalMinutesRounded": 761,
+      "zawalHHMM": "12:41",
+      "duha": {
+        "startMinutes": 348,
+        "bestMinutes": 552,
+        "endMinutes": 755,
+        "endVsRawZawalMinutes": 751,
+        "startHHMM": "05:48",
+        "bestHHMM": "09:12",
+        "endHHMM": "12:35",
+        "endVsRawZawalHHMM": "12:31"
+      },
+      "qiyamPredawnAt0005": {
+        "maghribMinutes": 1192,
+        "midnightMinutes": 1430,
+        "lastThirdStartMinutes": 69,
+        "fajrMinutes": 228,
+        "nightDurationMinutes": 476,
+        "lastThirdHHMM": "01:09"
+      }
+    },
+    {
+      "cityId": "benghazi",
+      "cityName": "بنغازي",
+      "lat": 32.1194,
+      "lng": 20.0868,
+      "seasonKey": "autumn",
+      "seasonLabelAr": "الخريف (الاعتدال الخريفي)",
+      "date": "2026-09-23",
+      "rawMinutesRounded": {
+        "fajr": 299,
+        "sunrise": 388,
+        "dhuhr": 752,
+        "asr": 959,
+        "maghrib": 1115,
+        "isha": 1194
+      },
+      "rawHHMM": {
+        "fajr": "04:59",
+        "sunrise": "06:28",
+        "dhuhr": "12:32",
+        "asr": "15:59",
+        "maghrib": "18:35",
+        "isha": "19:54"
+      },
+      "offsetsMinutes": {
+        "fajr": 4.5,
+        "sunrise": -1,
+        "dhuhr": 3.5,
+        "asr": -0.5,
+        "maghrib": 3.5,
+        "isha": 4
+      },
+      "finalMinutes": {
+        "fajr": 304,
+        "sunrise": 387,
+        "dhuhr": 756,
+        "asr": 959,
+        "maghrib": 1119,
+        "isha": 1198
+      },
+      "finalHHMM": {
+        "fajr": "05:04",
+        "sunrise": "06:27",
+        "dhuhr": "12:36",
+        "asr": "15:59",
+        "maghrib": "18:39",
+        "isha": "19:58"
+      },
+      "zawalMinutesRounded": 752,
+      "zawalHHMM": "12:32",
+      "duha": {
+        "startMinutes": 402,
+        "bestMinutes": 574,
+        "endMinutes": 746,
+        "endVsRawZawalMinutes": 742,
+        "startHHMM": "06:42",
+        "bestHHMM": "09:34",
+        "endHHMM": "12:26",
+        "endVsRawZawalHHMM": "12:22"
+      },
+      "qiyamPredawnAt0005": {
+        "maghribMinutes": 1120,
+        "midnightMinutes": 1432,
+        "lastThirdStartMinutes": 96,
+        "fajrMinutes": 304,
+        "nightDurationMinutes": 624,
+        "lastThirdHHMM": "01:36"
+      }
+    },
+    {
+      "cityId": "sebha",
+      "cityName": "سبها",
+      "lat": 27.0377,
+      "lng": 14.4283,
+      "seasonKey": "winter",
+      "seasonLabelAr": "الشتاء (يناير)",
+      "date": "2026-01-15",
+      "rawMinutesRounded": {
+        "fajr": 384,
+        "sunrise": 473,
+        "dhuhr": 792,
+        "asr": 971,
+        "maghrib": 1111,
+        "isha": 1190
+      },
+      "rawHHMM": {
+        "fajr": "06:24",
+        "sunrise": "07:53",
+        "dhuhr": "13:12",
+        "asr": "16:11",
+        "maghrib": "18:31",
+        "isha": "19:50"
+      },
+      "offsetsMinutes": {
+        "fajr": 4.5,
+        "sunrise": -1,
+        "dhuhr": 3.5,
+        "asr": -0.5,
+        "maghrib": 3.5,
+        "isha": 4
+      },
+      "finalMinutes": {
+        "fajr": 389,
+        "sunrise": 472,
+        "dhuhr": 795,
+        "asr": 970,
+        "maghrib": 1114,
+        "isha": 1194
+      },
+      "finalHHMM": {
+        "fajr": "06:29",
+        "sunrise": "07:52",
+        "dhuhr": "13:15",
+        "asr": "16:10",
+        "maghrib": "18:34",
+        "isha": "19:54"
+      },
+      "zawalMinutesRounded": 792,
+      "zawalHHMM": "13:12",
+      "duha": {
+        "startMinutes": 487,
+        "bestMinutes": 636,
+        "endMinutes": 785,
+        "endVsRawZawalMinutes": 782,
+        "startHHMM": "08:07",
+        "bestHHMM": "10:36",
+        "endHHMM": "13:05",
+        "endVsRawZawalHHMM": "13:02"
+      },
+      "qiyamPredawnAt0005": {
+        "maghribMinutes": 1113,
+        "midnightMinutes": 31,
+        "lastThirdStartMinutes": 150,
+        "fajrMinutes": 389,
+        "nightDurationMinutes": 716,
+        "lastThirdHHMM": "02:30"
+      }
+    },
+    {
+      "cityId": "sebha",
+      "cityName": "سبها",
+      "lat": 27.0377,
+      "lng": 14.4283,
+      "seasonKey": "spring",
+      "seasonLabelAr": "الربيع (الاعتدال الربيعي)",
+      "date": "2026-03-21",
+      "rawMinutesRounded": {
+        "fajr": 341,
+        "sunrise": 425,
+        "dhuhr": 789,
+        "asr": 997,
+        "maghrib": 1154,
+        "isha": 1229
+      },
+      "rawHHMM": {
+        "fajr": "05:41",
+        "sunrise": "07:05",
+        "dhuhr": "13:09",
+        "asr": "16:37",
+        "maghrib": "19:14",
+        "isha": "20:29"
+      },
+      "offsetsMinutes": {
+        "fajr": 4.5,
+        "sunrise": -1,
+        "dhuhr": 3.5,
+        "asr": -0.5,
+        "maghrib": 3.5,
+        "isha": 4
+      },
+      "finalMinutes": {
+        "fajr": 346,
+        "sunrise": 424,
+        "dhuhr": 793,
+        "asr": 996,
+        "maghrib": 1158,
+        "isha": 1233
+      },
+      "finalHHMM": {
+        "fajr": "05:46",
+        "sunrise": "07:04",
+        "dhuhr": "13:13",
+        "asr": "16:36",
+        "maghrib": "19:18",
+        "isha": "20:33"
+      },
+      "zawalMinutesRounded": 789,
+      "zawalHHMM": "13:09",
+      "duha": {
+        "startMinutes": 439,
+        "bestMinutes": 611,
+        "endMinutes": 783,
+        "endVsRawZawalMinutes": 779,
+        "startHHMM": "07:19",
+        "bestHHMM": "10:11",
+        "endHHMM": "13:03",
+        "endVsRawZawalHHMM": "12:59"
+      },
+      "qiyamPredawnAt0005": {
+        "maghribMinutes": 1157,
+        "midnightMinutes": 32,
+        "lastThirdStartMinutes": 136,
+        "fajrMinutes": 346,
+        "nightDurationMinutes": 629,
+        "lastThirdHHMM": "02:16"
+      }
+    },
+    {
+      "cityId": "sebha",
+      "cityName": "سبها",
+      "lat": 27.0377,
+      "lng": 14.4283,
+      "seasonKey": "summer",
+      "seasonLabelAr": "الصيف (الانقلاب الصيفي)",
+      "date": "2026-06-21",
+      "rawMinutesRounded": {
+        "fajr": 268,
+        "sunrise": 369,
+        "dhuhr": 784,
+        "asr": 992,
+        "maghrib": 1199,
+        "isha": 1289
+      },
+      "rawHHMM": {
+        "fajr": "04:28",
+        "sunrise": "06:09",
+        "dhuhr": "13:04",
+        "asr": "16:32",
+        "maghrib": "19:59",
+        "isha": "21:29"
+      },
+      "offsetsMinutes": {
+        "fajr": 4.5,
+        "sunrise": -1,
+        "dhuhr": 3.5,
+        "asr": -0.5,
+        "maghrib": 3.5,
+        "isha": 4
+      },
+      "finalMinutes": {
+        "fajr": 272,
+        "sunrise": 368,
+        "dhuhr": 788,
+        "asr": 991,
+        "maghrib": 1203,
+        "isha": 1293
+      },
+      "finalHHMM": {
+        "fajr": "04:32",
+        "sunrise": "06:08",
+        "dhuhr": "13:08",
+        "asr": "16:31",
+        "maghrib": "20:03",
+        "isha": "21:33"
+      },
+      "zawalMinutesRounded": 784,
+      "zawalHHMM": "13:04",
+      "duha": {
+        "startMinutes": 383,
+        "bestMinutes": 581,
+        "endMinutes": 778,
+        "endVsRawZawalMinutes": 774,
+        "startHHMM": "06:23",
+        "bestHHMM": "09:41",
+        "endHHMM": "12:58",
+        "endVsRawZawalHHMM": "12:54"
+      },
+      "qiyamPredawnAt0005": {
+        "maghribMinutes": 1203,
+        "midnightMinutes": 18,
+        "lastThirdStartMinutes": 102,
+        "fajrMinutes": 272,
+        "nightDurationMinutes": 509,
+        "lastThirdHHMM": "01:42"
+      }
+    },
+    {
+      "cityId": "sebha",
+      "cityName": "سبها",
+      "lat": 27.0377,
+      "lng": 14.4283,
+      "seasonKey": "autumn",
+      "seasonLabelAr": "الخريف (الاعتدال الخريفي)",
+      "date": "2026-09-23",
+      "rawMinutesRounded": {
+        "fajr": 327,
+        "sunrise": 411,
+        "dhuhr": 775,
+        "asr": 981,
+        "maghrib": 1138,
+        "isha": 1213
+      },
+      "rawHHMM": {
+        "fajr": "05:27",
+        "sunrise": "06:51",
+        "dhuhr": "12:55",
+        "asr": "16:21",
+        "maghrib": "18:58",
+        "isha": "20:13"
+      },
+      "offsetsMinutes": {
+        "fajr": 4.5,
+        "sunrise": -1,
+        "dhuhr": 3.5,
+        "asr": -0.5,
+        "maghrib": 3.5,
+        "isha": 4
+      },
+      "finalMinutes": {
+        "fajr": 331,
+        "sunrise": 410,
+        "dhuhr": 778,
+        "asr": 981,
+        "maghrib": 1141,
+        "isha": 1217
+      },
+      "finalHHMM": {
+        "fajr": "05:31",
+        "sunrise": "06:50",
+        "dhuhr": "12:58",
+        "asr": "16:21",
+        "maghrib": "19:01",
+        "isha": "20:17"
+      },
+      "zawalMinutesRounded": 775,
+      "zawalHHMM": "12:55",
+      "duha": {
+        "startMinutes": 425,
+        "bestMinutes": 597,
+        "endMinutes": 768,
+        "endVsRawZawalMinutes": 765,
+        "startHHMM": "07:05",
+        "bestHHMM": "09:57",
+        "endHHMM": "12:48",
+        "endVsRawZawalHHMM": "12:45"
+      },
+      "qiyamPredawnAt0005": {
+        "maghribMinutes": 1142,
+        "midnightMinutes": 17,
+        "lastThirdStartMinutes": 121,
+        "fajrMinutes": 331,
+        "nightDurationMinutes": 629,
+        "lastThirdHHMM": "02:01"
+      }
+    },
+    {
+      "cityId": "ghadames",
+      "cityName": "غدامس",
+      "lat": 30.1337,
+      "lng": 9.5007,
+      "seasonKey": "winter",
+      "seasonLabelAr": "الشتاء (يناير)",
+      "date": "2026-01-15",
+      "rawMinutesRounded": {
+        "fajr": 408,
+        "sunrise": 499,
+        "dhuhr": 811,
+        "asr": 985,
+        "maghrib": 1124,
+        "isha": 1206
+      },
+      "rawHHMM": {
+        "fajr": "06:48",
+        "sunrise": "08:19",
+        "dhuhr": "13:31",
+        "asr": "16:25",
+        "maghrib": "18:44",
+        "isha": "20:06"
+      },
+      "offsetsMinutes": {
+        "fajr": 4.5,
+        "sunrise": -1,
+        "dhuhr": 3.5,
+        "asr": -0.5,
+        "maghrib": 3.5,
+        "isha": 4
+      },
+      "finalMinutes": {
+        "fajr": 412,
+        "sunrise": 498,
+        "dhuhr": 815,
+        "asr": 984,
+        "maghrib": 1128,
+        "isha": 1210
+      },
+      "finalHHMM": {
+        "fajr": "06:52",
+        "sunrise": "08:18",
+        "dhuhr": "13:35",
+        "asr": "16:24",
+        "maghrib": "18:48",
+        "isha": "20:10"
+      },
+      "zawalMinutesRounded": 811,
+      "zawalHHMM": "13:31",
+      "duha": {
+        "startMinutes": 513,
+        "bestMinutes": 659,
+        "endMinutes": 805,
+        "endVsRawZawalMinutes": 801,
+        "startHHMM": "08:33",
+        "bestHHMM": "10:59",
+        "endHHMM": "13:25",
+        "endVsRawZawalHHMM": "13:21"
+      },
+      "qiyamPredawnAt0005": {
+        "maghribMinutes": 1127,
+        "midnightMinutes": 50,
+        "lastThirdStartMinutes": 170,
+        "fajrMinutes": 412,
+        "nightDurationMinutes": 725,
+        "lastThirdHHMM": "02:50"
+      }
+    },
+    {
+      "cityId": "ghadames",
+      "cityName": "غدامس",
+      "lat": 30.1337,
+      "lng": 9.5007,
+      "seasonKey": "spring",
+      "seasonLabelAr": "الربيع (الاعتدال الربيعي)",
+      "date": "2026-03-21",
+      "rawMinutesRounded": {
+        "fajr": 358,
+        "sunrise": 445,
+        "dhuhr": 809,
+        "asr": 1017,
+        "maghrib": 1174,
+        "isha": 1252
+      },
+      "rawHHMM": {
+        "fajr": "05:58",
+        "sunrise": "07:25",
+        "dhuhr": "13:29",
+        "asr": "16:57",
+        "maghrib": "19:34",
+        "isha": "20:52"
+      },
+      "offsetsMinutes": {
+        "fajr": 4.5,
+        "sunrise": -1,
+        "dhuhr": 3.5,
+        "asr": -0.5,
+        "maghrib": 3.5,
+        "isha": 4
+      },
+      "finalMinutes": {
+        "fajr": 362,
+        "sunrise": 444,
+        "dhuhr": 813,
+        "asr": 1016,
+        "maghrib": 1177,
+        "isha": 1256
+      },
+      "finalHHMM": {
+        "fajr": "06:02",
+        "sunrise": "07:24",
+        "dhuhr": "13:33",
+        "asr": "16:56",
+        "maghrib": "19:37",
+        "isha": "20:56"
+      },
+      "zawalMinutesRounded": 809,
+      "zawalHHMM": "13:29",
+      "duha": {
+        "startMinutes": 459,
+        "bestMinutes": 631,
+        "endMinutes": 803,
+        "endVsRawZawalMinutes": 799,
+        "startHHMM": "07:39",
+        "bestHHMM": "10:31",
+        "endHHMM": "13:23",
+        "endVsRawZawalHHMM": "13:19"
+      },
+      "qiyamPredawnAt0005": {
+        "maghribMinutes": 1177,
+        "midnightMinutes": 50,
+        "lastThirdStartMinutes": 154,
+        "fajrMinutes": 362,
+        "nightDurationMinutes": 625,
+        "lastThirdHHMM": "02:34"
+      }
+    },
+    {
+      "cityId": "ghadames",
+      "cityName": "غدامس",
+      "lat": 30.1337,
+      "lng": 9.5007,
+      "seasonKey": "summer",
+      "seasonLabelAr": "الصيف (الانقلاب الصيفي)",
+      "date": "2026-06-21",
+      "rawMinutesRounded": {
+        "fajr": 275,
+        "sunrise": 381,
+        "dhuhr": 804,
+        "asr": 1020,
+        "maghrib": 1227,
+        "isha": 1320
+      },
+      "rawHHMM": {
+        "fajr": "04:35",
+        "sunrise": "06:21",
+        "dhuhr": "13:24",
+        "asr": "17:00",
+        "maghrib": "20:27",
+        "isha": "22:00"
+      },
+      "offsetsMinutes": {
+        "fajr": 4.5,
+        "sunrise": -1,
+        "dhuhr": 3.5,
+        "asr": -0.5,
+        "maghrib": 3.5,
+        "isha": 4
+      },
+      "finalMinutes": {
+        "fajr": 279,
+        "sunrise": 380,
+        "dhuhr": 807,
+        "asr": 1019,
+        "maghrib": 1230,
+        "isha": 1324
+      },
+      "finalHHMM": {
+        "fajr": "04:39",
+        "sunrise": "06:20",
+        "dhuhr": "13:27",
+        "asr": "16:59",
+        "maghrib": "20:30",
+        "isha": "22:04"
+      },
+      "zawalMinutesRounded": 804,
+      "zawalHHMM": "13:24",
+      "duha": {
+        "startMinutes": 395,
+        "bestMinutes": 596,
+        "endMinutes": 797,
+        "endVsRawZawalMinutes": 794,
+        "startHHMM": "06:35",
+        "bestHHMM": "09:56",
+        "endHHMM": "13:17",
+        "endVsRawZawalHHMM": "13:14"
+      },
+      "qiyamPredawnAt0005": {
+        "maghribMinutes": 1230,
+        "midnightMinutes": 35,
+        "lastThirdStartMinutes": 116,
+        "fajrMinutes": 279,
+        "nightDurationMinutes": 489,
+        "lastThirdHHMM": "01:56"
+      }
+    },
+    {
+      "cityId": "ghadames",
+      "cityName": "غدامس",
+      "lat": 30.1337,
+      "lng": 9.5007,
+      "seasonKey": "autumn",
+      "seasonLabelAr": "الخريف (الاعتدال الخريفي)",
+      "date": "2026-09-23",
+      "rawMinutesRounded": {
+        "fajr": 344,
+        "sunrise": 431,
+        "dhuhr": 794,
+        "asr": 1001,
+        "maghrib": 1157,
+        "isha": 1235
+      },
+      "rawHHMM": {
+        "fajr": "05:44",
+        "sunrise": "07:11",
+        "dhuhr": "13:14",
+        "asr": "16:41",
+        "maghrib": "19:17",
+        "isha": "20:35"
+      },
+      "offsetsMinutes": {
+        "fajr": 4.5,
+        "sunrise": -1,
+        "dhuhr": 3.5,
+        "asr": -0.5,
+        "maghrib": 3.5,
+        "isha": 4
+      },
+      "finalMinutes": {
+        "fajr": 348,
+        "sunrise": 430,
+        "dhuhr": 798,
+        "asr": 1001,
+        "maghrib": 1161,
+        "isha": 1239
+      },
+      "finalHHMM": {
+        "fajr": "05:48",
+        "sunrise": "07:10",
+        "dhuhr": "13:18",
+        "asr": "16:41",
+        "maghrib": "19:21",
+        "isha": "20:39"
+      },
+      "zawalMinutesRounded": 794,
+      "zawalHHMM": "13:14",
+      "duha": {
+        "startMinutes": 445,
+        "bestMinutes": 617,
+        "endMinutes": 788,
+        "endVsRawZawalMinutes": 784,
+        "startHHMM": "07:25",
+        "bestHHMM": "10:17",
+        "endHHMM": "13:08",
+        "endVsRawZawalHHMM": "13:04"
+      },
+      "qiyamPredawnAt0005": {
+        "maghribMinutes": 1162,
+        "midnightMinutes": 35,
+        "lastThirdStartMinutes": 139,
+        "fajrMinutes": 348,
+        "nightDurationMinutes": 626,
+        "lastThirdHHMM": "02:19"
+      }
+    }
+  ],
+  "hijriAndWhiteDaysCases": [
+    {
+      "date": "2026-01-01",
+      "hijri": {
+        "day": 12,
+        "month": 7,
+        "year": 1447,
+        "monthNameAr": "رجب"
+      },
+      "isTodayWhiteDay": false,
+      "isTodayEveOfWhiteDays": true,
+      "daysUntilNextWhiteDay": 1,
+      "monthNameAr": "رجب",
+      "hijriYear": 1447,
+      "whiteDaysDateKeys": [
+        {
+          "hijriDay": 13,
+          "hijriMonth": 7,
+          "hijriYear": 1447,
+          "dateKey": "2026-01-02"
+        },
+        {
+          "hijriDay": 14,
+          "hijriMonth": 7,
+          "hijriYear": 1447,
+          "dateKey": "2026-01-03"
+        },
+        {
+          "hijriDay": 15,
+          "hijriMonth": 7,
+          "hijriYear": 1447,
+          "dateKey": "2026-01-04"
+        }
+      ]
+    },
+    {
+      "date": "2026-03-02",
+      "hijri": {
+        "day": 13,
+        "month": 9,
+        "year": 1447,
+        "monthNameAr": "رمضان"
+      },
+      "isTodayWhiteDay": true,
+      "isTodayEveOfWhiteDays": false,
+      "daysUntilNextWhiteDay": 0,
+      "monthNameAr": "رمضان",
+      "hijriYear": 1447,
+      "whiteDaysDateKeys": [
+        {
+          "hijriDay": 13,
+          "hijriMonth": 9,
+          "hijriYear": 1447,
+          "dateKey": "2026-03-02"
+        },
+        {
+          "hijriDay": 14,
+          "hijriMonth": 9,
+          "hijriYear": 1447,
+          "dateKey": "2026-03-03"
+        },
+        {
+          "hijriDay": 15,
+          "hijriMonth": 9,
+          "hijriYear": 1447,
+          "dateKey": "2026-03-04"
+        }
+      ]
+    },
+    {
+      "date": "2026-06-27",
+      "hijri": {
+        "day": 12,
+        "month": 1,
+        "year": 1448,
+        "monthNameAr": "محرم"
+      },
+      "isTodayWhiteDay": false,
+      "isTodayEveOfWhiteDays": true,
+      "daysUntilNextWhiteDay": 1,
+      "monthNameAr": "محرم",
+      "hijriYear": 1448,
+      "whiteDaysDateKeys": [
+        {
+          "hijriDay": 13,
+          "hijriMonth": 1,
+          "hijriYear": 1448,
+          "dateKey": "2026-06-28"
+        },
+        {
+          "hijriDay": 14,
+          "hijriMonth": 1,
+          "hijriYear": 1448,
+          "dateKey": "2026-06-29"
+        },
+        {
+          "hijriDay": 15,
+          "hijriMonth": 1,
+          "hijriYear": 1448,
+          "dateKey": "2026-06-30"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "hijri": {
+        "day": 13,
+        "month": 7,
+        "year": 1448,
+        "monthNameAr": "رجب"
+      },
+      "isTodayWhiteDay": true,
+      "isTodayEveOfWhiteDays": false,
+      "daysUntilNextWhiteDay": 0,
+      "monthNameAr": "رجب",
+      "hijriYear": 1448,
+      "whiteDaysDateKeys": [
+        {
+          "hijriDay": 13,
+          "hijriMonth": 7,
+          "hijriYear": 1448,
+          "dateKey": "2026-12-22"
+        },
+        {
+          "hijriDay": 14,
+          "hijriMonth": 7,
+          "hijriYear": 1448,
+          "dateKey": "2026-12-23"
+        },
+        {
+          "hijriDay": 15,
+          "hijriMonth": 7,
+          "hijriYear": 1448,
+          "dateKey": "2026-12-24"
+        }
+      ]
+    }
+  ]
+}

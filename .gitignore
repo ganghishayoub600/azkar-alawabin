@@ -22,3 +22,6 @@ android/app/src/main/assets/public/
 *.class
 *.keystore
 *.jks
+*.p12
+*.b64
+keystore.properties

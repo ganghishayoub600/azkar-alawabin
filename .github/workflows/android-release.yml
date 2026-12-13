@@ -7,9 +7,14 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag (e.g. v1.0.0)'
-        required: true
-        default: 'v1.0.0'
+        description: 'وسم الإصدار الاختياري (اتركه فارغاً ليطابق versionName في build.gradle)'
+        required: false
+        default: ''
+      publish_release:
+        description: 'نشر GitHub Release (يتطلب أسرار التوقيع الأربعة)'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -38,79 +43,204 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0"
 
-      - name: Install dependencies, lint, build web bundle, and sync Capacitor
+      - name: Validate release metadata and tag alignment
+        id: meta
+        run: |
+          VERSION_NAME="$(sed -nE 's/^[[:space:]]*versionName[[:space:]]+"([^"]+)".*/\1/p' android/app/build.gradle | head -n1)"
+          VERSION_CODE="$(sed -nE 's/^[[:space:]]*versionCode[[:space:]]+([0-9]+).*/\1/p' android/app/build.gradle | head -n1)"
+          APP_ID="$(sed -nE 's/^[[:space:]]*applicationId[[:space:]]+"([^"]+)".*/\1/p' android/app/build.gradle | head -n1)"
+
+          if [ -z "$VERSION_NAME" ] || [ -z "$VERSION_CODE" ]; then
+            echo "::error::Failed to read versionName/versionCode from android/app/build.gradle"
+            exit 1
+          fi
+
+          if [ "${{ github.event_name }}" = "push" ]; then
+            TAG="${{ github.ref_name }}"
+            if [ "$TAG" != "v${VERSION_NAME}" ]; then
+              echo "::error::Tag '$TAG' does not match android/app/build.gradle versionName 'v${VERSION_NAME}'."
+              exit 1
+            fi
+            PUBLISH_RELEASE="true"
+            REQUIRE_SIGNING="true"
+          else
+            INPUT_TAG="${{ inputs.tag }}"
+            TAG="${INPUT_TAG:-v${VERSION_NAME}}"
+            PUBLISH_RELEASE="${{ inputs.publish_release }}"
+            REQUIRE_SIGNING="$PUBLISH_RELEASE"
+            if [ "$PUBLISH_RELEASE" = "true" ] && [ "$TAG" != "v${VERSION_NAME}" ]; then
+              echo "::error::Publish tag '$TAG' must match android/app/build.gradle versionName 'v${VERSION_NAME}'."
+              exit 1
+            fi
+          fi
+
+          IS_PRERELEASE="false"
+          case "$TAG" in
+            *-rc*|*-beta*|*-alpha*) IS_PRERELEASE="true" ;;
+          esac
+
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "app_id=${APP_ID:-com.azkar.alawabin}" >> "$GITHUB_OUTPUT"
+          echo "publish_release=$PUBLISH_RELEASE" >> "$GITHUB_OUTPUT"
+          echo "require_signing=$REQUIRE_SIGNING" >> "$GITHUB_OUTPUT"
+          echo "is_prerelease=$IS_PRERELEASE" >> "$GITHUB_OUTPUT"
+
+      - name: Install dependencies, typecheck, test, build bundle, and sync Capacitor
         run: |
           npm ci
           npm run lint
+          npm test
           npm run build
           npx cap sync android
 
-      - name: Build Android APKs
-        working-directory: android
-        run: sh ./gradlew assembleDebug assembleRelease --no-daemon
+      - name: Prepare Release Keystore from GitHub Secrets
+        id: sign
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          REQUIRE_SIGNING: ${{ steps.meta.outputs.require_signing }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASS" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASS" ]; then
+            KEYSTORE_FILE="${RUNNER_TEMP}/release.keystore"
+            printf '%s' "$KEYSTORE_B64" | tr -d '[:space:]' | base64 -d > "$KEYSTORE_FILE"
+            echo "ANDROID_KEYSTORE_PATH=$KEYSTORE_FILE" >> "$GITHUB_ENV"
+            echo "ANDROID_KEYSTORE_PASSWORD=$KEYSTORE_PASS" >> "$GITHUB_ENV"
+            echo "ANDROID_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
+            echo "ANDROID_KEY_PASSWORD=$KEY_PASS" >> "$GITHUB_ENV"
+            echo "RELEASE_SIGNING_REQUIRED=true" >> "$GITHUB_ENV"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          elif [ "$REQUIRE_SIGNING" = "true" ]; then
+            echo "::error::Missing Android Release signing secrets (ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD)."
+            exit 1
+          else
+            echo "::warning::Signing secrets not configured; running manual dry-run unsigned build (artifacts only, no Release published)."
+            echo "RELEASE_SIGNING_REQUIRED=false" >> "$GITHUB_ENV"
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          fi
 
-      - name: Prepare APK and checksum
+      - name: Run Android JUnit unit tests
+        working-directory: android
+        run: sh ./gradlew testDebugUnitTest --no-daemon
+
+      - name: Build Android Release APK and Play AAB
+        working-directory: android
+        run: sh ./gradlew assembleRelease bundleRelease --no-daemon
+
+      - name: Verify signed APK and AAB signatures
+        if: steps.sign.outputs.signed == 'true'
+        run: |
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs android/app/build/outputs/apk/release/app-release.apk
+          jarsigner -verify -certs android/app/build/outputs/bundle/release/app-release.aab
+
+      - name: Remove temporary keystore from runner
+        if: always()
+        run: rm -f "${RUNNER_TEMP}/release.keystore"
+
+      - name: Package APK, AAB, and SHA-256 checksums
         id: pkg
         run: |
-          TAG="${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}"
-          APK_NAME="azkar-alawabin-${TAG}-debug.apk"
-          cp android/app/build/outputs/apk/debug/app-debug.apk "$APK_NAME"
-          SHA256="$(sha256sum "$APK_NAME" | awk '{print $1}')"
-          SIZE_HR="$(ls -lh "$APK_NAME" | awk '{print $5}')"
-          VERSION_NAME="$(sed -nE 's/^[[:space:]]*versionName[[:space:]]+"([^"]+)".*/\1/p' android/app/build.gradle | head -n1)"
-          VERSION_CODE="$(sed -nE 's/^[[:space:]]*versionCode[[:space:]]+([0-9]+).*/\1/p' android/app/build.gradle | head -n1)"
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          echo "apk_name=$APK_NAME" >> "$GITHUB_OUTPUT"
-          echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
-          echo "size_hr=$SIZE_HR" >> "$GITHUB_OUTPUT"
-          echo "version_name=${VERSION_NAME:-$TAG}" >> "$GITHUB_OUTPUT"
-          echo "version_code=${VERSION_CODE:-1}" >> "$GITHUB_OUTPUT"
+          TAG="${{ steps.meta.outputs.tag }}"
+          SIGNED="${{ steps.sign.outputs.signed }}"
 
-      - name: Upload APK build artifact
+          if [ "$SIGNED" = "true" ]; then
+            APK_SRC="android/app/build/outputs/apk/release/app-release.apk"
+            AAB_SRC="android/app/build/outputs/bundle/release/app-release.aab"
+            APK_NAME="azkar-alawabin-${TAG}-release.apk"
+            AAB_NAME="azkar-alawabin-${TAG}-release.aab"
+          else
+            APK_SRC="android/app/build/outputs/apk/release/app-release-unsigned.apk"
+            AAB_SRC="android/app/build/outputs/bundle/release/app-release.aab"
+            APK_NAME="azkar-alawabin-${TAG}-release-unsigned.apk"
+            AAB_NAME="azkar-alawabin-${TAG}-release-unsigned.aab"
+          fi
+
+          if [ ! -f "$APK_SRC" ] || [ ! -f "$AAB_SRC" ]; then
+            echo "::error::Expected build outputs not found ($APK_SRC / $AAB_SRC)."
+            exit 1
+          fi
+
+          mkdir -p release-dist
+          cp "$APK_SRC" "release-dist/${APK_NAME}"
+          cp "$AAB_SRC" "release-dist/${AAB_NAME}"
+
+          (cd release-dist && sha256sum "$APK_NAME" "$AAB_NAME" > "azkar-alawabin-${TAG}-checksums.sha256")
+          APK_SHA="$(sha256sum "release-dist/${APK_NAME}" | awk '{print $1}')"
+          AAB_SHA="$(sha256sum "release-dist/${AAB_NAME}" | awk '{print $1}')"
+          APK_SIZE="$(ls -lh "release-dist/${APK_NAME}" | awk '{print $5}')"
+          AAB_SIZE="$(ls -lh "release-dist/${AAB_NAME}" | awk '{print $5}')"
+
+          echo "apk_name=$APK_NAME" >> "$GITHUB_OUTPUT"
+          echo "aab_name=$AAB_NAME" >> "$GITHUB_OUTPUT"
+          echo "apk_sha=$APK_SHA" >> "$GITHUB_OUTPUT"
+          echo "aab_sha=$AAB_SHA" >> "$GITHUB_OUTPUT"
+          echo "apk_size=$APK_SIZE" >> "$GITHUB_OUTPUT"
+          echo "aab_size=$AAB_SIZE" >> "$GITHUB_OUTPUT"
+
+      - name: Upload APK and AAB artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: azkar-alawabin-android-${{ steps.pkg.outputs.tag }}
-          path: ${{ steps.pkg.outputs.apk_name }}
+          name: azkar-alawabin-android-${{ steps.meta.outputs.tag }}
+          path: release-dist/*
 
-      - name: Publish GitHub Release
+      - name: Publish Signed GitHub Release
+        if: steps.meta.outputs.publish_release == 'true' && steps.sign.outputs.signed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.pkg.outputs.tag }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          APP_ID: ${{ steps.meta.outputs.app_id }}
+          VERSION_NAME: ${{ steps.meta.outputs.version_name }}
+          VERSION_CODE: ${{ steps.meta.outputs.version_code }}
+          IS_PRERELEASE: ${{ steps.meta.outputs.is_prerelease }}
           APK_NAME: ${{ steps.pkg.outputs.apk_name }}
-          SHA256: ${{ steps.pkg.outputs.sha256 }}
-          SIZE_HR: ${{ steps.pkg.outputs.size_hr }}
-          VERSION_NAME: ${{ steps.pkg.outputs.version_name }}
-          VERSION_CODE: ${{ steps.pkg.outputs.version_code }}
+          AAB_NAME: ${{ steps.pkg.outputs.aab_name }}
+          APK_SHA: ${{ steps.pkg.outputs.apk_sha }}
+          AAB_SHA: ${{ steps.pkg.outputs.aab_sha }}
+          APK_SIZE: ${{ steps.pkg.outputs.apk_size }}
+          AAB_SIZE: ${{ steps.pkg.outputs.aab_size }}
         run: |
           cat > release-notes.md <<EOF
           ## أذكار الأوابين — إصدار أندرويد ${TAG}
 
-          - **اسم التطبيق:** أذكار الأوابين (\`com.azkar.alawabin\`)
-          - **الإصدار:** \`${VERSION_NAME}\` (\`versionCode: ${VERSION_CODE}\`)
+          - **معرّف التطبيق (\`applicationId\`):** \`${APP_ID}\`
+          - **رقم الإصدار (\`versionName\`):** \`${VERSION_NAME}\`
+          - **رمز الإصدار (\`versionCode\`):** \`${VERSION_CODE}\`
           - **التوافق:** أندرويد 7.0 فأحدث (\`minSdk 24\` — \`targetSdk 36\`)
-          - **حجم الملف:** ${SIZE_HR}
+          - **حجم ملف التثبيت المباشر (APK):** ${APK_SIZE}
+          - **حجم حزمة المتجر (AAB):** ${AAB_SIZE}
 
-          ### أبرز التحديثات
-          - إضافة **تشغيل وجدولة الإشعارات الأصيلة** على أندرويد (\`@capacitor/local-notifications\`) لمواقيت الصلاة والضحى وقيام الليل والأيام البيض وصيام الاثنين والخميس والجمعة والأذكار اليومية المخصصة، مع زر تجربة فوري، ودعم دقة التنبيه لأندرويد 12+، وفتح الذكر مباشرة عند النقر على الإشعار.
-          - نقل زر **المفضلة** إلى أول موضع (أقصى اليمين) في شريط الوصول السريع ليظهر مباشرة عند الدخول إلى التطبيق دون الحاجة للتمرير.
-          - دعم زر الرجوع في أندرويد للتنقل داخل شاشات التطبيق قبل الخروج، وضبط هوامش شريط الحالة والتنقل (\`SystemBars\` / Safe Areas).
-          - إصلاح تباين الوضع الليلي في السبحة الإلكترونية، وإصلاح سلوك الإكمال والتنقل التلقائي وإعادة الضبط في قارئ الأذكار.
-          - إضافة منتقي وقت تذكير صباح الأيام البيض في شاشة المواقيت، وتحسين دقة بوصلة القبلة واستهلاكها، وموثوقية الصوت عبر Web Audio على Android WebView، وصياغة الجمع العربي.
-          - تحديث البنية التحتية والتبعيات (Vite 8 وCapacitor 8.7 وTypeScript الصارم وتقسيم الحزم لتحميل أسرع).
+          ### حزم الإصدار الموقّعة
+          - **\`${APK_NAME}\`:** حزمة APK موقّعة بمفتاح الإصدار الرسمي، جاهزة للتثبيت المباشر على هواتف المختصين والمراجعين.
+          - **\`${AAB_NAME}\`:** حزمة Android App Bundle الموقّعة والجاهزة للنشر على متجر Google Play.
 
-          ### ملاحظة التوقيع والتثبيت
-          - ملف \`${APK_NAME}\` موقّع بتوقيع الاختبار (**APK Signature Scheme v2 / Android Debug**) وجاهز للتنزيل والتثبيت المباشر على هواتف أندرويد للتجربة والاستخدام (غير مخصص للرفع على متجر Google Play الذي يتطلب ملف AAB موقّعاً بمفتاح إصدار خاص Release Keystore).
-          - ينشئ كل بناء اختباري عبر GitHub Actions مفتاح توقيع debug جديداً؛ لذا إذا كان أي إصدار تجريبي سابق مثبّتاً على الهاتف، يُرجى إزالته أولاً قبل تثبيت \`${APK_NAME}\` لتجنب تعارض توقيع أندرويد.
-
-          ### التحقق من الملف (Checksum)
-          - **SHA-256:** \`${SHA256}\`
+          ### التحقق من سلامة الملفات (SHA-256)
+          - **APK:** \`${APK_SHA}\`
+          - **AAB:** \`${AAB_SHA}\`
           EOF
 
+          CHECKSUM_FILE="release-dist/azkar-alawabin-${TAG}-checksums.sha256"
+
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$APK_NAME" --clobber
+            gh release upload "$TAG" \
+              "release-dist/${APK_NAME}" \
+              "release-dist/${AAB_NAME}" \
+              "$CHECKSUM_FILE" \
+              --clobber
+            gh release edit "$TAG" --notes-file release-notes.md
           else
-            gh release create "$TAG" "$APK_NAME" \
+            EXTRA_FLAGS=""
+            if [ "$IS_PRERELEASE" = "true" ]; then
+              EXTRA_FLAGS="--prerelease"
+            fi
+            gh release create "$TAG" \
+              "release-dist/${APK_NAME}" \
+              "release-dist/${AAB_NAME}" \
+              "$CHECKSUM_FILE" \
               --target "${{ github.sha }}" \
               --title "أذكار الأوابين ${TAG}" \
-              --notes-file release-notes.md
+              --notes-file release-notes.md \
+              $EXTRA_FLAGS
           fi

@@ -138,11 +138,16 @@ export function formatDigits(value: string | number, useArabicDigits: boolean): 
 
 export function normalizeArabicSearch(text: string): string {
   return text
-    .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '') // strip tashkeel, quranic marks & tatweel
+    .replace(/[\uFEF5\uFEF6]/g, 'لا')
+    .replace(/[\uFEF7\uFEF8]/g, 'لا')
+    .replace(/[\uFEF9\uFEFA]/g, 'لا')
+    .replace(/[\uFEFB\uFEFC]/g, 'لا')
+    .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u200B-\u200F\uFEFF]/g, '') // strip tashkeel, honorifics, quranic/invisible marks & tatweel
     .replace(/[أإآٱ]/g, 'ا')
     .replace(/ة/g, 'ه')
     .replace(/[ىئ]/g, 'ي')
     .replace(/ؤ/g, 'و')
+    .replace(/[،؛؟«»﴿﴾۝۞()[\]{}"'.,:;!?\-–—…/\\|·•]/g, ' ')
     .replace(/\s+/g, ' ')
     .toLowerCase()
     .trim();

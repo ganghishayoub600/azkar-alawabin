@@ -11,6 +11,7 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
+import { getAlarmSacredQuote } from '../data/shariaMetadata';
 import { ActiveAlarm } from '../hooks/useAdhkarStore';
 import { playSereneChime } from '../utils/alarmAudio';
 import { formatDigits } from '../utils/themeAndDigits';
@@ -52,21 +53,7 @@ export const AlarmAlertModal = memo(function AlarmAlertModal({
   const isFridayDua = alarm.kind === 'friday_dua';
   const isFridayKahf = alarm.kind === 'friday_kahf';
 
-  const sacredQuote = isQiyam
-    ? '﴿تَتَجَافَىٰ جُنُوبُهُمْ عَنِ الْمَضَاجِعِ يَدْعُونَ رَبَّهُمْ خَوْفًا وَطَمَعًا﴾'
-    : isDuha
-    ? '«يُصْبِحُ عَلَى كُلِّ سُلَامَى مِنْ أَحَدِكُمْ صَدَقَةٌ... وَيُجْزِئُ مِنْ ذَلِكَ رَكْعَتَانِ يَرْكَعُهُمَا مِنَ الضُّحَى»'
-    : isPrayer
-    ? '﴿إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا﴾'
-    : isCustomDhikr
-    ? '﴿يَا أَيُّهَا الَّذِينَ آمَنُوا اذْكُرُوا اللَّهَ ذِكْرًا كَثِيرًا ۝ وَسَبِّحُوهُ بُكْرَةً وَأَصِيلًا﴾'
-    : isMonThuFasting
-    ? '«تُعْرَضُ الأَعْمَالُ يَوْمَ الاِثْنَيْنِ وَالْخَمِيسِ، فَأُحِبُّ أَنْ يُعْرَضَ عَمَلِي وَأَنَا صَائِمٌ»'
-    : isFridayDua
-    ? '«يَوْمُ الْجُمُعَةِ اثْنَتَا عَشْرَةَ سَاعَةً، لَا يُوجَدُ فِيهَا عَبْدٌ مُسْلِمٌ يَسْأَلُ اللَّهَ شَيْئًا إِلَّا آتَاهُ إِيَّاهُ، فَالْتَمِسُوهَا آخِرَ سَاعَةٍ بَعْدَ الْعَصْرِ»'
-    : isFridayKahf
-    ? '«مَنْ قَرَأَ سُورَةَ الْكَهْفِ فِي يَوْمِ الْجُمُعَةِ أَضَاءَ لَهُ مِنَ النُّورِ مَا بَيْنَ الْجُمُعَتَيْنِ»'
-    : '«صِيَامُ ثَلَاثَةِ أَيَّامٍ مِنْ كُلِّ شَهْرٍ صِيَامُ الدَّهْرِ»';
+  const sacredQuoteEntry = getAlarmSacredQuote(alarm.kind);
 
   return (
     <div
@@ -127,8 +114,13 @@ export const AlarmAlertModal = memo(function AlarmAlertModal({
           {d(alarm.body)}
         </p>
 
-        <div className="rounded-2xl bg-app-inset dark:bg-app-inset-dark border border-slate-200/70 dark:border-slate-800 p-4 font-sacred text-base sm:text-lg leading-loose text-slate-800 dark:text-slate-100 text-center">
-          {sacredQuote}
+        <div className="rounded-2xl bg-app-inset dark:bg-app-inset-dark border border-slate-200/70 dark:border-slate-800 p-4 text-center space-y-1.5">
+          <p className="font-sacred text-base sm:text-lg leading-loose text-slate-800 dark:text-slate-100">
+            {sacredQuoteEntry.text}
+          </p>
+          <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            {d(sacredQuoteEntry.source)}
+          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 pt-1">

@@ -1,6 +1,7 @@
 import { Capacitor } from '@capacitor/core';
-import React, { memo, useEffect, useMemo, useState } from 'react';
+import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   AlignJustify,
   ArrowLeft,
   Bell,
@@ -9,17 +10,21 @@ import {
   Check,
   ChevronLeft,
   Clock,
+  Download,
   Hash,
   MapPin,
   Moon,
   Palette,
   Plus,
+  Scale,
   Search,
   Settings,
+  ShieldCheck,
   SlidersHorizontal,
   Sun,
   Trash2,
   Type,
+  Upload,
   Vibrate,
   Volume2,
   X,
@@ -30,7 +35,9 @@ import {
   HISN_CHAPTER_BY_ID,
   HISN_CHAPTER_SEARCH_INDEX,
 } from '../data/azkarData';
-import {
+import type {
+  AtomicRestoreResult,
+  BackupValidationResult,
   CustomAdhkarReminder,
   ReminderSettings,
   UserSettings,
@@ -41,6 +48,7 @@ import {
 } from '../utils/nativeNotifications';
 import {
   formatMinutesTo12h,
+  LIBYA_AWQAF_CONFIG,
   parseHHMMToMinutes,
 } from '../utils/libyaTime';
 import {
@@ -60,6 +68,8 @@ export interface SettingsViewProps {
   readonly reminders: ReminderSettings;
   readonly notificationPermission: NotificationPermStatus;
   readonly exactAlarmStatus: ExactAlarmStatus;
+  readonly ignoringBatteryOptimizations: boolean | null;
+  readonly workScheduled: boolean;
   readonly scheduledNotificationsCount: number;
   readonly onUpdateSettings: (patch: Partial<UserSettings>) => void;
   readonly onUpdateReminders: (patch: Partial<ReminderSettings>) => void;
@@ -70,6 +80,8 @@ export interface SettingsViewProps {
   }>;
   readonly onSendTestNotification: () => Promise<boolean>;
   readonly onRequestExactAlarms: () => Promise<ExactAlarmStatus>;
+  readonly onOpenNotificationSettings: () => Promise<boolean>;
+  readonly onOpenBatteryOptimizationSettings: () => Promise<boolean>;
   readonly onAddCustomReminder: (chapterId: string, timeHHMM: string, note?: string) => void;
   readonly onUpdateCustomReminder: (
     id: string,
@@ -77,6 +89,11 @@ export interface SettingsViewProps {
   ) => void;
   readonly onRemoveCustomReminder: (id: string) => void;
   readonly onTestCustomReminder: (id: string) => void;
+  readonly onExportBackup: () => Promise<
+    { ok: true; fileName: string } | { ok: false; cancelled?: boolean; error: string }
+  >;
+  readonly onPreviewBackup: (rawText: string) => BackupValidationResult;
+  readonly onRestoreBackup: (rawText: string) => Promise<AtomicRestoreResult>;
   readonly onOpenChapter: (chapterId: string) => void;
   readonly onNotify: (message: string) => void;
 }
@@ -101,37 +118,59 @@ export const SettingsView = memo(function SettingsView({
   reminders,
   notificationPermission,
   exactAlarmStatus,
+  ignoringBatteryOptimizations,
+  workScheduled,
   scheduledNotificationsCount,
   onUpdateSettings,
   onUpdateReminders,
   onToggleNotifications,
   onSendTestNotification,
   onRequestExactAlarms,
+  onOpenNotificationSettings,
+  onOpenBatteryOptimizationSettings,
   onAddCustomReminder,
   onUpdateCustomReminder,
   onRemoveCustomReminder,
   onTestCustomReminder,
+  onExportBackup,
+  onPreviewBackup,
+  onRestoreBackup,
   onOpenChapter,
   onNotify,
 }: Readonly<SettingsViewProps>) {
   const [colorSheetOpen, setColorSheetOpen] = useState(false);
   const [addReminderOpen, setAddReminderOpen] = useState(false);
+  const [methodologyOpen, setMethodologyOpen] = useState(false);
   const [newChapterId, setNewChapterId] = useState<string>('ts-6-istighfar-tawbah');
   const [newTimeHHMM, setNewTimeHHMM] = useState<string>('21:00');
   const [newNote, setNewNote] = useState<string>('');
   const [chapterSearch, setChapterSearch] = useState<string>('');
   const [notifBusy, setNotifBusy] = useState(false);
 
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [backupBusy, setBackupBusy] = useState(false);
+  const [pendingRestore, setPendingRestore] = useState<{
+    rawText: string;
+    fileName: string;
+    validation: BackupValidationResult;
+  } | null>(null);
+
   useEffect(() => {
-    if (!addReminderOpen) return;
+    if (!addReminderOpen && !pendingRestore && !methodologyOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setAddReminderOpen(false);
+        if (pendingRestore && !backupBusy) {
+          setPendingRestore(null);
+        } else if (methodologyOpen) {
+          setMethodologyOpen(false);
+        } else if (addReminderOpen) {
+          setAddReminderOpen(false);
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [addReminderOpen]);
+  }, [addReminderOpen, backupBusy, methodologyOpen, pendingRestore]);
 
   const d = (val: string | number) => formatDigits(val, settings.useArabicDigits);
   const activeAccent =
@@ -158,35 +197,25 @@ export const SettingsView = memo(function SettingsView({
 
   const notifSubtitle = (() => {
     if (isNotificationsActive) {
-      if (Capacitor.isNativePlatform()) {
-        return scheduledNotificationsCount > 0
-          ? `مفعّلة — ${formatArabicCount(
-              scheduledNotificationsCount,
-              'إشعار مجدول',
-              'إشعاران مجدولان',
-              'إشعارات مجدولة',
-              'إشعاراً مجدولاً',
-              settings.useArabicDigits
-            )} للأيام القادمة`
-          : 'مفعّلة — فعّل أي تنبيه للصلاة أو الأذكار للجدولة';
-      }
-      return 'مفعّلة ومسموح بها لإشعارات المتصفح';
+      return scheduledNotificationsCount > 0
+        ? `مفعّلة — ${formatArabicCount(
+            scheduledNotificationsCount,
+            'إشعار مجدول',
+            'إشعاران مجدولان',
+            'إشعارات مجدولة',
+            'إشعاراً مجدولاً',
+            settings.useArabicDigits
+          )} للأيام القادمة`
+        : 'مفعّلة — فعّل أي تنبيه للصلاة أو الأذكار للجدولة';
     }
     if (notificationPermission === 'denied') {
-      return 'الإذن مرفوض — اسمح بالإشعارات للتطبيق من إعدادات الجهاز';
-    }
-    if (notificationPermission === 'unsupported') {
-      return 'هذا المتصفح لا يدعم إشعارات النظام';
+      return 'الإذن مرفوض — اسمح بالإشعارات للتطبيق من إعدادات أندرويد';
     }
     return 'لتلقي تنبيهات الصلاة والأذكار وقيام الليل والأيام البيض حتى عند إغلاق التطبيق';
   })();
 
   const handleToggleSystemNotifications = async () => {
     if (notifBusy) return;
-    if (notificationPermission === 'unsupported') {
-      onNotify('هذا المتصفح لا يدعم إشعارات النظام');
-      return;
-    }
     setNotifBusy(true);
     try {
       const nextTarget = !isNotificationsActive;
@@ -194,26 +223,22 @@ export const SettingsView = memo(function SettingsView({
       if (!nextTarget) {
         onNotify('تم إيقاف الإشعارات');
       } else if (res.enabled) {
-        if (Capacitor.isNativePlatform()) {
-          onNotify(
-            res.scheduledCount > 0
-              ? `تم تشغيل الإشعارات (${formatArabicCount(
-                  res.scheduledCount,
-                  'إشعار مجدول',
-                  'إشعاران مجدولان',
-                  'إشعارات مجدولة',
-                  'إشعاراً مجدولاً',
-                  settings.useArabicDigits
-                )})`
-              : 'تم تشغيل الإشعارات'
-          );
-        } else {
-          onNotify('تم تفعيل إشعارات المتصفح');
-        }
+        onNotify(
+          res.scheduledCount > 0
+            ? `تم تشغيل الإشعارات (${formatArabicCount(
+                res.scheduledCount,
+                'إشعار مجدول',
+                'إشعاران مجدولان',
+                'إشعارات مجدولة',
+                'إشعاراً مجدولاً',
+                settings.useArabicDigits
+              )})`
+            : 'تم تشغيل الإشعارات'
+        );
       } else if (res.permission === 'denied') {
-        onNotify('تم رفض إذن الإشعارات — يمكنك تفعيله من إعدادات الجهاز');
-      } else if (res.permission === 'unsupported') {
-        onNotify('هذا المتصفح لا يدعم إشعارات النظام');
+        onNotify('تم رفض إذن الإشعارات — يمكنك تفعيله من إعدادات أندرويد');
+      } else {
+        onNotify('تشغيل الإشعارات الأصيلة متاح داخل تطبيق أندرويد');
       }
     } finally {
       setNotifBusy(false);
@@ -223,13 +248,9 @@ export const SettingsView = memo(function SettingsView({
   const handleSendTestNotification = async () => {
     const sent = await onSendTestNotification();
     if (sent) {
-      onNotify(
-        Capacitor.isNativePlatform()
-          ? 'سيصل إشعار تجريبي خلال لحظات'
-          : 'تم إرسال إشعار تجريبي'
-      );
+      onNotify('سيصل إشعار تجريبي خلال لحظات');
     } else {
-      onNotify('تعذر إرسال الإشعار التجريبي — تأكد من منح إذن الإشعارات');
+      onNotify('تعذر إرسال الإشعار التجريبي — تأكد من منح إذن الإشعارات على أندرويد');
     }
   };
 
@@ -252,6 +273,68 @@ export const SettingsView = memo(function SettingsView({
     setAddReminderOpen(false);
     setNewNote('');
     setChapterSearch('');
+  };
+
+  const handleExportBackup = async () => {
+    if (backupBusy) return;
+    setBackupBusy(true);
+    try {
+      const res = await onExportBackup();
+      if (res.ok) {
+        onNotify(`تم تجهيز النسخة الاحتياطية (${res.fileName})`);
+      } else if (!res.cancelled) {
+        onNotify(res.error);
+      }
+    } finally {
+      setBackupBusy(false);
+    }
+  };
+
+  const handleImportFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const rawText = await file.text();
+      const validation = onPreviewBackup(rawText);
+      setPendingRestore({
+        rawText,
+        fileName: file.name,
+        validation,
+      });
+    } catch {
+      setPendingRestore({
+        rawText: '',
+        fileName: file.name,
+        validation: {
+          valid: false,
+          errors: ['تعذر قراءة الملف المختار. تأكد أنه ملف نصي بصيغة JSON.'],
+        },
+      });
+    }
+  };
+
+  const handleConfirmRestore = async () => {
+    if (!pendingRestore || !pendingRestore.validation.valid || backupBusy) return;
+    setBackupBusy(true);
+    try {
+      const res = await onRestoreBackup(pendingRestore.rawText);
+      if (res.ok) {
+        setPendingRestore(null);
+        onNotify('تمت استعادة النسخة الاحتياطية بنجاح');
+      } else {
+        setPendingRestore((prev) =>
+          prev
+            ? {
+                ...prev,
+                validation: { valid: false, errors: res.errors },
+              }
+            : null
+        );
+      }
+    } finally {
+      setBackupBusy(false);
+    }
   };
 
   const selectedNewChapter = HISN_CHAPTER_BY_ID[newChapterId];
@@ -429,7 +512,7 @@ export const SettingsView = memo(function SettingsView({
                 role="switch"
                 aria-checked={isNotificationsActive}
                 aria-label="تشغيل الإشعارات"
-                disabled={notifBusy || notificationPermission === 'unsupported'}
+                disabled={notifBusy}
                 onClick={handleToggleSystemNotifications}
                 className={`relative w-12 h-7 rounded-full transition-colors shrink-0 disabled:opacity-50 ${
                   isNotificationsActive ? 'theme-bg' : 'bg-slate-300 dark:bg-slate-700'
@@ -442,6 +525,33 @@ export const SettingsView = memo(function SettingsView({
                 />
               </button>
             </div>
+
+            {/* Permanent Denial Shortcut to Android Notification Settings */}
+            {Capacitor.isNativePlatform() && notificationPermission === 'denied' && (
+              <div className="min-h-[64px] px-4 sm:px-5 py-3.5 flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <div className="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 flex items-center justify-center shrink-0">
+                    <AlertTriangle className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">
+                      السماح بالإشعارات من النظام
+                    </p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                      تم رفض إذن الإشعارات مسبقاً؛ افتح إعدادات التطبيق لتفعيلها يدوياً
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => onOpenNotificationSettings()}
+                  className="min-h-[38px] px-3.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold whitespace-nowrap shrink-0 transition-colors"
+                >
+                  فتح الإعدادات
+                </button>
+              </div>
+            )}
 
             {/* Instant Test Notification */}
             {isNotificationsActive && (
@@ -467,6 +577,44 @@ export const SettingsView = memo(function SettingsView({
                 >
                   تجربة
                 </button>
+              </div>
+            )}
+
+            {/* Native Exact Alarm & WorkManager Auto-Renewal Health Indicators */}
+            {Capacitor.isNativePlatform() && isNotificationsActive && (
+              <div className="px-4 sm:px-5 py-3.5 space-y-2.5">
+                <div className="flex items-center gap-2.5">
+                  <ShieldCheck className="w-4 h-4 theme-text shrink-0" />
+                  <p className="text-xs font-bold text-slate-800 dark:text-slate-100">
+                    حالة الاعتمادية في الخلفية
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-bold ${
+                      exactAlarmStatus === 'granted'
+                        ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-900/50'
+                        : 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-900/50'
+                    }`}
+                  >
+                    <Clock className="w-3.5 h-3.5" />
+                    <span>
+                      التنبيه الدقيق: {exactAlarmStatus === 'granted' ? 'مفعّل' : 'تقريبي'}
+                    </span>
+                  </span>
+
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-bold ${
+                      workScheduled
+                        ? 'theme-bg-soft theme-text border theme-border/30'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
+                    }`}
+                  >
+                    <span>
+                      التجديد التلقائي ({d(7)} أيام): {workScheduled ? 'نشط' : 'قيد التهيئة'}
+                    </span>
+                  </span>
+                </div>
               </div>
             )}
 
@@ -499,6 +647,47 @@ export const SettingsView = memo(function SettingsView({
                   </button>
                 </div>
               )}
+
+            {/* Android Battery Optimization Exemption Row */}
+            {Capacitor.isNativePlatform() && isNotificationsActive && (
+              <div className="min-h-[64px] px-4 sm:px-5 py-3.5 flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <div
+                    className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                      ignoringBatteryOptimizations
+                        ? 'bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300'
+                        : 'theme-bg-soft theme-text'
+                    }`}
+                  >
+                    <Settings className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">
+                      استثناء تحسين البطارية
+                    </p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                      {ignoringBatteryOptimizations
+                        ? 'مفعّل — التطبيق مستثنى من قيود البطارية لضمان انتظام التنبيهات'
+                        : 'لتفادي تأخير تنبيهات الفجر وقيام الليل، استثنِ التطبيق (غير مقيد) من إعدادات البطارية'}
+                    </p>
+                  </div>
+                </div>
+
+                {ignoringBatteryOptimizations ? (
+                  <span className="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold whitespace-nowrap shrink-0">
+                    مفعّل
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => onOpenBatteryOptimizationSettings()}
+                    className="min-h-[38px] px-3.5 rounded-xl theme-bg text-white text-xs font-bold whitespace-nowrap shrink-0 active:scale-95 transition-transform"
+                  >
+                    ضبط البطارية
+                  </button>
+                )}
+              </div>
+            )}
 
             {/* Alarm Sound Toggle */}
             <div className="min-h-[64px] px-4 sm:px-5 py-3.5 flex items-center justify-between gap-4">
@@ -982,6 +1171,117 @@ export const SettingsView = memo(function SettingsView({
             </div>
           </div>
         </section>
+
+        {/* 5. Backup & Atomic Restore (JSON via Capacitor Filesystem + Share) */}
+        <section
+          aria-labelledby="backup-restore-title"
+          className="rounded-2xl bg-app-surface dark:bg-app-surface-dark border border-slate-200/80 dark:border-slate-800 shadow-2xs overflow-hidden"
+        >
+          <div className="px-4 sm:px-5 pt-4 pb-2 flex items-center gap-2.5">
+            <ShieldCheck className="w-5 h-5 theme-text shrink-0" />
+            <div>
+              <h2
+                id="backup-restore-title"
+                className="text-base font-bold text-slate-900 dark:text-slate-100"
+              >
+                النسخ الاحتياطي والاستعادة
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                حفظ أو استعادة الإعدادات والمفضلة والتسبيح وتقدمك في ملف JSON محلي آمن
+              </p>
+            </div>
+          </div>
+
+          <div className="divide-y divide-slate-100 dark:divide-slate-800">
+            <div className="min-h-[64px] px-4 sm:px-5 py-3.5 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="w-10 h-10 rounded-xl theme-bg-soft theme-text flex items-center justify-center shrink-0">
+                  <Download className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">
+                    تصدير نسخة احتياطية
+                  </p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    حفظ أو مشاركة نسخة كاملة بصيغة JSON على جهازك
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                disabled={backupBusy}
+                onClick={handleExportBackup}
+                className="min-h-[38px] px-3.5 rounded-xl theme-bg text-white text-xs font-bold whitespace-nowrap shrink-0 active:scale-95 transition-transform disabled:opacity-50"
+              >
+                {backupBusy ? 'جاري التجهيز...' : 'تصدير'}
+              </button>
+            </div>
+
+            <div className="min-h-[64px] px-4 sm:px-5 py-3.5 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="w-10 h-10 rounded-xl theme-bg-soft theme-text flex items-center justify-center shrink-0">
+                  <Upload className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">
+                    استعادة من ملف JSON
+                  </p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    فحص شامل للبنية والسلامة قبل الاستبدال الكامل للبيانات
+                  </p>
+                </div>
+              </div>
+
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".json,application/json"
+                className="hidden"
+                onChange={handleImportFileChange}
+              />
+              <button
+                type="button"
+                disabled={backupBusy}
+                onClick={() => fileInputRef.current?.click()}
+                className="min-h-[38px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-app-inset dark:bg-app-inset-dark text-xs font-bold text-slate-800 dark:text-slate-100 whitespace-nowrap shrink-0 active:scale-95 transition-transform disabled:opacity-50"
+              >
+                اختيار ملف
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* 6. Sharia & Astronomical Documentation Methodology Card */}
+        <section
+          aria-labelledby="methodology-section-title"
+          className="rounded-2xl bg-app-surface dark:bg-app-surface-dark border border-slate-200/80 dark:border-slate-800 shadow-2xs overflow-hidden"
+        >
+          <button
+            type="button"
+            onClick={() => setMethodologyOpen(true)}
+            className="w-full min-h-[68px] px-4 sm:px-5 py-4 flex items-center justify-between gap-4 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors text-right"
+          >
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="w-10 h-10 rounded-xl theme-bg-soft theme-text flex items-center justify-center shrink-0">
+                <Scale className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <h2
+                  id="methodology-section-title"
+                  className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100"
+                >
+                  منهجية التوثيق والمراجعة الشرعية
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  مصادر الأذكار والأحاديث، ومعايير الأوقاف الليبية لمواقيت الصلاة والقبلة
+                </p>
+              </div>
+            </div>
+
+            <ChevronLeft className="w-4 h-4 text-slate-400 shrink-0" />
+          </button>
+        </section>
       </div>
 
       {/* Add Custom Daily Adhkar Reminder Bottom Sheet / Modal */}
@@ -1237,6 +1537,229 @@ export const SettingsView = memo(function SettingsView({
         }}
         onClose={() => setColorSheetOpen(false)}
       />
+
+      {/* Atomic JSON Backup Validation & Restore Modal */}
+      {pendingRestore && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 pb-safe bg-black/55 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="backup-restore-dialog-title"
+          onClick={() => {
+            if (!backupBusy) setPendingRestore(null);
+          }}
+        >
+          <div
+            className="w-full max-w-md rounded-3xl bg-app-surface dark:bg-app-surface-dark border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-2xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div
+                  className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                    pendingRestore.validation.valid
+                      ? 'theme-bg-soft theme-text'
+                      : 'bg-red-100 dark:bg-red-950/50 text-red-600 dark:text-red-400'
+                  }`}
+                >
+                  {pendingRestore.validation.valid ? (
+                    <ShieldCheck className="w-5 h-5" />
+                  ) : (
+                    <AlertTriangle className="w-5 h-5" />
+                  )}
+                </div>
+                <div>
+                  <h2
+                    id="backup-restore-dialog-title"
+                    className="text-base font-bold text-slate-900 dark:text-slate-100"
+                  >
+                    {pendingRestore.validation.valid
+                      ? 'تأكيد استعادة النسخة الاحتياطية'
+                      : 'تعذر قبول ملف النسخة الاحتياطية'}
+                  </h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 truncate max-w-[230px]">
+                    {pendingRestore.fileName}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                disabled={backupBusy}
+                onClick={() => setPendingRestore(null)}
+                aria-label="إغلاق"
+                className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {pendingRestore.validation.valid ? (
+              <>
+                <div className="rounded-2xl bg-app-inset dark:bg-app-inset-dark border border-slate-200/80 dark:border-slate-800 p-3.5 text-xs space-y-1.5 text-slate-700 dark:text-slate-200">
+                  <p>
+                    <span className="font-bold">تاريخ النسخة:</span>{' '}
+                    <span dir="ltr" className="tabular-nums">
+                      {d(pendingRestore.validation.payload.createdAt.slice(0, 10))}
+                    </span>
+                  </p>
+                  <p>
+                    <span className="font-bold">إصدار التطبيق:</span>{' '}
+                    <span dir="ltr">{pendingRestore.validation.payload.appVersion}</span>
+                  </p>
+                  <p className="tabular-nums">
+                    <span className="font-bold">الأبواب المفضلة:</span>{' '}
+                    {d(pendingRestore.validation.sanitizedState.favorites.length)}
+                    {' · '}
+                    <span className="font-bold">التسبيح الإجمالي:</span>{' '}
+                    {d(pendingRestore.validation.sanitizedState.tasbeeh.lifetimeTotal)}
+                  </p>
+                </div>
+
+                <p className="text-xs leading-relaxed text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/35 border border-amber-200/70 dark:border-amber-900/50 rounded-xl px-3.5 py-2.5">
+                  سيتم استبدال الإعدادات والتذكيرات والمفضلة والسبحة الحالية بمحتوى هذه النسخة دفعة واحدة.
+                </p>
+
+                <div className="flex items-center gap-2.5 pt-1">
+                  <button
+                    type="button"
+                    disabled={backupBusy}
+                    onClick={handleConfirmRestore}
+                    className="flex-1 min-h-[44px] px-4 rounded-2xl theme-bg text-white text-sm font-bold disabled:opacity-50"
+                  >
+                    {backupBusy ? 'جاري الاستعادة...' : 'استعادة الآن'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={backupBusy}
+                    onClick={() => setPendingRestore(null)}
+                    className="min-h-[44px] px-4 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm font-medium text-slate-800 dark:text-slate-100 disabled:opacity-50"
+                  >
+                    إلغاء
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="rounded-2xl bg-red-50 dark:bg-red-950/35 border border-red-200 dark:border-red-900/60 p-3.5 space-y-1.5 text-xs text-red-700 dark:text-red-300 max-h-48 overflow-y-auto">
+                  {pendingRestore.validation.errors.map((err, idx) => (
+                    <p key={idx}>• {err}</p>
+                  ))}
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  لم يتم تعديل أي من بياناتك الحالية.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setPendingRestore(null)}
+                  className="w-full min-h-[44px] rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm font-bold text-slate-800 dark:text-slate-100"
+                >
+                  حسناً
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Sharia & Astronomical Methodology Modal */}
+      {methodologyOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm p-3 sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="methodology-dialog-title"
+          onClick={() => setMethodologyOpen(false)}
+        >
+          <div
+            className="w-full max-w-lg rounded-3xl bg-app-surface dark:bg-app-surface-dark border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 theme-bg-soft theme-text">
+                  <Scale className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2
+                    id="methodology-dialog-title"
+                    className="text-base font-bold text-slate-900 dark:text-slate-100"
+                  >
+                    منهجية التوثيق والمراجعة الشرعية
+                  </h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    ضوابط النصوص والأحاديث والمواقيت الفلكية في التطبيق
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setMethodologyOpen(false)}
+                aria-label="إغلاق"
+                className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs sm:text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+              <section className="rounded-2xl bg-app-inset dark:bg-app-inset-dark border border-slate-200/80 dark:border-slate-800 p-3.5 space-y-1.5">
+                <h3 className="font-bold text-slate-900 dark:text-slate-100">
+                  ١. التوثيق الشرعي للأذكار
+                </h3>
+                <p>
+                  يعتمد التطبيق في متنه الرئيس على أبواب كتاب «حصن المسلم» ({d(136)} باباً و{d(241)} ذكراً) مع عرض المصدر والفضل في قارئ الأذكار.
+                </p>
+                <p>
+                  لا يُجتهد في إضافة أو استنتاج أي درجة حديثية غير منصوص عليها صراحةً في المصدر؛ وتظهر شارة التوثيق فقط عند نصّها الواضح (مثل: «قرآن كريم»، «متفق عليه»، «صحيح البخاري»، «صحيح مسلم»، أو تصحيح الألباني).
+                </p>
+                <p className="text-slate-600 dark:text-slate-300">
+                  تُصدَّر جميع الأذكار والاقتباسات للمراجعة الشرعية الدقيقة قُبيل الإطلاق الرسمي على Google Play.
+                </p>
+              </section>
+
+              <section className="rounded-2xl bg-app-inset dark:bg-app-inset-dark border border-slate-200/80 dark:border-slate-800 p-3.5 space-y-1.5">
+                <h3 className="font-bold text-slate-900 dark:text-slate-100">
+                  ٢. الحساب الفلكي لمواقيت الصلاة في ليبيا
+                </h3>
+                <p>
+                  المنطقة الزمنية المعتمدة: <span dir="ltr" className="font-mono text-xs">{LIBYA_AWQAF_CONFIG.timezone}</span> (توقيت ثابت UTC+{d(LIBYA_AWQAF_CONFIG.utcOffsetHours)} دون تغيير صيفي)، والزوايا: الفجر{' '}
+                  <span dir="ltr">{d(LIBYA_AWQAF_CONFIG.fajrAngleDeg)}°</span>، والعشاء{' '}
+                  <span dir="ltr">{d(LIBYA_AWQAF_CONFIG.ishaAngleDeg)}°</span>، والشروق والغروب{' '}
+                  <span dir="ltr">{d(Math.abs(LIBYA_AWQAF_CONFIG.sunriseSunsetAngleDeg))}°</span>، والعصر بمذهب الجمهور (معامل ظل {d(LIBYA_AWQAF_CONFIG.asrShadowFactor)}).
+                </p>
+                <p className="tabular-nums text-slate-600 dark:text-slate-300">
+                  دقائق الاحتياط المطبّقة مبدئياً بانتظار اعتماد المختص الفلكي: الفجر +{d(LIBYA_AWQAF_CONFIG.offsetsMinutes.fajr)}د · الشروق {d(LIBYA_AWQAF_CONFIG.offsetsMinutes.sunrise)}د · الظهر +{d(LIBYA_AWQAF_CONFIG.offsetsMinutes.dhuhr)}د · العصر {d(LIBYA_AWQAF_CONFIG.offsetsMinutes.asr)}د · المغرب +{d(LIBYA_AWQAF_CONFIG.offsetsMinutes.maghrib)}د · العشاء +{d(LIBYA_AWQAF_CONFIG.offsetsMinutes.isha)}د.
+                </p>
+                <p className="text-slate-600 dark:text-slate-300">
+                  يبدأ وقت صلاة الضحى بعد الشروق بـ {d(LIBYA_AWQAF_CONFIG.duhaAfterSunriseMinutes)} دقيقة، وينتهي قبل الظهر المعدّل بـ {d(LIBYA_AWQAF_CONFIG.duhaBeforeDhuhrMinutes)} دقائق (ويمتد الثلث الأخير من الليل من ثُلثي الليل بين المغرب والفجر حتى أذان الفجر).
+                </p>
+              </section>
+
+              <section className="rounded-2xl bg-app-inset dark:bg-app-inset-dark border border-slate-200/80 dark:border-slate-800 p-3.5 space-y-1.5">
+                <h3 className="font-bold text-slate-900 dark:text-slate-100">
+                  ٣. التقويم الهجري وبوصلة القبلة
+                </h3>
+                <p>
+                  يُحسب التاريخ الهجري والأيام البيض وفق تقويم أم القرى مع بديل حسابي حتمي عند الحاجة، ويتبدّل التاريخ في التطبيق عند منتصف الليل ({d('00:00')}) بتوقيت ليبيا (وقد تختلف الرؤية الهلالية الشرعية بيوم).
+                </p>
+                <p>
+                  تستخدم بوصلة القبلة حساس الدوران مع تعويض الإمالة ثلاثي الأبعاد وتصحيح الانحراف المغناطيسي المحلي لليبيا لإظهار الاتجاه نحو الشمال الحقيقي.
+                </p>
+              </section>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setMethodologyOpen(false)}
+              className="w-full min-h-[44px] rounded-2xl theme-bg text-white text-sm font-bold"
+            >
+              إغلاق
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 });

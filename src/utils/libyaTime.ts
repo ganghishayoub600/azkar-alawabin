@@ -192,12 +192,15 @@ function getGregFullFormatter(): Intl.DateTimeFormat | null {
 
 function getHijriNumFormatter(): Intl.DateTimeFormat | null {
   if (cachedHijriNumFormatter === undefined) {
-    cachedHijriNumFormatter = createSafeFormatter(['en-u-ca-islamic-umalqura'], {
-      timeZone: LIBYA_TIMEZONE,
-      day: 'numeric',
-      month: 'numeric',
-      year: 'numeric',
-    });
+    cachedHijriNumFormatter = createSafeFormatter(
+      ['en-u-ca-islamic-umalqura-nu-latn', 'en-US-u-ca-islamic-umalqura-nu-latn'],
+      {
+        timeZone: LIBYA_TIMEZONE,
+        day: 'numeric',
+        month: 'numeric',
+        year: 'numeric',
+      }
+    );
   }
   return cachedHijriNumFormatter;
 }
@@ -474,36 +477,48 @@ function solarPosition(jd: number): { declination: number; eqTime: number } {
 // --- معايير حساب مواقيت الصلاة وفق تقويم الهيئة العامة للأوقاف والشؤون الإسلامية في ليبيا ---
 export type PrayerId = 'fajr' | 'sunrise' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';
 
-const LIBYA_AWQAF_FAJR_ANGLE = 19.5; // زاوية الفجر الصادق تحت الأفق
-const LIBYA_AWQAF_ISHA_ANGLE = 17.5; // زاوية العشاء تحت الأفق
-const SUNRISE_SUNSET_ANGLE = 0.8333; // الانكسار الجوي + نصف قطر قرص الشمس
-const LIBYA_AWQAF_ASR_SHADOW_FACTOR = 1; // مذهب الجمهور (المالكي / الشافعي)
+/**
+ * ثوابت حساب مواقيت الصلاة المعتمدة في التطبيق وفق تقويم الهيئة العامة للأوقاف الليبية.
+ * تبقى قيم دقائق الاحتياط كما هي إلى حين اعتماد المراجعة الفلكية الرسمية.
+ */
+export const LIBYA_AWQAF_CONFIG = {
+  timezone: LIBYA_TIMEZONE,
+  utcOffsetHours: LIBYA_UTC_OFFSET,
+  fajrAngleDeg: 19.5, // زاوية الفجر الصادق تحت الأفق
+  ishaAngleDeg: 17.5, // زاوية العشاء تحت الأفق
+  sunriseSunsetAngleDeg: 0.8333, // الانكسار الجوي + نصف قطر قرص الشمس
+  asrShadowFactor: 1, // مذهب الجمهور (المالكي / الشافعي)
+  duhaAfterSunriseMinutes: 15, // ارتفاع الشمس قيد رمح
+  duhaBeforeDhuhrMinutes: 10, // قبيل وقت الاستواء والزوال
+  offsetsMinutes: {
+    fajr: 4.5,
+    sunrise: -1.0,
+    dhuhr: 3.5,
+    asr: -0.5,
+    maghrib: 3.5,
+    isha: 4.0,
+  } as Readonly<Record<PrayerId, number>>,
+} as const;
 
-// دقائق الاحتياط المعتمدة في التقويم الليبي الرسمي (الهيئة العامة للأوقاف الليبية)
-const LIBYA_AWQAF_OFFSETS_MINUTES: Record<PrayerId, number> = {
-  fajr: 4.5,
-  sunrise: -1.0,
-  dhuhr: 3.5,
-  asr: -0.5,
-  maghrib: 3.5,
-  isha: 4.0,
-};
-
-function computeMidDayHour(baseJd: number, lng: number, approxHours: number): number {
-  const { eqTime } = solarPosition(baseJd + approxHours / 24);
-  return 12 + LIBYA_UTC_OFFSET - lng / 15 - eqTime;
+function computeMidDayHour(dayStartJd: number, lng: number, approxLocalHours: number): number {
+  const { eqTime } = solarPosition(
+    dayStartJd + (approxLocalHours - LIBYA_AWQAF_CONFIG.utcOffsetHours) / 24
+  );
+  return 12 + LIBYA_AWQAF_CONFIG.utcOffsetHours - lng / 15 - eqTime;
 }
 
 function computeSolarAngleHour(
-  baseJd: number,
+  dayStartJd: number,
   lat: number,
   lng: number,
   angleDeg: number,
-  approxHours: number,
+  approxLocalHours: number,
   direction: 'beforeNoon' | 'afterNoon'
 ): number {
-  const { declination, eqTime } = solarPosition(baseJd + approxHours / 24);
-  const noon = 12 + LIBYA_UTC_OFFSET - lng / 15 - eqTime;
+  const { declination, eqTime } = solarPosition(
+    dayStartJd + (approxLocalHours - LIBYA_AWQAF_CONFIG.utcOffsetHours) / 24
+  );
+  const noon = 12 + LIBYA_AWQAF_CONFIG.utcOffsetHours - lng / 15 - eqTime;
 
   const cosVal =
     (-Math.sin(angleDeg * DEG2RAD) -
@@ -516,14 +531,16 @@ function computeSolarAngleHour(
 }
 
 function computeAsrHourIterative(
-  baseJd: number,
+  dayStartJd: number,
   lat: number,
   lng: number,
-  approxHours: number,
-  shadowFactor: number = LIBYA_AWQAF_ASR_SHADOW_FACTOR
+  approxLocalHours: number,
+  shadowFactor: number = LIBYA_AWQAF_CONFIG.asrShadowFactor
 ): number {
-  const { declination, eqTime } = solarPosition(baseJd + approxHours / 24);
-  const noon = 12 + LIBYA_UTC_OFFSET - lng / 15 - eqTime;
+  const { declination, eqTime } = solarPosition(
+    dayStartJd + (approxLocalHours - LIBYA_AWQAF_CONFIG.utcOffsetHours) / 24
+  );
+  const noon = 12 + LIBYA_AWQAF_CONFIG.utcOffsetHours - lng / 15 - eqTime;
 
   const angleRad = Math.atan(
     1 / (shadowFactor + Math.tan(Math.abs(lat - declination) * DEG2RAD))
@@ -536,11 +553,173 @@ function computeAsrHourIterative(
   return noon + hourAngle;
 }
 
+export interface PrayerCalculationBreakdown {
+  city: LibyanCity;
+  year: number;
+  month: number;
+  day: number;
+  rawHours: Record<PrayerId, number>;
+  rawMinutesExact: Record<PrayerId, number>;
+  rawMinutesRounded: Record<PrayerId, number>;
+  offsetsMinutes: Record<PrayerId, number>;
+  finalMinutes: Record<PrayerId, number>;
+  zawalMinutesExact: number;
+  zawalMinutesRounded: number;
+  duhaStartMinutes: number;
+  duhaEndVsAdjustedDhuhrMinutes: number;
+  duhaEndVsRawZawalMinutes: number;
+  duhaBestMinutes: number;
+}
+
+function evaluatePrayersBreakdownCore(
+  year: number,
+  month: number,
+  day: number,
+  city: LibyanCity
+): PrayerCalculationBreakdown {
+  const dayStartJd = julianDate(year, month, day);
+
+  let fajrH = 5.0;
+  let sunriseH = 6.5;
+  let dhuhrH = 12.5;
+  let asrH = 15.5;
+  let maghribH = 18.0;
+  let ishaH = 19.5;
+
+  // 3 تكرارات فلكية لضمان تقارب ميل الشمس ومعادلة الزمن عند الزمن العالمي الفعلي لكل صلاة
+  for (let i = 0; i < 3; i++) {
+    fajrH = computeSolarAngleHour(
+      dayStartJd,
+      city.lat,
+      city.lng,
+      LIBYA_AWQAF_CONFIG.fajrAngleDeg,
+      fajrH,
+      'beforeNoon'
+    );
+    sunriseH = computeSolarAngleHour(
+      dayStartJd,
+      city.lat,
+      city.lng,
+      LIBYA_AWQAF_CONFIG.sunriseSunsetAngleDeg,
+      sunriseH,
+      'beforeNoon'
+    );
+    dhuhrH = computeMidDayHour(dayStartJd, city.lng, dhuhrH);
+    asrH = computeAsrHourIterative(
+      dayStartJd,
+      city.lat,
+      city.lng,
+      asrH,
+      LIBYA_AWQAF_CONFIG.asrShadowFactor
+    );
+    maghribH = computeSolarAngleHour(
+      dayStartJd,
+      city.lat,
+      city.lng,
+      LIBYA_AWQAF_CONFIG.sunriseSunsetAngleDeg,
+      maghribH,
+      'afterNoon'
+    );
+    ishaH = computeSolarAngleHour(
+      dayStartJd,
+      city.lat,
+      city.lng,
+      LIBYA_AWQAF_CONFIG.ishaAngleDeg,
+      ishaH,
+      'afterNoon'
+    );
+  }
+
+  const rawHours: Record<PrayerId, number> = {
+    fajr: fajrH,
+    sunrise: sunriseH,
+    dhuhr: dhuhrH,
+    asr: asrH,
+    maghrib: maghribH,
+    isha: ishaH,
+  };
+
+  const rawMinutesExact: Record<PrayerId, number> = {
+    fajr: fajrH * 60,
+    sunrise: sunriseH * 60,
+    dhuhr: dhuhrH * 60,
+    asr: asrH * 60,
+    maghrib: maghribH * 60,
+    isha: ishaH * 60,
+  };
+
+  const rawMinutesRounded: Record<PrayerId, number> = {
+    fajr: Math.round(rawMinutesExact.fajr),
+    sunrise: Math.round(rawMinutesExact.sunrise),
+    dhuhr: Math.round(rawMinutesExact.dhuhr),
+    asr: Math.round(rawMinutesExact.asr),
+    maghrib: Math.round(rawMinutesExact.maghrib),
+    isha: Math.round(rawMinutesExact.isha),
+  };
+
+  const offsetsMinutes: Record<PrayerId, number> = {
+    ...LIBYA_AWQAF_CONFIG.offsetsMinutes,
+  };
+
+  const finalMinutes: Record<PrayerId, number> = {
+    fajr: Math.round(rawMinutesExact.fajr + offsetsMinutes.fajr),
+    sunrise: Math.round(rawMinutesExact.sunrise + offsetsMinutes.sunrise),
+    dhuhr: Math.round(rawMinutesExact.dhuhr + offsetsMinutes.dhuhr),
+    asr: Math.round(rawMinutesExact.asr + offsetsMinutes.asr),
+    maghrib: Math.round(rawMinutesExact.maghrib + offsetsMinutes.maghrib),
+    isha: Math.round(rawMinutesExact.isha + offsetsMinutes.isha),
+  };
+
+  const zawalMinutesExact = rawMinutesExact.dhuhr;
+  const zawalMinutesRounded = rawMinutesRounded.dhuhr;
+  const duhaStartMinutes =
+    finalMinutes.sunrise + LIBYA_AWQAF_CONFIG.duhaAfterSunriseMinutes;
+  const duhaEndVsAdjustedDhuhrMinutes = Math.max(
+    duhaStartMinutes + 30,
+    finalMinutes.dhuhr - LIBYA_AWQAF_CONFIG.duhaBeforeDhuhrMinutes
+  );
+  const duhaEndVsRawZawalMinutes = Math.max(
+    duhaStartMinutes + 30,
+    zawalMinutesRounded - LIBYA_AWQAF_CONFIG.duhaBeforeDhuhrMinutes
+  );
+  const duhaBestMinutes = Math.round(
+    (duhaStartMinutes + duhaEndVsAdjustedDhuhrMinutes) / 2
+  );
+
+  return {
+    city,
+    year,
+    month,
+    day,
+    rawHours,
+    rawMinutesExact,
+    rawMinutesRounded,
+    offsetsMinutes,
+    finalMinutes,
+    zawalMinutesExact,
+    zawalMinutesRounded,
+    duhaStartMinutes,
+    duhaEndVsAdjustedDhuhrMinutes,
+    duhaEndVsRawZawalMinutes,
+    duhaBestMinutes,
+  };
+}
+
+export function calculateLibyaPrayersBreakdownForDate(
+  cityId: string,
+  year: number,
+  month: number,
+  day: number
+): PrayerCalculationBreakdown {
+  const city = getLibyanCityById(cityId);
+  return evaluatePrayersBreakdownCore(year, month, day, city);
+}
+
 const prayersForDateCache = new Map<string, Record<PrayerId, number>>();
 
 /**
  * يحسب مواقيت الصلاة الستة بدقة فلكية متكررة (تقييم ميل الشمس ومعادلة الزمن
- * عند التوقيت الفعلي لكل صلاة) مع تطبيق زوايا ودقائق احتياط الهيئة العامة للأوقاف الليبية.
+ * عند التوقيت العالمي الفعلي لكل صلاة) مع تطبيق زوايا ودقائق احتياط الهيئة العامة للأوقاف الليبية.
  * النتائج مخبأة حسب (المدينة + التاريخ) لتفادي إعادة الحساب المثلثي كل ثانية.
  */
 function computePrayersForDate(
@@ -553,73 +732,13 @@ function computePrayersForDate(
   const cached = prayersForDateCache.get(cacheKey);
   if (cached) return cached;
 
-  const baseJd = julianDate(year, month, day) - city.lng / 360;
-
-  let fajrH = 5.0;
-  let sunriseH = 6.5;
-  let dhuhrH = 12.5;
-  let asrH = 15.5;
-  let maghribH = 18.0;
-  let ishaH = 19.5;
-
-  // 3 تكرارات فلكية لضمان تقارب ميل الشمس ومعادلة الزمن لأقل من جزء من الثانية لكل صلاة
-  for (let i = 0; i < 3; i++) {
-    fajrH = computeSolarAngleHour(
-      baseJd,
-      city.lat,
-      city.lng,
-      LIBYA_AWQAF_FAJR_ANGLE,
-      fajrH,
-      'beforeNoon'
-    );
-    sunriseH = computeSolarAngleHour(
-      baseJd,
-      city.lat,
-      city.lng,
-      SUNRISE_SUNSET_ANGLE,
-      sunriseH,
-      'beforeNoon'
-    );
-    dhuhrH = computeMidDayHour(baseJd, city.lng, dhuhrH);
-    asrH = computeAsrHourIterative(
-      baseJd,
-      city.lat,
-      city.lng,
-      asrH,
-      LIBYA_AWQAF_ASR_SHADOW_FACTOR
-    );
-    maghribH = computeSolarAngleHour(
-      baseJd,
-      city.lat,
-      city.lng,
-      SUNRISE_SUNSET_ANGLE,
-      maghribH,
-      'afterNoon'
-    );
-    ishaH = computeSolarAngleHour(
-      baseJd,
-      city.lat,
-      city.lng,
-      LIBYA_AWQAF_ISHA_ANGLE,
-      ishaH,
-      'afterNoon'
-    );
-  }
-
-  const result: Record<PrayerId, number> = {
-    fajr: Math.round(fajrH * 60 + LIBYA_AWQAF_OFFSETS_MINUTES.fajr),
-    sunrise: Math.round(sunriseH * 60 + LIBYA_AWQAF_OFFSETS_MINUTES.sunrise),
-    dhuhr: Math.round(dhuhrH * 60 + LIBYA_AWQAF_OFFSETS_MINUTES.dhuhr),
-    asr: Math.round(asrH * 60 + LIBYA_AWQAF_OFFSETS_MINUTES.asr),
-    maghrib: Math.round(maghribH * 60 + LIBYA_AWQAF_OFFSETS_MINUTES.maghrib),
-    isha: Math.round(ishaH * 60 + LIBYA_AWQAF_OFFSETS_MINUTES.isha),
-  };
+  const { finalMinutes } = evaluatePrayersBreakdownCore(year, month, day, city);
 
   if (prayersForDateCache.size > 160) {
     prayersForDateCache.clear();
   }
-  prayersForDateCache.set(cacheKey, result);
-  return result;
+  prayersForDateCache.set(cacheKey, finalMinutes);
+  return finalMinutes;
 }
 
 export interface QiyamSchedule {
@@ -758,22 +877,96 @@ const HIJRI_MONTHS_AR = [
   'ذو الحجة',
 ];
 
+/**
+ * Deterministic tabular Islamic (Kuwaiti) calendar fallback for Gregorian (Y, M, D).
+ * Used when Intl.DateTimeFormat islamic-umalqura is unavailable or returns invalid parts.
+ */
+export function gregorianToTabularHijri(year: number, month: number, day: number): HijriParts {
+  let y = Math.trunc(year);
+  let m = Math.trunc(month);
+  const d = Math.trunc(day);
+
+  const a = Math.floor((14 - m) / 12);
+  y = y + 4800 - a;
+  m = m + 12 * a - 3;
+  const jd =
+    d +
+    Math.floor((153 * m + 2) / 5) +
+    365 * y +
+    Math.floor(y / 4) -
+    Math.floor(y / 100) +
+    Math.floor(y / 400) -
+    32045;
+
+  const l0 = jd - 1948440 + 10632;
+  const n = Math.floor((l0 - 1) / 10631);
+  const l1 = l0 - 10631 * n + 354;
+  const j =
+    Math.floor((10985 - l1) / 5316) * Math.floor((50 * l1) / 17719) +
+    Math.floor(l1 / 5670) * Math.floor((43 * l1) / 15238);
+  const l2 =
+    l1 -
+    Math.floor((30 - j) / 15) * Math.floor((17719 * j) / 50) -
+    Math.floor(j / 16) * Math.floor((15238 * j) / 43) +
+    29;
+  const hMonth = Math.floor((24 * l2) / 709);
+  const hDay = l2 - Math.floor((709 * hMonth) / 24);
+  const hYear = 30 * n + j - 30;
+  const monthNameAr = HIJRI_MONTHS_AR[(hMonth - 1 + 12) % 12] ?? HIJRI_MONTHS_AR[0];
+
+  return {
+    day: hDay,
+    month: hMonth,
+    year: hYear,
+    monthNameAr,
+  };
+}
+
+function getTabularHijriFallback(date: Date): HijriParts {
+  const safeMs = Number.isFinite(date.getTime()) ? date.getTime() : Date.now();
+  const libyaWallClock = new Date(safeMs + LIBYA_AWQAF_CONFIG.utcOffsetHours * 3_600_000);
+  return gregorianToTabularHijri(
+    libyaWallClock.getUTCFullYear(),
+    libyaWallClock.getUTCMonth() + 1,
+    libyaWallClock.getUTCDate()
+  );
+}
+
 export function getLibyaHijriParts(date: Date = new Date()): HijriParts {
+  const safeDate = Number.isFinite(date.getTime()) ? date : new Date();
   const numFmt = getHijriNumFormatter();
   if (!numFmt) {
-    return { day: 1, month: 1, year: 1448, monthNameAr: HIJRI_MONTHS_AR[0] };
+    return getTabularHijriFallback(safeDate);
   }
   try {
-    const parts = numFmt.formatToParts(date);
-    const day = Number(parts.find((p) => p.type === 'day')?.value ?? 1);
-    const month = Number(parts.find((p) => p.type === 'month')?.value ?? 1);
-    const year = Number(parts.find((p) => p.type === 'year')?.value ?? 1447);
+    const parts = numFmt.formatToParts(safeDate);
+    const dayRaw = parts.find((p) => p.type === 'day')?.value;
+    const monthRaw = parts.find((p) => p.type === 'month')?.value;
+    const yearRaw = parts.find((p) => p.type === 'year')?.value;
+
+    const day = Number(dayRaw);
+    const month = Number(monthRaw);
+    const year = Number(yearRaw);
+
+    const isValidRange =
+      Number.isFinite(day) &&
+      Number.isFinite(month) &&
+      Number.isFinite(year) &&
+      day >= 1 &&
+      day <= 30 &&
+      month >= 1 &&
+      month <= 12 &&
+      year >= 1300;
+
+    if (!isValidRange) {
+      return getTabularHijriFallback(safeDate);
+    }
 
     let monthNameAr = HIJRI_MONTHS_AR[(month - 1 + 12) % 12] ?? '';
     const monthFmt = getHijriMonthFormatter();
     if (monthFmt) {
       try {
-        const arMonth = monthFmt.format(date);
+        const arMonth = monthFmt.format(safeDate);
         if (arMonth) monthNameAr = arMonth;
       } catch {
         // keep fallback Arabic month name
@@ -782,12 +975,13 @@ export function getLibyaHijriParts(date: Date = new Date()): HijriParts {
 
     return { day, month, year, monthNameAr };
   } catch {
-    return { day: 1, month: 1, year: 1448, monthNameAr: HIJRI_MONTHS_AR[0] };
+    return getTabularHijriFallback(safeDate);
   }
 }
 
 export interface WhiteDayEntry {
   hijriDay: number;
+  hijriMonth: number;
   hijriMonthName: string;
   hijriYear: number;
   gregorianLabel: string;
@@ -828,8 +1022,11 @@ export function getLibyaWhiteDaysInfo(now: Date = new Date()): WhiteDaysInfo {
     const probe = new Date(baseMiddayUtc + offset * 86_400_000);
     const h = getLibyaHijriParts(probe);
     if (h.day === 13 || h.day === 14 || h.day === 15) {
-      // Ensure all 3 entries belong to the same Hijri month as the first found entry
-      if (found.length > 0 && h.monthNameAr !== found[0].hijriMonthName) {
+      // Ensure all 3 entries belong to the same Hijri month & year as the first found entry
+      if (
+        found.length > 0 &&
+        (h.month !== found[0].hijriMonth || h.year !== found[0].hijriYear)
+      ) {
         break;
       }
       if (found.length === 0 && offset >= 0) {
@@ -857,6 +1054,7 @@ export function getLibyaWhiteDaysInfo(now: Date = new Date()): WhiteDaysInfo {
 
       found.push({
         hijriDay: h.day,
+        hijriMonth: h.month,
         hijriMonthName: h.monthNameAr,
         hijriYear: h.year,
         gregorianLabel,
@@ -1045,8 +1243,8 @@ export interface DuhaSchedule {
   progressPercent: number; // 0..100 during active Duha window
 }
 
-const DUHA_AFTER_SUNRISE_MINUTES = 15; // ارتفاع الشمس قيد رمح
-const DUHA_BEFORE_DHUHR_MINUTES = 10; // قبيل وقت الاستواء والزوال
+const DUHA_AFTER_SUNRISE_MINUTES = LIBYA_AWQAF_CONFIG.duhaAfterSunriseMinutes; // ارتفاع الشمس قيد رمح
+const DUHA_BEFORE_DHUHR_MINUTES = LIBYA_AWQAF_CONFIG.duhaBeforeDhuhrMinutes; // قبيل وقت الاستواء والزوال
 
 /**
  * يحسب مؤقت صلاة الضحى الحي بالثانية لمدن ليبيا:
@@ -1136,9 +1334,19 @@ export interface QiblaResult {
   bearingDegrees: number; // 0..360 clockwise from True North
   distanceKm: number;
   cardinalAr: string;
+  isAtKaaba?: boolean;
 }
 
 export function calculateQiblaDirection(lat: number, lng: number): QiblaResult {
+  if (Math.abs(lat - KAABA_LAT) < 1e-6 && Math.abs(lng - KAABA_LNG) < 1e-6) {
+    return {
+      bearingDegrees: 0,
+      distanceKm: 0,
+      cardinalAr: 'أنت عند الكعبة المشرفة',
+      isAtKaaba: true,
+    };
+  }
+
   const phi1 = lat * DEG2RAD;
   const phi2 = KAABA_LAT * DEG2RAD;
   const deltaLambda = (KAABA_LNG - lng) * DEG2RAD;
@@ -1147,13 +1355,16 @@ export function calculateQiblaDirection(lat: number, lng: number): QiblaResult {
   const x =
     Math.cos(phi1) * Math.sin(phi2) -
     Math.sin(phi1) * Math.cos(phi2) * Math.cos(deltaLambda);
-  const bearingDegrees = ((Math.atan2(y, x) * RAD2DEG) + 360) % 360;
+  const rawBearing = ((Math.atan2(y, x) * RAD2DEG) + 360) % 360;
+  const roundedBearing = Math.round(rawBearing * 10) / 10;
+  const bearingDegrees = roundedBearing >= 360 ? 0 : roundedBearing;
 
   // Haversine distance in km
   const dPhi = (KAABA_LAT - lat) * DEG2RAD;
-  const a =
+  const rawA =
     Math.sin(dPhi / 2) * Math.sin(dPhi / 2) +
     Math.cos(phi1) * Math.cos(phi2) * Math.sin(deltaLambda / 2) * Math.sin(deltaLambda / 2);
+  const a = Math.max(0, Math.min(1, rawA));
   const distanceKm = Math.round(6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
 
   const directions = [
@@ -1169,9 +1380,10 @@ export function calculateQiblaDirection(lat: number, lng: number): QiblaResult {
   const cardinalAr = directions[Math.round(bearingDegrees / 45) % 8] ?? 'جنوب شرق';
 
   return {
-    bearingDegrees: Math.round(bearingDegrees * 10) / 10,
+    bearingDegrees,
     distanceKm,
     cardinalAr,
+    isAtKaaba: false,
   };
 }
 

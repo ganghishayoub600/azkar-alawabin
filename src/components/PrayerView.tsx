@@ -57,6 +57,7 @@ export interface PrayerViewProps {
     permission: NotificationPermStatus;
     scheduledCount: number;
   }>;
+  readonly onOpenNotificationSettings: () => Promise<boolean>;
   readonly onTestDuhaAlarm: () => void;
   readonly onTestQiyamAlarm: () => void;
   readonly onTestWhiteDaysAlarm: () => void;
@@ -111,6 +112,7 @@ export const PrayerView = memo(function PrayerView({
   onUpdateReminders,
   onTogglePrayerAlert,
   onToggleNotifications,
+  onOpenNotificationSettings,
   onTestDuhaAlarm,
   onTestQiyamAlarm,
   onTestWhiteDaysAlarm,
@@ -143,18 +145,21 @@ export const PrayerView = memo(function PrayerView({
   const fridayKahfAlertTime12h = formatMinutesTo12h(parseHHMMToMinutes(kahfTimeHHMM));
 
   const showEnableNotifCard =
-    notificationPermission !== 'unsupported' &&
-    (!reminders.notificationsEnabled || notificationPermission !== 'granted');
+    !reminders.notificationsEnabled || notificationPermission !== 'granted';
 
   const handleEnableNotifications = async () => {
     if (notifBusy) return;
     setNotifBusy(true);
     try {
+      if (notificationPermission === 'denied') {
+        await onOpenNotificationSettings();
+        return;
+      }
       const res = await onToggleNotifications(true);
       if (res.enabled) {
         onNotify('تم تشغيل الإشعارات بنجاح');
       } else if (res.permission === 'denied') {
-        onNotify('تم رفض إذن الإشعارات — يمكنك السماح بها من إعدادات الجهاز');
+        onNotify('تم رفض إذن الإشعارات — يمكنك السماح بها من إعدادات أندرويد');
       }
     } finally {
       setNotifBusy(false);
@@ -255,7 +260,7 @@ export const PrayerView = memo(function PrayerView({
               onClick={handleEnableNotifications}
               className="min-h-[40px] px-4 rounded-xl theme-bg text-white text-xs font-bold whitespace-nowrap shrink-0 active:scale-95 transition-transform disabled:opacity-50"
             >
-              تشغيل الإشعارات
+              {notificationPermission === 'denied' ? 'فتح الإعدادات' : 'تشغيل الإشعارات'}
             </button>
           </section>
         )}

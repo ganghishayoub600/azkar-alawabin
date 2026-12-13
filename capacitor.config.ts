@@ -1,5 +1,3 @@
-/// <reference types="@capacitor/local-notifications" />
-
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
@@ -11,6 +9,8 @@ const config: CapacitorConfig = {
   },
   android: {
     allowMixedContent: false,
+    // TODO(v1.1.0): Change loggingBehavior to 'none' before final Google Play release
+    loggingBehavior: 'production',
   },
   plugins: {
     SystemBars: {
@@ -18,10 +18,6 @@ const config: CapacitorConfig = {
       style: 'DARK',
       hidden: false,
       initialViewportFitValueHint: 'cover',
-    },
-    LocalNotifications: {
-      smallIcon: 'ic_stat_azkar',
-      iconColor: '#6B21A8',
     },
   },
 };

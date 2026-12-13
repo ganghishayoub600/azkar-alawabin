@@ -76,6 +76,32 @@ export default function App(_props: Readonly<AppProps>) {
     }, 2400);
   }, []);
 
+  const activeAlarmRef = useRef(store.activeAlarm);
+  activeAlarmRef.current = store.activeAlarm;
+  const dismissActiveAlarmRef = useRef(store.dismissActiveAlarm);
+  dismissActiveAlarmRef.current = store.dismissActiveAlarm;
+
+  useEffect(() => {
+    const win = window as Window & { __azkarHandleBack?: () => boolean };
+    win.__azkarHandleBack = () => {
+      if (activeAlarmRef.current) {
+        dismissActiveAlarmRef.current();
+        return true;
+      }
+      const openModal = document.querySelector(
+        '[role="dialog"][aria-modal="true"], [role="alertdialog"][aria-modal="true"]'
+      );
+      if (openModal) {
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        return true;
+      }
+      return false;
+    };
+    return () => {
+      delete win.__azkarHandleBack;
+    };
+  }, []);
+
   useEffect(() => {
     window.history.replaceState(ROOT_NAV, '');
     const onPopState = (event: PopStateEvent) => {
@@ -252,6 +278,7 @@ export default function App(_props: Readonly<AppProps>) {
                 onUpdateReminders={store.updateReminders}
                 onTogglePrayerAlert={store.togglePrayerAlert}
                 onToggleNotifications={store.setNotificationsEnabled}
+                onOpenNotificationSettings={store.openNotificationSettings}
                 onTestDuhaAlarm={store.testDuhaAlarm}
                 onTestQiyamAlarm={store.testQiyamAlarm}
                 onTestWhiteDaysAlarm={store.testWhiteDaysAlarm}
@@ -295,16 +322,23 @@ export default function App(_props: Readonly<AppProps>) {
                 reminders={store.reminders}
                 notificationPermission={store.notificationPermission}
                 exactAlarmStatus={store.exactAlarmStatus}
+                ignoringBatteryOptimizations={store.ignoringBatteryOptimizations}
+                workScheduled={store.workScheduled}
                 scheduledNotificationsCount={store.scheduledNotificationsCount}
                 onUpdateSettings={store.updateSettings}
                 onUpdateReminders={store.updateReminders}
                 onToggleNotifications={store.setNotificationsEnabled}
                 onSendTestNotification={store.sendTestNotification}
                 onRequestExactAlarms={store.requestExactAlarms}
+                onOpenNotificationSettings={store.openNotificationSettings}
+                onOpenBatteryOptimizationSettings={store.openBatteryOptimizationSettings}
                 onAddCustomReminder={store.addCustomAdhkarReminder}
                 onUpdateCustomReminder={store.updateCustomAdhkarReminder}
                 onRemoveCustomReminder={store.removeCustomAdhkarReminder}
                 onTestCustomReminder={store.testCustomAdhkarReminder}
+                onExportBackup={store.exportBackup}
+                onPreviewBackup={store.previewBackupJson}
+                onRestoreBackup={store.restoreBackupJson}
                 onOpenChapter={openChapter}
                 onNotify={showToast}
               />

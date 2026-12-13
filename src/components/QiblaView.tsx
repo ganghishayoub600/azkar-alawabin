@@ -13,6 +13,15 @@ import {
   calculateQiblaDirection,
   getLibyanCityById,
 } from '../utils/libyaTime';
+import {
+  applyMagneticDeclination,
+  computeTiltCompensatedHeading,
+  estimateLibyaMagneticDeclinationDeg,
+  EXCESSIVE_TILT_THRESHOLD_DEG,
+  normalizeAngle360,
+  shortestAngleDelta,
+  TILT_RECOVERY_THRESHOLD_DEG,
+} from '../utils/qiblaCompass';
 import { formatDigits } from '../utils/themeAndDigits';
 import { MosqueHeaderBackdrop } from './MosqueHeaderBackdrop';
 
@@ -35,23 +44,11 @@ const JITTER_SAMPLE_WINDOW = 16;
 const UNSTABLE_JITTER_THRESHOLD_DEG = 10;
 const STABLE_JITTER_THRESHOLD_DEG = 5;
 
-function normalizeAngle360(deg: number): number {
-  return ((deg % 360) + 360) % 360;
-}
-
-function shortestAngleDelta(fromDeg: number, toDeg: number): number {
-  return ((((toDeg - fromDeg) % 360) + 540) % 360) - 180;
-}
-
 function getScreenOrientationAngle(): number {
   if (typeof window === 'undefined') return 0;
   const screenAngle = window.screen?.orientation?.angle;
-  if (typeof screenAngle === 'number' && Number.isFinite(screenAngle)) {
-    return screenAngle;
-  }
-  const legacyOrientation = (window as Window & { orientation?: number }).orientation;
-  return typeof legacyOrientation === 'number' && Number.isFinite(legacyOrientation)
-    ? legacyOrientation
+  return typeof screenAngle === 'number' && Number.isFinite(screenAngle)
+    ? screenAngle
     : 0;
 }
 
@@ -73,9 +70,12 @@ export const QiblaView = memo(function QiblaView({
   const [sensorActive, setSensorActive] = useState(false);
   const [isAbsoluteSensor, setIsAbsoluteSensor] = useState(false);
   const [needsCalibration, setNeedsCalibration] = useState(false);
+  const [isTiltedTooMuch, setIsTiltedTooMuch] = useState(false);
   const [showCalibrationModal, setShowCalibrationModal] = useState(false);
 
   const compassSvgRef = useRef<SVGSVGElement | null>(null);
+  const coordsRef = useRef(coords);
+  coordsRef.current = coords;
   const hasAbsoluteEventRef = useRef(false);
   const sensorActiveRef = useRef(false);
   const latestRawHeadingRef = useRef<number | null>(null);
@@ -85,8 +85,8 @@ export const QiblaView = memo(function QiblaView({
   const cumulativeHeadingRef = useRef<number>(0);
   const lastCommittedIntRef = useRef<number | null>(null);
   const recentRawDeltasRef = useRef<number[]>([]);
-  const poorAccuracyRef = useRef(false);
   const needsCalibrationRef = useRef(false);
+  const tiltedTooMuchRef = useRef(false);
 
   const d = (val: string | number) => formatDigits(val, useArabicDigits);
 
@@ -108,20 +108,32 @@ export const QiblaView = memo(function QiblaView({
     [coords.lat, coords.lng]
   );
 
-  // Listen to device orientation compass (preferring deviceorientationabsolute on Android)
-  // and drive smooth updates via requestAnimationFrame + low-pass filter + deadband + continuous angle
+  // Listen to Android compass orientation (preferring deviceorientationabsolute)
+  // with Z-X'-Y'' tilt compensation, magnetic declination correction for Libya, and rAF smoothing
   useEffect(() => {
     let rafId: number | null = null;
     let isMounted = true;
 
-    const recordRawHeading = (rawHeading: number, isPoorAccuracy = false) => {
+    const recordRawHeading = (
+      rawHeading: number,
+      tiltDeg: number,
+      isPoorAccuracy = false
+    ) => {
       const normalized = normalizeAngle360(rawHeading);
       latestRawHeadingRef.current = normalized;
-      poorAccuracyRef.current = isPoorAccuracy;
 
       if (!sensorActiveRef.current) {
         sensorActiveRef.current = true;
         setSensorActive(true);
+      }
+
+      // Gentle excessive-tilt hint with hysteresis
+      if (!tiltedTooMuchRef.current && tiltDeg >= EXCESSIVE_TILT_THRESHOLD_DEG) {
+        tiltedTooMuchRef.current = true;
+        setIsTiltedTooMuch(true);
+      } else if (tiltedTooMuchRef.current && tiltDeg <= TILT_RECOVERY_THRESHOLD_DEG) {
+        tiltedTooMuchRef.current = false;
+        setIsTiltedTooMuch(false);
       }
 
       if (rafId === null && isMounted) {
@@ -160,41 +172,41 @@ export const QiblaView = memo(function QiblaView({
         hasAbsoluteEventRef.current = true;
         setIsAbsoluteSensor(true);
       }
-      const screenAngle = getScreenOrientationAngle();
-      const heading = normalizeAngle360(360 - event.alpha + screenAngle);
-      recordRawHeading(heading, false);
+      const { magneticHeadingDeg, tiltFromHorizontalDeg } = computeTiltCompensatedHeading({
+        alpha: event.alpha,
+        beta: event.beta,
+        gamma: event.gamma,
+        screenOrientationDeg: getScreenOrientationAngle(),
+      });
+      const declinationDeg = estimateLibyaMagneticDeclinationDeg(
+        coordsRef.current.lat,
+        coordsRef.current.lng
+      );
+      const trueHeading = applyMagneticDeclination(magneticHeadingDeg, declinationDeg);
+      recordRawHeading(trueHeading, tiltFromHorizontalDeg, false);
     };
 
     const handleFallbackOrientation = (event: DeviceOrientationEvent) => {
-      const webkitEvent = event as DeviceOrientationEvent & {
-        webkitCompassHeading?: number;
-        webkitCompassAccuracy?: number;
-      };
-      // iOS Safari / WKWebView true north compass heading
-      if (
-        typeof webkitEvent.webkitCompassHeading === 'number' &&
-        !Number.isNaN(webkitEvent.webkitCompassHeading)
-      ) {
-        const acc = webkitEvent.webkitCompassAccuracy;
-        const poorAcc = typeof acc === 'number' && (acc < 0 || acc > 25);
-        if (!hasAbsoluteEventRef.current) {
-          hasAbsoluteEventRef.current = true;
-          setIsAbsoluteSensor(true);
-        }
-        recordRawHeading(webkitEvent.webkitCompassHeading, poorAcc);
-        return;
-      }
-
       // On Android, ignore relative deviceorientation once deviceorientationabsolute is active
       if (hasAbsoluteEventRef.current) return;
 
       if (typeof event.alpha === 'number' && !Number.isNaN(event.alpha)) {
-        const screenAngle = getScreenOrientationAngle();
-        const heading = normalizeAngle360(360 - event.alpha + screenAngle);
+        const { magneticHeadingDeg, tiltFromHorizontalDeg } = computeTiltCompensatedHeading({
+          alpha: event.alpha,
+          beta: event.beta,
+          gamma: event.gamma,
+          screenOrientationDeg: getScreenOrientationAngle(),
+        });
+        let heading = magneticHeadingDeg;
         if (event.absolute) {
           setIsAbsoluteSensor(true);
+          const declinationDeg = estimateLibyaMagneticDeclinationDeg(
+            coordsRef.current.lat,
+            coordsRef.current.lng
+          );
+          heading = applyMagneticDeclination(magneticHeadingDeg, declinationDeg);
         }
-        recordRawHeading(heading, false);
+        recordRawHeading(heading, tiltFromHorizontalDeg, false);
       }
     };
 
@@ -298,7 +310,7 @@ export const QiblaView = memo(function QiblaView({
 
   const handleRequestLocation = () => {
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      onNotify('تحديد الموقع غير مدعوم في هذا المتصفح، تم استخدام إحداثيات مدينتك');
+      onNotify(`خدمة تحديد الموقع غير متوفرة، تم استخدام إحداثيات ${defaultCity.name}`);
       return;
     }
     setLocating(true);
@@ -313,38 +325,34 @@ export const QiblaView = memo(function QiblaView({
         setLocating(false);
         onNotify('تم تحديث موقعك وحساب اتجاه القبلة بدقة');
       },
-      () => {
+      (err) => {
         setLocating(false);
-        onNotify(`تعذر الوصول للموقع، تم اعتماد إحداثيات ${defaultCity.name}`);
+        if (err.code === 1) {
+          onNotify(
+            `لم يُسمح بإذن الموقع — فعّله من إعدادات أندرويد أو استخدم إحداثيات ${defaultCity.name}`
+          );
+        } else if (err.code === 3) {
+          onNotify(
+            `انتهت مهلة التقاط إشارة GPS — تم الإبقاء على إحداثيات ${defaultCity.name}`
+          );
+        } else {
+          onNotify(
+            `تأكد من تفعيل خدمة الموقع (GPS) على الهاتف — تم الإبقاء على ${defaultCity.name}`
+          );
+        }
       },
-      { enableHighAccuracy: true, timeout: 8000 }
+      { enableHighAccuracy: true, timeout: 10000 }
     );
   };
 
-  const handleEnableCompassSensor = async () => {
-    const DeviceOrient = DeviceOrientationEvent as unknown as {
-      requestPermission?: () => Promise<'granted' | 'denied'>;
-    };
-    if (typeof DeviceOrient?.requestPermission === 'function') {
-      try {
-        const res = await DeviceOrient.requestPermission();
-        if (res === 'granted') {
-          onNotify('تم تفعيل حساس البوصلة — حرّك الهاتف قليلاً للقراءة');
-        } else {
-          onNotify('لم يتم السماح بحساس البوصلة');
-        }
-      } catch {
-        setShowCalibrationModal(true);
-      }
-    } else {
-      setShowCalibrationModal(true);
-    }
+  const handleOpenCalibrationGuide = () => {
+    setShowCalibrationModal(true);
   };
 
   const activeHeading = sensorActive && deviceHeading !== null ? deviceHeading : manualHeading;
   const relativeAngle = ((qibla.bearingDegrees - activeHeading) % 360 + 360) % 360;
   const signedDelta = relativeAngle > 180 ? relativeAngle - 360 : relativeAngle;
-  const isAligned = Math.abs(signedDelta) <= 6;
+  const isAligned = Boolean(qibla.isAtKaaba) || Math.abs(signedDelta) <= 6;
 
   return (
     <div className="space-y-5">
@@ -372,7 +380,7 @@ export const QiblaView = memo(function QiblaView({
 
               <button
                 type="button"
-                onClick={handleEnableCompassSensor}
+                onClick={handleOpenCalibrationGuide}
                 className="min-h-[38px] px-3.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 backdrop-blur-md text-xs font-bold inline-flex items-center gap-1.5 transition-all active:scale-95 whitespace-nowrap"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
@@ -400,7 +408,11 @@ export const QiblaView = memo(function QiblaView({
               {isAligned ? (
                 <p className="text-sm sm:text-base font-bold text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-1.5 mt-0.5">
                   <Check className="w-4 h-4 stroke-[2.5]" />
-                  <span>أنت متجه نحو القبلة المشرفة تماماً</span>
+                  <span>
+                    {qibla.isAtKaaba
+                      ? 'أنت عند الكعبة المشرفة'
+                      : 'أنت متجه نحو القبلة المشرفة تماماً'}
+                  </span>
                 </p>
               ) : (
                 <p className="text-base sm:text-lg font-bold theme-text tabular-nums mt-0.5">
@@ -590,6 +602,16 @@ export const QiblaView = memo(function QiblaView({
             </div>
           </div>
 
+          {/* Gentle Tilt Hint when Phone is Tilted Past Horizontal Threshold */}
+          {sensorActive && isTiltedTooMuch && (
+            <div className="w-full rounded-2xl bg-sky-50 dark:bg-sky-950/30 border border-sky-200/80 dark:border-sky-800/60 px-4 py-2.5 flex items-center gap-2.5 text-right">
+              <Info className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
+              <p className="text-xs text-sky-900 dark:text-sky-200 leading-relaxed">
+                لثبات واستقرار قراءة البوصلة، يُفضَّل إمساك الهاتف بشكل أفقي مستوٍ قدر الإمكان.
+              </p>
+            </div>
+          )}
+
           {/* Unstable Sensor / Calibration Hint Banner */}
           {sensorActive && (needsCalibration || !isAbsoluteSensor) && (
             <div className="w-full rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60 px-4 py-3 flex items-center justify-between gap-3 text-right">
@@ -603,7 +625,7 @@ export const QiblaView = memo(function QiblaView({
               </div>
               <button
                 type="button"
-                onClick={() => setShowCalibrationModal(true)}
+                onClick={handleOpenCalibrationGuide}
                 className="min-h-[34px] px-2.5 rounded-xl bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 text-[11px] font-bold whitespace-nowrap shrink-0"
               >
                 دليل المعايرة

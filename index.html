@@ -4,22 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>أذكار الأوابين</title>
-    <meta
-      name="description"
-      content="تطبيق أذكار الأوابين الشامل: 136 باباً من الأذكار والأدعية بالتشكيل، مواقيت الصلاة وصلاة الضحى وقيام الليل بتوقيت ليبيا، منبّه الأيام البيض، السبحة الإلكترونية، وبوصلة القبلة."
-    />
-    <meta property="og:title" content="أذكار الأوابين" />
-    <meta
-      property="og:description"
-      content="تطبيق أذكار الأوابين الشامل: 136 باباً من الأذكار والأدعية بالتشكيل، مواقيت الصلاة وصلاة الضحى وقيام الليل بتوقيت ليبيا، منبّه الأيام البيض، السبحة الإلكترونية، وبوصلة القبلة."
-    />
-    <meta property="og:type" content="website" />
     <meta name="theme-color" content="#6B21A8" />
-    <meta name="twitter:card" content="summary_large_image" />
     <script>
       (function () {
         try {
-          var raw = localStorage.getItem('sakinah_adhkar_settings_v1');
+          var raw =
+            localStorage.getItem('azkar_theme_hint') ||
+            localStorage.getItem('sakinah_adhkar_settings_v1');
           var parsed = raw ? JSON.parse(raw) : {};
           var theme = parsed.theme;
           if (

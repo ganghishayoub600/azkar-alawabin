@@ -1,18 +1,30 @@
 /**
- * نغمة تنبيه هادئة مولّدة عبر Web Audio API (تعمل محلياً بالكامل دون ملفات صوتية خارجية)
- * وتكامل اختياري مع إشعارات المتصفح عند منح الإذن.
+ * نغمات تنبيه وتفاعل لطيفة عبر Web Audio API للاستخدام الفوري داخل واجهة أندرويد.
  */
 
 let sharedAudioCtx: AudioContext | null = null;
+let visibilitySuspendBound = false;
+
+function bindVisibilitySuspend(): void {
+  if (visibilitySuspendBound || typeof document === 'undefined') return;
+  visibilitySuspendBound = true;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden' && sharedAudioCtx && sharedAudioCtx.state === 'running') {
+      sharedAudioCtx.suspend().catch(() => {});
+    }
+  });
+}
 
 function getAudioContext(): AudioContext | null {
-  if (typeof window === 'undefined') return null;
-  const AudioCtx =
-    window.AudioContext ||
-    (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  if (!AudioCtx) return null;
+  if (typeof window === 'undefined' || typeof window.AudioContext === 'undefined') {
+    return null;
+  }
+  bindVisibilitySuspend();
+  if (sharedAudioCtx && sharedAudioCtx.state === 'closed') {
+    sharedAudioCtx = null;
+  }
   if (!sharedAudioCtx) {
-    sharedAudioCtx = new AudioCtx();
+    sharedAudioCtx = new window.AudioContext();
   }
   return sharedAudioCtx;
 }
@@ -36,7 +48,7 @@ function runWithAudioContext(fn: (ctx: AudioContext) => void): void {
 }
 
 /**
- * يصدر نغمة جرس روحانية هادئة ومنسجمة (سلم خماسي دافئ) للتنبيه بقيام الليل أو الأيام البيض.
+ * يصدر نغمة جرس روحانية هادئة ومنسجمة (سلم خماسي دافئ) لمعاينة صوت التنبيه داخل الواجهة.
  */
 export function playSereneChime(): void {
   runWithAudioContext((ctx) => {
@@ -159,38 +171,4 @@ export function playChapterCompleteChime(): void {
       // Gracefully ignore audio playback blocks
     }
   });
-}
-
-export function getBrowserNotificationPermission(): NotificationPermission | 'unsupported' {
-  if (typeof window === 'undefined' || !('Notification' in window)) {
-    return 'unsupported';
-  }
-  return Notification.permission;
-}
-
-export async function requestBrowserNotificationPermission(): Promise<
-  NotificationPermission | 'unsupported'
-> {
-  if (typeof window === 'undefined' || !('Notification' in window)) {
-    return 'unsupported';
-  }
-  try {
-    return await Notification.requestPermission();
-  } catch {
-    return Notification.permission;
-  }
-}
-
-export function sendBrowserNotification(title: string, body: string): void {
-  if (typeof window === 'undefined' || !('Notification' in window)) return;
-  if (Notification.permission !== 'granted') return;
-  try {
-    new Notification(title, {
-      body,
-      dir: 'rtl',
-      lang: 'ar',
-    });
-  } catch {
-    // Ignore notification delivery errors in restricted iframes
-  }
 }
