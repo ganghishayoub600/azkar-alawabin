@@ -57,10 +57,14 @@ jobs:
           cp android/app/build/outputs/apk/debug/app-debug.apk "$APK_NAME"
           SHA256="$(sha256sum "$APK_NAME" | awk '{print $1}')"
           SIZE_HR="$(ls -lh "$APK_NAME" | awk '{print $5}')"
+          VERSION_NAME="$(sed -nE 's/^[[:space:]]*versionName[[:space:]]+"([^"]+)".*/\1/p' android/app/build.gradle | head -n1)"
+          VERSION_CODE="$(sed -nE 's/^[[:space:]]*versionCode[[:space:]]+([0-9]+).*/\1/p' android/app/build.gradle | head -n1)"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "apk_name=$APK_NAME" >> "$GITHUB_OUTPUT"
           echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
           echo "size_hr=$SIZE_HR" >> "$GITHUB_OUTPUT"
+          echo "version_name=${VERSION_NAME:-$TAG}" >> "$GITHUB_OUTPUT"
+          echo "version_code=${VERSION_CODE:-1}" >> "$GITHUB_OUTPUT"
 
       - name: Upload APK build artifact
         uses: actions/upload-artifact@v7
@@ -75,21 +79,26 @@ jobs:
           APK_NAME: ${{ steps.pkg.outputs.apk_name }}
           SHA256: ${{ steps.pkg.outputs.sha256 }}
           SIZE_HR: ${{ steps.pkg.outputs.size_hr }}
+          VERSION_NAME: ${{ steps.pkg.outputs.version_name }}
+          VERSION_CODE: ${{ steps.pkg.outputs.version_code }}
         run: |
           cat > release-notes.md <<EOF
           ## أذكار الأوابين — إصدار أندرويد ${TAG}
 
           - **اسم التطبيق:** أذكار الأوابين (\`com.azkar.alawabin\`)
-          - **الإصدار:** \`1.0\` (\`versionCode: 1\`)
+          - **الإصدار:** \`${VERSION_NAME}\` (\`versionCode: ${VERSION_CODE}\`)
           - **التوافق:** أندرويد 7.0 فأحدث (\`minSdk 24\` — \`targetSdk 36\`)
           - **حجم الملف:** ${SIZE_HR}
 
           ### أبرز التحديثات
-          - مواءمة كافة واجهات التطبيق مع تصاميم Stitch المعتمدة: الرئيسية، قائمة الأبواب، قارئ الذكر الفردي مع شاشة التهنئة، مواقيت الصلاة، السبحة الإلكترونية، بوصلة القبلة، الإعدادات، ونافذة اختيار لون الواجهة.
-          - تضمين الخطوط العربية للعمل دون إنترنت (\`Amiri\`، \`Scheherazade New\`، \`Tajawal\`) والمؤثرات الصوتية المدمجة عبر Web Audio.
+          - دعم زر الرجوع في أندرويد للتنقل داخل شاشات التطبيق قبل الخروج، وضبط هوامش شريط الحالة والتنقل (\`SystemBars\` / Safe Areas).
+          - إصلاح تباين الوضع الليلي في السبحة الإلكترونية، وإصلاح سلوك الإكمال والتنقل التلقائي وإعادة الضبط في قارئ الأذكار.
+          - إضافة منتقي وقت تذكير صباح الأيام البيض في شاشة المواقيت، وتحسين دقة بوصلة القبلة واستهلاكها، وموثوقية الصوت عبر Web Audio على Android WebView، وصياغة الجمع العربي.
+          - تحديث البنية التحتية والتبعيات (Vite 8 وCapacitor 8.7 وTypeScript الصارم وتقسيم الحزم لتحميل أسرع).
 
           ### ملاحظة التوقيع والتثبيت
           - ملف \`${APK_NAME}\` موقّع بتوقيع الاختبار (**APK Signature Scheme v2 / Android Debug**) وجاهز للتنزيل والتثبيت المباشر على هواتف أندرويد للتجربة والاستخدام (غير مخصص للرفع على متجر Google Play الذي يتطلب ملف AAB موقّعاً بمفتاح إصدار خاص Release Keystore).
+          - ينشئ كل بناء اختباري عبر GitHub Actions مفتاح توقيع debug جديداً؛ لذا إذا كان الإصدار التجريبي السابق (\`v1.0.0\`) مثبّتاً على الهاتف، يُرجى إزالته أولاً قبل تثبيت \`${APK_NAME}\` لتجنب تعارض توقيع أندرويد.
 
           ### التحقق من الملف (Checksum)
           - **SHA-256:** \`${SHA256}\`
