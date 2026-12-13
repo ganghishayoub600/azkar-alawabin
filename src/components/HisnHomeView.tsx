@@ -434,6 +434,17 @@ export const HisnHomeView = memo(function HisnHomeView({
               <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar py-1">
                 <button
                   type="button"
+                  onClick={() => onOpenCategory('all', true)}
+                  className="shrink-0 min-h-[40px] flex items-center gap-2 bg-app-surface dark:bg-app-surface-dark border border-slate-200/80 dark:border-slate-800 rounded-full px-4 py-2 shadow-2xs active:scale-95 transition-transform"
+                >
+                  <Heart className="w-[17px] h-[17px] fill-rose-500 text-rose-500 shrink-0" />
+                  <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 whitespace-nowrap">
+                    المفضلة
+                  </span>
+                </button>
+
+                <button
+                  type="button"
                   onClick={() => onOpenChapter('dn-2-morning')}
                   className="shrink-0 min-h-[40px] flex items-center gap-2 bg-app-surface dark:bg-app-surface-dark border border-slate-200/80 dark:border-slate-800 rounded-full px-4 py-2 shadow-2xs active:scale-95 transition-transform"
                 >
@@ -473,17 +484,6 @@ export const HisnHomeView = memo(function HisnHomeView({
                   <BookOpen className="w-[17px] h-[17px] theme-text shrink-0" />
                   <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 whitespace-nowrap">
                     بعد الصلاة
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => onOpenCategory('all', true)}
-                  className="shrink-0 min-h-[40px] flex items-center gap-2 bg-app-surface dark:bg-app-surface-dark border border-slate-200/80 dark:border-slate-800 rounded-full px-4 py-2 shadow-2xs active:scale-95 transition-transform"
-                >
-                  <Heart className="w-[17px] h-[17px] fill-rose-500 text-rose-500 shrink-0" />
-                  <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 whitespace-nowrap">
-                    المفضلة
                   </span>
                 </button>
               </div>
