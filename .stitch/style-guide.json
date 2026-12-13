@@ -1,0 +1,125 @@
+{
+  "projectTitle": "أذكار التائبين — Azkar Al-Taibeen",
+  "appBrandTitle": "أذكار الأوابين",
+  "theme": {
+    "colors": {
+      "primary": "#6B21A8",
+      "onPrimary": "#FFFFFF",
+      "primaryContainer": "#F3E8FF",
+      "onPrimaryContainer": "#581C87",
+      "inversePrimary": "#C084FC",
+      "secondary": "#581C87",
+      "onSecondary": "#FFFFFF",
+      "secondaryContainer": "#F8FAFC",
+      "onSecondaryContainer": "#334155",
+      "tertiary": "#059669",
+      "onTertiary": "#FFFFFF",
+      "tertiaryContainer": "#ECFDF5",
+      "onTertiaryContainer": "#065F46",
+      "error": "#E11D48",
+      "onError": "#FFFFFF",
+      "errorContainer": "#FFE4E6",
+      "onErrorContainer": "#9F1239",
+      "accentAmber": "#FDE68A",
+      "background": "#F7F8FA",
+      "onBackground": "#111827",
+      "surface": "#FFFFFF",
+      "onSurface": "#111827",
+      "onSurfaceVariant": "#64748B",
+      "surfaceContainerLow": "#F8FAFC",
+      "surfaceContainer": "#F1F5F9",
+      "surfaceContainerHigh": "#E2E8F0",
+      "surfaceContainerHighest": "#CBD5E1",
+      "outline": "#94A3B8",
+      "outlineVariant": "#E2E8F0",
+      "dark": {
+        "background": "#0D1117",
+        "surface": "#161D24",
+        "surfaceInset": "#11171D",
+        "nav": "#131920",
+        "onSurface": "#F1F5F9"
+      }
+    },
+    "accentThemes": {
+      "purple": {
+        "name": "بنفسجي ملكي",
+        "primary": "#6B21A8",
+        "dark": "#581C87",
+        "soft": "#F3E8FF",
+        "deep": "#2E1065",
+        "light": "#C084FC"
+      },
+      "blue": {
+        "name": "أزرق",
+        "primary": "#1D4ED8",
+        "dark": "#1E40AF",
+        "soft": "#DBEAFE",
+        "deep": "#172554",
+        "light": "#60A5FA"
+      },
+      "teal": {
+        "name": "تركواز",
+        "primary": "#0F766E",
+        "dark": "#115E59",
+        "soft": "#CCFBF1",
+        "deep": "#042F2E",
+        "light": "#2DD4BF"
+      },
+      "orange": {
+        "name": "برتقالي",
+        "primary": "#EA580C",
+        "dark": "#C2410C",
+        "soft": "#FFEDD5",
+        "deep": "#431407",
+        "light": "#FB923C"
+      },
+      "red": {
+        "name": "أحمر",
+        "primary": "#DC2626",
+        "dark": "#B91C1C",
+        "soft": "#FEE2E2",
+        "deep": "#450A0A",
+        "light": "#F87171"
+      },
+      "pink": {
+        "name": "وردي",
+        "primary": "#DB2777",
+        "dark": "#BE185D",
+        "soft": "#FCE7F3",
+        "deep": "#500724",
+        "light": "#F472B6"
+      }
+    },
+    "fontFamily": {
+      "sans": ["Tajawal", "ui-sans-serif", "system-ui", "sans-serif"],
+      "display": ["Amiri", "Georgia", "serif"],
+      "sacred": ["Amiri", "Scheherazade New", "Georgia", "serif"],
+      "body": ["Tajawal", "sans-serif"]
+    },
+    "fontSize": {
+      "display-lg": ["32px", { "lineHeight": "42px", "fontWeight": "700" }],
+      "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "700" }],
+      "title-sm": ["16px", { "lineHeight": "24px", "fontWeight": "700" }],
+      "sacred-body": ["23px", { "lineHeight": "52px", "fontWeight": "400" }],
+      "body-base": ["14px", { "lineHeight": "22px", "fontWeight": "500" }],
+      "caption-xs": ["12px", { "lineHeight": "18px", "fontWeight": "500" }]
+    },
+    "spacing": {
+      "xs": "4px",
+      "sm": "8px",
+      "gutter": "14px",
+      "md": "16px",
+      "margin": "16px",
+      "lg": "24px",
+      "xl": "32px"
+    },
+    "borderRadius": {
+      "DEFAULT": "0.25rem",
+      "lg": "0.5rem",
+      "xl": "0.75rem",
+      "2xl": "1rem",
+      "3xl": "1.5rem",
+      "full": "9999px"
+    }
+  }
+}

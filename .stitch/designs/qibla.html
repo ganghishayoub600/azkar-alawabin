@@ -1,0 +1,337 @@
+<!DOCTYPE html><html dir="rtl" lang="ar"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport">
+<title>اتجاه القبلة - أذكار الطيبين</title>
+<!-- Google Fonts: Tajawal & Amiri -->
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&amp;family=Tajawal:wght@400;500;700;800&amp;display=swap" rel="stylesheet">
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<!-- Tailwind CSS v3 -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary-container": "#334155",
+            "dark-surface": "#161D24",
+            "on-background": "#1f1a22",
+            "dark-on-surface": "#F1F5F9",
+            "surface-container-lowest": "#ffffff",
+            "primary-fixed-dim": "#dfb7ff",
+            "inverse-surface": "#342e37",
+            "inverse-primary": "#C084FC",
+            "error": "#E11D48",
+            "on-surface": "#111827",
+            "background": "#F7F8FA",
+            "on-secondary": "#ffffff",
+            "secondary-fixed-dim": "#e0b6ff",
+            "primary": "#6B21A8",
+            "surface-dim": "#e1d7e2",
+            "on-tertiary-container": "#5bcf9e",
+            "surface": "#FFFFFF",
+            "tertiary-container": "#ECFDF5",
+            "error-container": "#FFE4E6",
+            "primary-container": "#6b21a8",
+            "on-tertiary-fixed": "#002114",
+            "outline": "#94A3B8",
+            "on-surface-variant": "#4c4452",
+            "outline-variant": "#cfc2d4",
+            "secondary": "#581C87",
+            "secondary-container": "#F8FAFC",
+            "tertiary": "#059669",
+            "surface-container-high": "#efe5f1",
+            "surface-container": "#F1F5F9",
+            "tertiary-fixed": "#85f8c4",
+            "surface-container-highest": "#e9dfeb",
+            "dark-background": "#0D1117",
+            "surface-bright": "#FFFFFF",
+            "on-primary-fixed-variant": "#661aa3",
+            "on-error-container": "#9F1239",
+            "on-tertiary": "#FFFFFF",
+            "on-primary-container": "#d7a8ff",
+            "inverse-on-surface": "#f8edf9",
+            "surface-container-low": "#F8FAFC",
+            "on-secondary-fixed": "#2d004f",
+            "on-primary": "#FFFFFF",
+            "accent-amber": "#FDE68A",
+            "surface-variant": "#e9dfeb",
+            "on-tertiary-fixed-variant": "#005137",
+            "on-error": "#ffffff",
+            "tertiary-fixed-dim": "#68dba9",
+            "on-secondary-fixed-variant": "#632892",
+            "surface-tint": "#803abd",
+            "secondary-fixed": "#f2daff",
+            "dark-surface-inset": "#11171D",
+            "on-primary-fixed": "#2d0050",
+            "primary-fixed": "#f1dbff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-sm": "8px",
+            "margin": "16px",
+            "space-lg": "24px",
+            "space-md": "16px",
+            "space-xl": "32px",
+            "gutter": "14px",
+            "space-xs": "4px"
+          },
+          "fontFamily": {
+            "caption-xs": ["Tajawal"],
+            "title-sm": ["Tajawal"],
+            "headline-md": ["Tajawal"],
+            "body-base": ["Tajawal"],
+            "sacred-body": ["Amiri"],
+            "display-lg": ["Amiri"]
+          },
+          "fontSize": {
+            "caption-xs": ["12px", { "lineHeight": "18px", "letterSpacing": "0", "fontWeight": "500" }],
+            "title-sm": ["16px", { "lineHeight": "24px", "letterSpacing": "0", "fontWeight": "700" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "0", "fontWeight": "700" }],
+            "body-base": ["14px", { "lineHeight": "22px", "letterSpacing": "0", "fontWeight": "500" }],
+            "sacred-body": ["23px", { "lineHeight": "52px", "letterSpacing": "0", "fontWeight": "400" }],
+            "display-lg": ["32px", { "lineHeight": "42px", "letterSpacing": "0", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Tajawal', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Subtle radial pattern for the curved header */
+    .mosque-pattern {
+      background-image: radial-gradient(circle at 20% 25%, rgba(255, 255, 255, 0.08) 0%, transparent 45%),
+                        radial-gradient(circle at 80% 70%, rgba(255, 255, 255, 0.06) 0%, transparent 50%);
+    }
+
+    /* Custom range slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #e9dfeb;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #6B21A8;
+      cursor: pointer;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(107, 33, 168, 0.35);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:active {
+      transform: scale(1.15);
+    }
+
+    /* Smooth compass rotation */
+    #compass-dial {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface min-h-screen flex justify-center">
+<!-- Mobile Frame Container (390px max width for mobile fidelity) -->
+<div class="w-full max-w-[390px] min-h-screen bg-background relative flex flex-col pb-24">
+<!-- 1. TopAppBar (Curved Royal Purple Header) -->
+<header class="bg-primary dark:bg-dark-surface text-on-primary dark:text-dark-on-surface rounded-b-xl shadow-sm dark:shadow-none mosque-pattern relative overflow-hidden pt-4 pb-6 px-space-md">
+<!-- Subtle decorative mosque silhouette icon in background -->
+<span class="material-symbols-outlined absolute -left-4 -bottom-6 text-[120px] text-on-primary/5 select-none pointer-events-none">mosque</span>
+<!-- Top Row: Brand / Screen Title & Action Buttons -->
+<div class="flex justify-between items-center w-full relative z-10 mb-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-on-primary/90">mosque</span>
+<h1 class="font-headline-md text-headline-md text-on-primary dark:text-dark-on-surface font-extrabold tracking-tight">اتجاه القبلة</h1>
+</div>
+<!-- Glassmorphic Action Buttons -->
+<div class="flex items-center gap-2">
+<button class="flex items-center gap-1 bg-on-primary/15 hover:bg-on-primary/25 backdrop-blur-md text-on-primary px-2.5 py-1.5 rounded-full font-caption-xs text-caption-xs active:scale-95 transition-all duration-200" onclick="locateMe()">
+<span class="material-symbols-outlined text-[15px]">my_location</span>
+<span>تحديد موقعي</span>
+</button>
+<button class="flex items-center gap-1 bg-on-primary/15 hover:bg-on-primary/25 backdrop-blur-md text-on-primary px-2.5 py-1.5 rounded-full font-caption-xs text-caption-xs active:scale-95 transition-all duration-200" onclick="calibrateCompass()">
+<span class="material-symbols-outlined text-[15px]">compass_calibration</span>
+<span>معايرة</span>
+</button>
+</div>
+</div>
+<!-- Location Subtitle -->
+<div class="flex items-center gap-1.5 text-primary-fixed relative z-10">
+<span class="material-symbols-outlined text-[16px]">location_on</span>
+<span class="font-body-base text-body-base" id="location-label">طرابلس (افتراضي)</span>
+</div>
+</header>
+<!-- Main Content -->
+<main class="px-space-md pt-4 flex flex-col gap-3.5">
+<!-- 2. Main Compass Card -->
+<section class="bg-surface rounded-3xl border border-outline-variant/40 shadow-sm p-4 flex flex-col items-center">
+<!-- Card Header: Qibla Angle & Distance -->
+<div class="w-full flex justify-between items-center pb-3 border-b border-outline-variant/30">
+<div class="flex flex-col">
+<span class="font-caption-xs text-caption-xs text-on-surface-variant">زاوية القبلة</span>
+<span class="font-title-sm text-title-sm text-primary">١٠٩.٢° (شرق)</span>
+</div>
+<div class="flex flex-col items-end">
+<span class="font-caption-xs text-caption-xs text-on-surface-variant">المسافة إلى الكعبة المشرفة</span>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-tertiary">distance</span>
+<span class="font-title-sm text-title-sm text-on-surface">٢,٩٦١ كم</span>
+</div>
+</div>
+</div>
+<!-- 3. Circular Compass -->
+<div class="relative w-60 h-60 my-5 flex items-center justify-center">
+<!-- Outer Ring -->
+<div class="absolute inset-0 rounded-full border-2 border-outline-variant/40 bg-surface-container-low/60 shadow-inner"></div>
+<!-- Rotating Compass Dial -->
+<div class="relative w-52 h-52 rounded-full bg-surface border border-outline-variant/30 shadow-sm flex items-center justify-center" id="compass-dial">
+<!-- Degree Ticks (CSS Conic / Pseudo-ticks) -->
+<div class="absolute inset-2 rounded-full border border-dashed border-outline-variant/50"></div>
+<!-- Cardinal Directions -->
+<span class="absolute top-2.5 font-title-sm text-title-sm text-error font-extrabold">ش</span>
+<span class="absolute bottom-2.5 font-title-sm text-title-sm text-on-surface-variant">ج</span>
+<span class="absolute right-3 font-title-sm text-title-sm text-on-surface-variant">ق</span>
+<span class="absolute left-3 font-title-sm text-title-sm text-on-surface-variant">غ</span>
+<!-- Qibla Needle pointing to 109.2 deg -->
+<div class="absolute inset-0 flex items-center justify-center" style="transform: rotate(109.2deg);">
+<!-- Needle Shaft -->
+<div class="relative w-1.5 h-36 flex flex-col items-center justify-between">
+<!-- Kaaba / Arrow Tip -->
+<div class="flex flex-col items-center -mt-3">
+<div class="w-8 h-8 rounded-full bg-accent-amber/40 border border-accent-amber flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[18px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;">drive_file_rename_outline</span>
+</div>
+<div class="w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-b-[10px] border-b-primary -mt-1"></div>
+</div>
+<!-- Needle Body -->
+<div class="w-1.5 flex-1 bg-gradient-to-b from-primary to-primary/20 rounded-full"></div>
+</div>
+</div>
+<!-- Center Pivot -->
+<div class="w-4 h-4 rounded-full bg-primary border-2 border-surface shadow-md z-10"></div>
+</div>
+</div>
+<!-- 4. 3-Column Stats Row -->
+<div class="w-full grid grid-cols-3 gap-2 pt-3 border-t border-outline-variant/30 text-center">
+<div class="bg-surface-container-low rounded-xl py-2 px-1">
+<span class="block font-caption-xs text-caption-xs text-on-surface-variant">زاوية القبلة</span>
+<span class="font-title-sm text-title-sm text-primary">١٠٩.٢°</span>
+</div>
+<div class="bg-surface-container-low rounded-xl py-2 px-1">
+<span class="block font-caption-xs text-caption-xs text-on-surface-variant">اتجاه الجهاز</span>
+<span class="font-title-sm text-title-sm text-on-surface" id="device-angle">٠°</span>
+</div>
+<div class="bg-surface-container-low rounded-xl py-2 px-1">
+<span class="block font-caption-xs text-caption-xs text-on-surface-variant">الاتجاه</span>
+<span class="font-title-sm text-title-sm text-tertiary">شرق</span>
+</div>
+</div>
+<!-- 5. Manual Calibration Slider Box -->
+<div class="w-full mt-3.5 bg-surface-container-low rounded-2xl p-3 border border-outline-variant/30">
+<div class="flex justify-between items-center mb-2">
+<label class="font-caption-xs text-caption-xs text-on-surface font-bold" for="manual-slider">تدوير البوصلة يدوياً (عند غياب الحساس)</label>
+<span class="font-caption-xs text-caption-xs text-primary font-bold" id="slider-val">0°</span>
+</div>
+<input class="w-full" id="manual-slider" max="360" min="0" oninput="rotateCompass(this.value)" type="range" value="0">
+<p class="font-caption-xs text-caption-xs text-on-surface-variant mt-1.5 leading-relaxed">
+            حرّك المؤشر لمطابقة اتجاه الشمال الحقيقي مع علامة (ش) الحمراء.
+          </p>
+</div>
+</section>
+<!-- 6. Bottom Coordinates & Calibration Guide Card -->
+<section class="bg-surface rounded-2xl border border-outline-variant/40 px-4 py-3 flex justify-between items-center shadow-sm">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-primary">pin_drop</span>
+<div class="flex flex-col">
+<span class="font-caption-xs text-caption-xs text-on-surface-variant">الإحداثيات الحالية</span>
+<span class="font-caption-xs text-caption-xs text-on-surface font-bold" dir="ltr">32.8872° N, 13.1913° E</span>
+</div>
+</div>
+<button class="flex items-center gap-1 text-primary hover:bg-primary-fixed/40 px-2.5 py-1.5 rounded-lg font-caption-xs text-caption-xs font-bold transition-colors" onclick="calibrateCompass()">
+<span class="material-symbols-outlined text-[16px]">help_outline</span>
+<span>دليل المعايرة</span>
+</button>
+</section>
+</main>
+<!-- 7. BottomNavBar (Shared Component) -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-space-sm py-space-sm bg-surface/90 dark:bg-dark-surface/90 backdrop-blur-md rounded-t-xl shadow-lg dark:shadow-none">
+<!-- Tab 1: الأذكار -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-space-sm py-space-xs hover:bg-surface-container-low dark:hover:bg-dark-surface-inset hover:text-primary dark:hover:text-inverse-primary rounded-full active:scale-95 transition-all duration-200" href="../93e0db3842b8405a95636018dbeea1c3/index.html">
+<span class="material-symbols-outlined text-[22px]">menu_book</span>
+<span class="font-caption-xs text-caption-xs mt-0.5">الأذكار</span>
+</a>
+<!-- Tab 2: الصلاة -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-space-sm py-space-xs hover:bg-surface-container-low dark:hover:bg-dark-surface-inset hover:text-primary dark:hover:text-inverse-primary rounded-full active:scale-95 transition-all duration-200" href="../mobile-prayer/PrayerTimes.html">
+<span class="material-symbols-outlined text-[22px]">mosque</span>
+<span class="font-caption-xs text-caption-xs mt-0.5">الصلاة</span>
+</a>
+<!-- Tab 3: السبحة -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-space-sm py-space-xs hover:bg-surface-container-low dark:hover:bg-dark-surface-inset hover:text-primary dark:hover:text-inverse-primary rounded-full active:scale-95 transition-all duration-200" href="../2ae7419816a44b38ad2b75a96fb08912/index.html">
+<span class="material-symbols-outlined text-[22px]">radio_button_checked</span>
+<span class="font-caption-xs text-caption-xs mt-0.5">السبحة</span>
+</a>
+<!-- Tab 4: القبلة (ACTIVE) -->
+<a class="flex flex-col items-center justify-center bg-primary dark:bg-inverse-primary text-on-primary dark:text-on-primary-fixed rounded-full px-space-md py-space-xs active:scale-95 transition-all duration-200" href="../5913c70a32634bfbbb6e6fb68fd6de32/index.html">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;">explore</span>
+<span class="font-caption-xs text-caption-xs mt-0.5">القبلة</span>
+</a>
+<!-- Tab 5: إعدادات -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-space-sm py-space-xs hover:bg-surface-container-low dark:hover:bg-dark-surface-inset hover:text-primary dark:hover:text-inverse-primary rounded-full active:scale-95 transition-all duration-200" href="../b5d2d837c8e84c34819e09ceda425bbd/index.html">
+<span class="material-symbols-outlined text-[22px]">settings</span>
+<span class="font-caption-xs text-caption-xs mt-0.5">إعدادات</span>
+</a>
+</nav>
+</div>
+<!-- Interactive Script for Compass & Actions -->
+<script>
+    function toArabicDigits(num) {
+      const arabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+      return num.toString().replace(/\d/g, d => arabicDigits[d]);
+    }
+
+    function rotateCompass(deg) {
+      const dial = document.getElementById('compass-dial');
+      const deviceAngle = document.getElementById('device-angle');
+      const sliderVal = document.getElementById('slider-val');
+
+      dial.style.transform = `rotate(-${deg}deg)`;
+      deviceAngle.textContent = `${toArabicDigits(deg)}°`;
+      sliderVal.textContent = `${deg}°`;
+    }
+
+    function locateMe() {
+      const label = document.getElementById('location-label');
+      label.textContent = 'جاري تحديد الموقع...';
+      setTimeout(() => {
+        label.textContent = 'طرابلس، ليبيا (تم التحديث)';
+      }, 600);
+    }
+
+    function calibrateCompass() {
+      alert('لمعايرة البوصلة بدقة: حرك هاتفك في الهواء على شكل رقم 8 باللغة الإنجليزية ثلاث مرات بعيداً عن الأجسام المعدنية.');
+    }
+  </script>
+</body></html>

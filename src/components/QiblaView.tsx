@@ -16,10 +16,10 @@ import {
 import { formatDigits } from '../utils/themeAndDigits';
 import { MosqueHeaderBackdrop } from './MosqueHeaderBackdrop';
 
-interface QiblaViewProps {
-  cityId: string;
-  useArabicDigits: boolean;
-  onNotify: (message: string) => void;
+export interface QiblaViewProps {
+  readonly cityId: string;
+  readonly useArabicDigits: boolean;
+  readonly onNotify: (message: string) => void;
 }
 
 interface CoordinatesState {
@@ -59,7 +59,7 @@ export const QiblaView = memo(function QiblaView({
   cityId,
   useArabicDigits,
   onNotify,
-}: QiblaViewProps) {
+}: Readonly<QiblaViewProps>) {
   const defaultCity = getLibyanCityById(cityId);
   const [coords, setCoords] = useState<CoordinatesState>({
     lat: defaultCity.lat,
@@ -345,236 +345,245 @@ export const QiblaView = memo(function QiblaView({
   const isAligned = Math.abs(signedDelta) <= 6;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Curved Primary Theme Header */}
-      <header className="relative overflow-hidden rounded-b-3xl theme-bg text-white px-5 pt-safe-header pb-7 shadow-md">
+      <header className="relative overflow-hidden rounded-b-3xl theme-header-gradient text-white px-5 pt-safe-header pb-6 shadow-md">
         <MosqueHeaderBackdrop className="pointer-events-none absolute inset-x-0 bottom-0 h-32 w-full text-white" />
 
-        <div className="relative z-10 max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold">اتجاه القبلة</h1>
-            <p className="text-xs sm:text-sm text-white/85 mt-1 inline-flex items-center gap-1.5">
-              <MapPin className="w-3.5 h-3.5" />
-              <span>{coords.label}</span>
-            </p>
+        <div className="relative z-10 max-w-4xl mx-auto space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <Compass className="w-6 h-6 text-white/90 shrink-0" />
+              <h1 className="text-2xl font-bold">اتجاه القبلة</h1>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleRequestLocation}
+                disabled={locating}
+                className="min-h-[38px] px-3.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 backdrop-blur-md text-xs font-bold inline-flex items-center gap-1.5 transition-all active:scale-95 whitespace-nowrap"
+              >
+                <Crosshair className={`w-3.5 h-3.5 ${locating ? 'animate-spin' : ''}`} />
+                <span>{locating ? 'جاري التحديد...' : 'تحديد موقعي'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleEnableCompassSensor}
+                className="min-h-[38px] px-3.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 backdrop-blur-md text-xs font-bold inline-flex items-center gap-1.5 transition-all active:scale-95 whitespace-nowrap"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>معايرة</span>
+              </button>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleRequestLocation}
-              disabled={locating}
-              className="min-h-[42px] px-3.5 rounded-xl bg-white/16 hover:bg-white/24 border border-white/22 text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
-            >
-              <Crosshair className={`w-4 h-4 ${locating ? 'animate-spin' : ''}`} />
-              <span>{locating ? 'جاري التحديد...' : 'تحديد موقعي'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleEnableCompassSensor}
-              className="min-h-[42px] px-3.5 rounded-xl bg-white/16 hover:bg-white/24 border border-white/22 text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
-            >
-              <RefreshCw className="w-4 h-4" />
-              <span>معايرة</span>
-            </button>
-          </div>
+          <p className="text-xs sm:text-sm text-white/85 inline-flex items-center gap-1.5">
+            <MapPin className="w-3.5 h-3.5 shrink-0" />
+            <span>{coords.label}</span>
+          </p>
         </div>
       </header>
 
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 space-y-5">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 space-y-4">
         {/* Main Interactive Compass Card */}
-        <section className="rounded-3xl bg-white dark:bg-[#161D24] border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 shadow-xs flex flex-col items-center text-center space-y-6">
-          {/* Alignment Status */}
-          <div className="space-y-1">
-            <p
-              className={`text-sm font-bold inline-flex items-center gap-1.5 ${
-                isAligned
-                  ? 'text-emerald-600 dark:text-emerald-400'
-                  : 'theme-text'
-              }`}
-            >
+        <section className="rounded-3xl bg-app-surface dark:bg-app-surface-dark border border-slate-200/80 dark:border-slate-800 p-5 sm:p-7 shadow-xs flex flex-col items-center space-y-5">
+          {/* Card Split Header: Qibla Angle & Distance to Kaaba */}
+          <div className="w-full flex items-start justify-between gap-3 pb-3.5 border-b border-slate-100 dark:border-slate-800">
+            <div className="text-right">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {isAligned ? 'حالة الاتجاه' : 'زاوية القبلة'}
+              </p>
               {isAligned ? (
-                <>
+                <p className="text-sm sm:text-base font-bold text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-1.5 mt-0.5">
                   <Check className="w-4 h-4 stroke-[2.5]" />
                   <span>أنت متجه نحو القبلة المشرفة تماماً</span>
-                </>
+                </p>
               ) : (
-                <>
-                  <Compass className="w-4 h-4" />
-                  <span>
-                    زاوية القبلة {d(qibla.bearingDegrees)}° ({qibla.cardinalAr})
-                  </span>
-                </>
+                <p className="text-base sm:text-lg font-bold theme-text tabular-nums mt-0.5">
+                  {d(qibla.bearingDegrees)}° ({qibla.cardinalAr})
+                </p>
               )}
-            </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-              المسافة إلى الكعبة المشرفة: {d(qibla.distanceKm.toLocaleString('en-US'))} كم
-            </p>
+            </div>
+
+            <div className="text-left shrink-0">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                المسافة إلى الكعبة المشرفة
+              </p>
+              <p className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 inline-flex items-center gap-1 tabular-nums mt-0.5">
+                <MapPin className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <span>{d(qibla.distanceKm.toLocaleString('en-US'))} كم</span>
+              </p>
+            </div>
           </div>
 
-          {/* Interactive SVG Qibla Compass Dial */}
-          <div className="relative w-full max-w-[288px] sm:max-w-[320px] aspect-square flex items-center justify-center select-none">
+          {/* Interactive SVG Qibla Compass Dial inside Soft Outer Halo Ring */}
+          <div className="relative w-full max-w-[276px] sm:max-w-[308px] aspect-square flex items-center justify-center select-none">
             {/* Fixed Top Pointer Notch */}
             <div
               aria-hidden="true"
-              className={`absolute -top-2.5 left-1/2 -translate-x-1/2 w-0 h-0 border-x-[8px] border-x-transparent border-b-[12px] z-20 transition-colors ${
+              className={`absolute -top-2 left-1/2 -translate-x-1/2 w-0 h-0 border-x-[8px] border-x-transparent border-b-[12px] z-20 transition-colors ${
                 isAligned ? 'border-b-emerald-500' : 'border-b-slate-400 dark:border-b-slate-500'
               }`}
             />
 
-            {/* Outer Compass Ring rotating opposite to continuous cumulative heading */}
-            <svg
-              ref={compassSvgRef}
-              viewBox="0 0 280 280"
-              className="w-full h-full will-change-transform"
-              style={{ transform: `rotate(${-cumulativeHeadingRef.current}deg)` }}
-            >
-              {/* Outer Circle */}
-              <circle
-                cx="140"
-                cy="140"
-                r="130"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                className={
-                  isAligned
-                    ? 'text-emerald-500'
-                    : 'text-slate-200 dark:text-slate-700'
-                }
-              />
-              <circle
-                cx="140"
-                cy="140"
-                r="108"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1"
-                strokeDasharray="3 6"
-                className="text-slate-200 dark:text-slate-700"
-              />
-
-              {/* Degree Ticks */}
-              {Array.from({ length: 36 }).map((_, i) => {
-                const deg = i * 10;
-                const major = deg % 90 === 0;
-                const y1 = major ? 12 : 16;
-                const y2 = major ? 26 : 23;
-                return (
-                  <line
-                    key={deg}
-                    x1="140"
-                    y1={y1}
-                    x2="140"
-                    y2={y2}
+            <div className="w-full h-full rounded-full border-2 border-slate-200/70 dark:border-slate-800 bg-app-inset/70 dark:bg-app-inset-dark/70 shadow-inner p-3 flex items-center justify-center">
+              <div className="w-full h-full rounded-full bg-app-surface dark:bg-app-surface-dark border border-slate-200/60 dark:border-slate-800 shadow-xs flex items-center justify-center">
+                {/* Outer Compass Ring rotating opposite to continuous cumulative heading */}
+                <svg
+                  ref={compassSvgRef}
+                  viewBox="0 0 280 280"
+                  className="w-full h-full will-change-transform"
+                  style={{ transform: `rotate(${-cumulativeHeadingRef.current}deg)` }}
+                >
+                  {/* Outer Circle */}
+                  <circle
+                    cx="140"
+                    cy="140"
+                    r="130"
+                    fill="none"
                     stroke="currentColor"
-                    strokeWidth={major ? 2.5 : 1.2}
-                    transform={`rotate(${deg} 140 140)`}
+                    strokeWidth="2"
                     className={
-                      deg === 0
-                        ? 'text-rose-500'
-                        : major
-                        ? 'text-slate-600 dark:text-slate-300'
-                        : 'text-slate-300 dark:text-slate-600'
+                      isAligned
+                        ? 'text-emerald-500'
+                        : 'text-slate-200 dark:text-slate-700'
                     }
                   />
-                );
-              })}
-
-              {/* Cardinal Labels */}
-              <text
-                x="140"
-                y="45"
-                textAnchor="middle"
-                className="fill-rose-500 text-[15px] font-bold"
-              >
-                ش
-              </text>
-              <text
-                x="236"
-                y="145"
-                textAnchor="middle"
-                className="fill-slate-500 dark:fill-slate-400 text-[14px] font-bold"
-              >
-                ق
-              </text>
-              <text
-                x="140"
-                y="246"
-                textAnchor="middle"
-                className="fill-slate-500 dark:fill-slate-400 text-[14px] font-bold"
-              >
-                ج
-              </text>
-              <text
-                x="44"
-                y="145"
-                textAnchor="middle"
-                className="fill-slate-500 dark:fill-slate-400 text-[14px] font-bold"
-              >
-                غ
-              </text>
-
-              {/* Qibla Direction Arrow & Kaaba Emblem */}
-              <g transform={`rotate(${qibla.bearingDegrees} 140 140)`}>
-                <line
-                  x1="140"
-                  y1="140"
-                  x2="140"
-                  y2="46"
-                  stroke="var(--theme-primary)"
-                  strokeWidth="4"
-                  strokeLinecap="round"
-                />
-                <polygon
-                  points="140,30 131,52 149,52"
-                  fill={isAligned ? '#10B981' : 'var(--theme-primary)'}
-                />
-                {/* Stylized Kaaba Icon near Tip */}
-                <g transform="translate(128, 56)">
-                  <rect
-                    x="0"
-                    y="0"
-                    width="24"
-                    height="24"
-                    rx="5"
-                    fill="#18181B"
-                    stroke="#F59E0B"
-                    strokeWidth="1.5"
+                  <circle
+                    cx="140"
+                    cy="140"
+                    r="108"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1"
+                    strokeDasharray="3 6"
+                    className="text-slate-200 dark:text-slate-700"
                   />
-                  <line x1="2" y1="7" x2="22" y2="7" stroke="#F59E0B" strokeWidth="2.2" />
-                </g>
-              </g>
 
-              {/* Center Hub */}
-              <circle
-                cx="140"
-                cy="140"
-                r="10"
-                fill={isAligned ? '#10B981' : 'var(--theme-primary)'}
-              />
-              <circle cx="140" cy="140" r="4" fill="#FFFFFF" />
-            </svg>
+                  {/* Degree Ticks */}
+                  {Array.from({ length: 36 }).map((_, i) => {
+                    const deg = i * 10;
+                    const major = deg % 90 === 0;
+                    const y1 = major ? 12 : 16;
+                    const y2 = major ? 26 : 23;
+                    return (
+                      <line
+                        key={deg}
+                        x1="140"
+                        y1={y1}
+                        x2="140"
+                        y2={y2}
+                        stroke="currentColor"
+                        strokeWidth={major ? 2.5 : 1.2}
+                        transform={`rotate(${deg} 140 140)`}
+                        className={
+                          deg === 0
+                            ? 'text-rose-500'
+                            : major
+                            ? 'text-slate-600 dark:text-slate-300'
+                            : 'text-slate-300 dark:text-slate-600'
+                        }
+                      />
+                    );
+                  })}
+
+                  {/* Cardinal Labels */}
+                  <text
+                    x="140"
+                    y="45"
+                    textAnchor="middle"
+                    className="fill-rose-500 text-[15px] font-bold"
+                  >
+                    ش
+                  </text>
+                  <text
+                    x="236"
+                    y="145"
+                    textAnchor="middle"
+                    className="fill-slate-500 dark:fill-slate-400 text-[14px] font-bold"
+                  >
+                    ق
+                  </text>
+                  <text
+                    x="140"
+                    y="246"
+                    textAnchor="middle"
+                    className="fill-slate-500 dark:fill-slate-400 text-[14px] font-bold"
+                  >
+                    ج
+                  </text>
+                  <text
+                    x="44"
+                    y="145"
+                    textAnchor="middle"
+                    className="fill-slate-500 dark:fill-slate-400 text-[14px] font-bold"
+                  >
+                    غ
+                  </text>
+
+                  {/* Qibla Direction Arrow & Kaaba Emblem */}
+                  <g transform={`rotate(${qibla.bearingDegrees} 140 140)`}>
+                    <line
+                      x1="140"
+                      y1="140"
+                      x2="140"
+                      y2="46"
+                      stroke="var(--theme-primary)"
+                      strokeWidth="4"
+                      strokeLinecap="round"
+                    />
+                    <polygon
+                      points="140,30 131,52 149,52"
+                      fill={isAligned ? '#10B981' : 'var(--theme-primary)'}
+                    />
+                    {/* Stylized Kaaba Icon near Tip */}
+                    <g transform="translate(128, 56)">
+                      <rect
+                        x="0"
+                        y="0"
+                        width="24"
+                        height="24"
+                        rx="5"
+                        fill="#18181B"
+                        stroke="#F59E0B"
+                        strokeWidth="1.5"
+                      />
+                      <line x1="2" y1="7" x2="22" y2="7" stroke="#F59E0B" strokeWidth="2.2" />
+                    </g>
+                  </g>
+
+                  {/* Center Hub */}
+                  <circle
+                    cx="140"
+                    cy="140"
+                    r="10"
+                    fill={isAligned ? '#10B981' : 'var(--theme-primary)'}
+                  />
+                  <circle cx="140" cy="140" r="4" fill="#FFFFFF" />
+                </svg>
+              </div>
+            </div>
           </div>
 
-          {/* Numeric Readout Strip */}
-          <div className="w-full grid grid-cols-3 gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
-            <div>
+          {/* 3-Column Inset Readout Tiles */}
+          <div className="w-full grid grid-cols-3 gap-2.5 pt-3 border-t border-slate-100 dark:border-slate-800 text-center">
+            <div className="rounded-xl bg-app-inset dark:bg-app-inset-dark py-2.5 px-2">
               <p className="text-[11px] text-slate-500 dark:text-slate-400">زاوية القبلة</p>
-              <p className="text-lg font-bold tabular-nums theme-text mt-0.5">
+              <p className="text-base sm:text-lg font-bold tabular-nums theme-text mt-0.5">
                 {d(qibla.bearingDegrees)}°
               </p>
             </div>
-            <div className="border-x border-slate-100 dark:border-slate-800">
+            <div className="rounded-xl bg-app-inset dark:bg-app-inset-dark py-2.5 px-2">
               <p className="text-[11px] text-slate-500 dark:text-slate-400">اتجاه الجهاز</p>
-              <p className="text-lg font-bold tabular-nums text-slate-800 dark:text-slate-100 mt-0.5">
+              <p className="text-base sm:text-lg font-bold tabular-nums text-slate-900 dark:text-slate-100 mt-0.5">
                 {d(Math.round(activeHeading) % 360)}°
               </p>
             </div>
-            <div>
+            <div className="rounded-xl bg-app-inset dark:bg-app-inset-dark py-2.5 px-2">
               <p className="text-[11px] text-slate-500 dark:text-slate-400">الاتجاه</p>
-              <p className="text-base font-bold text-slate-800 dark:text-slate-100 mt-0.5">
+              <p className="text-base sm:text-lg font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
                 {qibla.cardinalAr}
               </p>
             </div>
@@ -601,9 +610,9 @@ export const QiblaView = memo(function QiblaView({
             </div>
           )}
 
-          {/* Manual Alignment Control when magnetometer sensor is not active (e.g. desktop) */}
+          {/* Manual Alignment Control when magnetometer sensor is not active */}
           {!sensorActive && (
-            <div className="w-full rounded-2xl bg-slate-50 dark:bg-[#11171D] p-4 space-y-2.5 text-right">
+            <div className="w-full rounded-2xl bg-app-inset dark:bg-app-inset-dark border border-slate-200/60 dark:border-slate-800 p-4 space-y-2.5 text-right">
               <div className="flex items-center justify-between text-xs">
                 <label
                   htmlFor="manual-compass-slider"
@@ -611,7 +620,7 @@ export const QiblaView = memo(function QiblaView({
                 >
                   تدوير البوصلة يدوياً (عند غياب الحساس)
                 </label>
-                <span className="tabular-nums text-slate-500 dark:text-slate-400">
+                <span className="tabular-nums font-bold theme-text">
                   {d(manualHeading)}°
                 </span>
               </div>
@@ -622,26 +631,38 @@ export const QiblaView = memo(function QiblaView({
                 max={359}
                 value={manualHeading}
                 onChange={(e) => setManualHeading(Number(e.target.value))}
-                className="w-full accent-[var(--theme-primary)]"
+                className="w-full theme-range"
               />
               <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                وجّه قمة الهاتف نحو الشمال ({d(0)}°) أو اسحب الشريط لمطابقة السهم مع الكعبة عند الزاوية {d(qibla.bearingDegrees)}°.
+                حرّك المؤشر لمطابقة اتجاه الشمال الحقيقي مع علامة (ش) الحمراء أو الكعبة عند الزاوية {d(qibla.bearingDegrees)}°.
               </p>
             </div>
           )}
         </section>
 
-        {/* Coordinates Note */}
-        <div className="rounded-2xl bg-white dark:bg-[#161D24] border border-slate-200/80 dark:border-slate-800 p-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
-          <span className="tabular-nums">
-            الإحداثيات: {d(coords.lat.toFixed(3))}° شمالاً، {d(coords.lng.toFixed(3))}° شرقاً
-          </span>
-          <div className="flex items-center gap-3">
+        {/* Coordinates & Calibration Guide Card */}
+        <div className="rounded-2xl bg-app-surface dark:bg-app-surface-dark border border-slate-200/80 dark:border-slate-800 px-4 py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <MapPin className="w-[18px] h-[18px] theme-text shrink-0" />
+            <div className="min-w-0">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                الإحداثيات الحالية
+              </p>
+              <p
+                className="text-xs font-bold text-slate-900 dark:text-slate-100 tabular-nums"
+                dir="ltr"
+              >
+                {d(coords.lat.toFixed(4))}° N, {d(coords.lng.toFixed(4))}° E
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3 shrink-0">
             {coords.isGps && (
               <button
                 type="button"
                 onClick={handleUseSelectedCity}
-                className="font-bold text-slate-600 dark:text-slate-300 hover:underline whitespace-nowrap"
+                className="text-xs font-bold text-slate-600 dark:text-slate-300 hover:underline whitespace-nowrap"
               >
                 استخدام {defaultCity.name}
               </button>
@@ -649,7 +670,7 @@ export const QiblaView = memo(function QiblaView({
             <button
               type="button"
               onClick={() => setShowCalibrationModal(true)}
-              className="inline-flex items-center gap-1 font-bold theme-text whitespace-nowrap"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold theme-text hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap"
             >
               <Info className="w-3.5 h-3.5" />
               <span>دليل المعايرة</span>
@@ -667,7 +688,7 @@ export const QiblaView = memo(function QiblaView({
           onClick={() => setShowCalibrationModal(false)}
         >
           <div
-            className="w-full max-w-sm rounded-3xl bg-white dark:bg-[#161D24] border border-slate-200 dark:border-slate-800 p-6 space-y-4 shadow-xl"
+            className="w-full max-w-sm rounded-3xl bg-app-surface dark:bg-app-surface-dark border border-slate-200 dark:border-slate-800 p-6 space-y-4 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">

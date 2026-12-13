@@ -14,11 +14,11 @@ import {
   tokenizeArabicQuery,
 } from '../utils/themeAndDigits';
 
-interface LibyanCityPickerProps {
-  cityId: string;
-  useArabicDigits: boolean;
-  variant?: 'header' | 'settings';
-  onSelectCity: (city: LibyanCity) => void;
+export interface LibyanCityPickerProps {
+  readonly cityId: string;
+  readonly useArabicDigits: boolean;
+  readonly variant?: 'header' | 'settings';
+  readonly onSelectCity: (city: LibyanCity) => void;
 }
 
 const INDEXED_LIBYAN_CITIES = LIBYAN_CITIES.map((city) => ({
@@ -31,7 +31,7 @@ export const LibyanCityPicker = memo(function LibyanCityPicker({
   useArabicDigits,
   variant = 'settings',
   onSelectCity,
-}: LibyanCityPickerProps) {
+}: Readonly<LibyanCityPickerProps>) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [selectedRegion, setSelectedRegion] = useState<LibyanRegionId | 'all'>('all');
@@ -89,7 +89,7 @@ export const LibyanCityPicker = memo(function LibyanCityPicker({
         className={
           variant === 'header'
             ? 'min-h-[42px] px-3.5 rounded-xl bg-white/16 hover:bg-white/22 border border-white/25 text-white text-sm font-bold inline-flex items-center gap-2 transition-colors whitespace-nowrap'
-            : 'min-h-[40px] px-3 rounded-xl bg-slate-50 dark:bg-[#11171D] border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-900 dark:text-slate-100 inline-flex items-center gap-2 hover:border-slate-300 dark:hover:border-slate-600 transition-colors whitespace-nowrap'
+            : 'min-h-[40px] px-3 rounded-xl bg-app-inset dark:bg-app-inset-dark border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-900 dark:text-slate-100 inline-flex items-center gap-2 hover:border-slate-300 dark:hover:border-slate-600 transition-colors whitespace-nowrap'
         }
       >
         <MapPin className="w-4 h-4 shrink-0 opacity-90" />
@@ -106,7 +106,7 @@ export const LibyanCityPicker = memo(function LibyanCityPicker({
           onClick={() => setOpen(false)}
         >
           <div
-            className="w-full sm:max-w-lg max-h-[86dvh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#161D24] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden text-slate-900 dark:text-slate-100"
+            className="w-full sm:max-w-lg max-h-[86dvh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-app-surface dark:bg-app-surface-dark border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden text-slate-900 dark:text-slate-100"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
@@ -143,7 +143,7 @@ export const LibyanCityPicker = memo(function LibyanCityPicker({
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="ابحث عن مدينتك (مثلاً: طرابلس، بنغازي، مصراتة، سبها، درنة...)"
-                  className="w-full min-h-[42px] pr-10 pl-10 rounded-xl bg-slate-50 dark:bg-[#11171D] border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-slate-400 dark:focus:border-slate-500"
+                  className="w-full min-h-[42px] pr-10 pl-10 rounded-xl bg-app-inset dark:bg-app-inset-dark border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-slate-400 dark:focus:border-slate-500"
                 />
                 {query && (
                   <button
@@ -223,7 +223,7 @@ export const LibyanCityPicker = memo(function LibyanCityPicker({
                             className={`min-h-[42px] px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border text-right flex items-center justify-between gap-2 transition-colors ${
                               isSelected
                                 ? 'theme-bg text-white border-transparent shadow-2xs'
-                                : 'bg-slate-50/80 dark:bg-[#11171D] border-slate-200/80 dark:border-slate-800 text-slate-800 dark:text-slate-100 hover:border-slate-300 dark:hover:border-slate-700'
+                                : 'bg-app-inset/80 dark:bg-app-inset-dark border-slate-200/80 dark:border-slate-800 text-slate-800 dark:text-slate-100 hover:border-slate-300 dark:hover:border-slate-700'
                             }`}
                           >
                             <span className="truncate">{city.name}</span>

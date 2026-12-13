@@ -1,26 +1,26 @@
 import React, { memo, useId } from 'react';
 
-interface ProgressRingProps {
-  progress: number; // 0 to 1
-  size?: number;
-  strokeWidth?: number;
-  trackClassName?: string;
-  indicatorClassName?: string;
-  gradientColors?: [string, string];
-  showOrnament?: boolean;
-  children?: React.ReactNode;
+export interface ProgressRingProps {
+  readonly progress: number; // 0 to 1
+  readonly size?: number;
+  readonly strokeWidth?: number;
+  readonly trackClassName?: string;
+  readonly indicatorClassName?: string;
+  readonly gradientColors?: readonly [string, string];
+  readonly showOrnament?: boolean;
+  readonly children?: React.ReactNode;
 }
 
 export const ProgressRing = memo(function ProgressRing({
   progress,
   size = 64,
   strokeWidth = 5,
-  trackClassName = 'text-[#E7E0D4] dark:text-[#23372E]',
-  indicatorClassName = 'text-[#115E48] dark:text-[#34A882]',
+  trackClassName = 'text-slate-200 dark:text-slate-700',
+  indicatorClassName = 'theme-text',
   gradientColors,
   showOrnament = false,
   children,
-}: ProgressRingProps) {
+}: Readonly<ProgressRingProps>) {
   const gradientId = useId();
   const clamped = Math.min(1, Math.max(0, progress));
   const radius = (size - strokeWidth) / 2;

@@ -38,25 +38,25 @@ import { formatDigits } from '../utils/themeAndDigits';
 import { LibyanCityPicker } from './LibyanCityPicker';
 import { MosqueHeaderBackdrop } from './MosqueHeaderBackdrop';
 
-interface PrayerViewProps {
-  now: Date;
-  useArabicDigits: boolean;
-  reminders: ReminderSettings;
-  dailyPrayers: DailyPrayersSchedule;
-  duhaSchedule: DuhaSchedule;
-  qiyamSchedule: QiyamSchedule;
-  whiteDaysInfo: WhiteDaysInfo;
-  resolvedDuhaHHMM: string;
-  resolvedQiyamHHMM: string;
-  onUpdateReminders: (patch: Partial<ReminderSettings>) => void;
-  onTogglePrayerAlert: (prayerId: PrayerId) => void;
-  onTestDuhaAlarm: () => void;
-  onTestQiyamAlarm: () => void;
-  onTestWhiteDaysAlarm: () => void;
-  onTestMonThuFastingAlarm: () => void;
-  onTestFridayDuaAlarm: () => void;
-  onTestFridayKahfAlarm: () => void;
-  onNotify: (message: string) => void;
+export interface PrayerViewProps {
+  readonly now: Date;
+  readonly useArabicDigits: boolean;
+  readonly reminders: ReminderSettings;
+  readonly dailyPrayers: DailyPrayersSchedule;
+  readonly duhaSchedule: DuhaSchedule;
+  readonly qiyamSchedule: QiyamSchedule;
+  readonly whiteDaysInfo: WhiteDaysInfo;
+  readonly resolvedDuhaHHMM: string;
+  readonly resolvedQiyamHHMM: string;
+  readonly onUpdateReminders: (patch: Partial<ReminderSettings>) => void;
+  readonly onTogglePrayerAlert: (prayerId: PrayerId) => void;
+  readonly onTestDuhaAlarm: () => void;
+  readonly onTestQiyamAlarm: () => void;
+  readonly onTestWhiteDaysAlarm: () => void;
+  readonly onTestMonThuFastingAlarm: () => void;
+  readonly onTestFridayDuaAlarm: () => void;
+  readonly onTestFridayKahfAlarm: () => void;
+  readonly onNotify: (message: string) => void;
 }
 
 const DUHA_MODE_OPTIONS: { id: DuhaAlarmMode; label: string }[] = [
@@ -109,7 +109,7 @@ export const PrayerView = memo(function PrayerView({
   onTestFridayDuaAlarm,
   onTestFridayKahfAlarm,
   onNotify,
-}: PrayerViewProps) {
+}: Readonly<PrayerViewProps>) {
   const d = (val: string | number) => formatDigits(val, useArabicDigits);
   const libyaParts = getLibyaDateParts(now);
   const dateKey = libyaParts.dateKey;
@@ -134,7 +134,7 @@ export const PrayerView = memo(function PrayerView({
   return (
     <div className="space-y-6">
       {/* Curved Theme Header with City, Hijri Date & Live Second-by-Second Next Prayer Card */}
-      <header className="relative overflow-hidden rounded-b-3xl theme-bg text-white px-5 pt-safe-header pb-7 shadow-md">
+      <header className="relative overflow-hidden rounded-b-[2rem] theme-header-gradient text-white px-5 pt-safe-header pb-7 shadow-md">
         <MosqueHeaderBackdrop className="pointer-events-none absolute inset-x-0 bottom-0 h-36 w-full text-white" />
 
         <div className="relative z-10 max-w-4xl mx-auto space-y-5">
@@ -164,9 +164,10 @@ export const PrayerView = memo(function PrayerView({
           </div>
 
           {/* Prominent Next Prayer Card with Live HH:MM:SS Countdown */}
-          <div className="rounded-2xl bg-white/16 border border-white/22 backdrop-blur-xs p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="rounded-2xl bg-white/15 border border-white/20 backdrop-blur-md p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1">
-              <p className="text-xs text-white/80 inline-flex items-center gap-1.5">
+              <p className="text-xs text-white/85 inline-flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-amber-200 animate-pulse shrink-0" />
                 <Clock className="w-3.5 h-3.5" />
                 <span>
                   {dailyPrayers.nextPrayerIsTomorrow
@@ -221,7 +222,7 @@ export const PrayerView = memo(function PrayerView({
                   className={`rounded-2xl px-4 py-3.5 flex items-center justify-between gap-4 border transition-all ${
                     prayer.isNext
                       ? 'theme-bg text-white border-transparent shadow-sm'
-                      : 'bg-white dark:bg-[#161D24] border-slate-200/80 dark:border-slate-800 text-slate-900 dark:text-slate-100 shadow-2xs'
+                      : 'bg-app-surface dark:bg-app-surface-dark border-slate-200/80 dark:border-slate-800 text-slate-900 dark:text-slate-100 shadow-2xs'
                   }`}
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
@@ -296,7 +297,7 @@ export const PrayerView = memo(function PrayerView({
         {/* Sunnah Timers & Reminders Section: Duha Timer, Qiyam al-Layl, White Days & Weekly Sunnah */}
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
           {/* Live Duha Prayer Timer Card */}
-          <div className="rounded-2xl bg-white dark:bg-[#161D24] border border-slate-200/80 dark:border-slate-800 p-5 shadow-2xs space-y-4">
+          <div className="rounded-2xl bg-app-surface dark:bg-app-surface-dark border border-slate-200/80 dark:border-slate-800 p-5 shadow-2xs space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3">
                 <div className="w-10 h-10 rounded-xl bg-amber-100/90 dark:bg-amber-950/50 text-amber-600 dark:text-amber-300 flex items-center justify-center shrink-0">
@@ -345,7 +346,7 @@ export const PrayerView = memo(function PrayerView({
               className={`rounded-xl p-3.5 space-y-2.5 border ${
                 duhaSchedule.isCurrentlyDuha
                   ? 'bg-amber-50/80 dark:bg-amber-950/25 border-amber-200/80 dark:border-amber-800/60'
-                  : 'bg-slate-50 dark:bg-[#11171D] border-slate-200/60 dark:border-slate-800'
+                  : 'bg-app-inset dark:bg-app-inset-dark border-slate-200/60 dark:border-slate-800'
               }`}
             >
               <div className="flex items-center justify-between gap-3">
@@ -372,7 +373,7 @@ export const PrayerView = memo(function PrayerView({
                 <button
                   type="button"
                   onClick={onTestDuhaAlarm}
-                  className="min-h-[40px] px-3 rounded-xl bg-white dark:bg-[#161D24] border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-100 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                  className="min-h-[40px] px-3 rounded-xl bg-app-surface dark:bg-app-surface-dark border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-100 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                 >
                   <BellRing className="w-3.5 h-3.5 theme-text" />
                   <span>تجربة</span>
@@ -396,19 +397,19 @@ export const PrayerView = memo(function PrayerView({
 
             {/* Start / Best / End Window Strip */}
             <div className="grid grid-cols-3 gap-2 text-center">
-              <div className="rounded-xl bg-slate-50 dark:bg-[#11171D] border border-slate-200/70 dark:border-slate-800 p-2">
+              <div className="rounded-xl bg-app-inset dark:bg-app-inset-dark border border-slate-200/70 dark:border-slate-800 p-2">
                 <p className="text-[10px] text-slate-500 dark:text-slate-400">بداية الضحى</p>
                 <p className="text-xs font-bold text-slate-900 dark:text-slate-100 tabular-nums mt-0.5">
                   {d(duhaSchedule.startLabel)}
                 </p>
               </div>
-              <div className="rounded-xl bg-slate-50 dark:bg-[#11171D] border border-slate-200/70 dark:border-slate-800 p-2">
+              <div className="rounded-xl bg-app-inset dark:bg-app-inset-dark border border-slate-200/70 dark:border-slate-800 p-2">
                 <p className="text-[10px] text-slate-500 dark:text-slate-400">أفضل وقته</p>
                 <p className="text-xs font-bold theme-text tabular-nums mt-0.5">
                   {d(duhaSchedule.bestLabel)}
                 </p>
               </div>
-              <div className="rounded-xl bg-slate-50 dark:bg-[#11171D] border border-slate-200/70 dark:border-slate-800 p-2">
+              <div className="rounded-xl bg-app-inset dark:bg-app-inset-dark border border-slate-200/70 dark:border-slate-800 p-2">
                 <p className="text-[10px] text-slate-500 dark:text-slate-400">نهاية الضحى</p>
                 <p className="text-xs font-bold text-slate-900 dark:text-slate-100 tabular-nums mt-0.5">
                   {d(duhaSchedule.endLabel)}
@@ -454,14 +455,14 @@ export const PrayerView = memo(function PrayerView({
                       onUpdateReminders({ duhaCustomTime: e.target.value });
                     }
                   }}
-                  className="min-h-[38px] px-2.5 rounded-xl bg-slate-50 dark:bg-[#11171D] border border-slate-200 dark:border-slate-700 text-xs font-bold tabular-nums text-slate-900 dark:text-slate-100"
+                  className="min-h-[38px] px-2.5 rounded-xl bg-app-inset dark:bg-app-inset-dark border border-slate-200 dark:border-slate-700 text-xs font-bold tabular-nums text-slate-900 dark:text-slate-100"
                 />
               </div>
             )}
           </div>
 
           {/* Qiyam al-Layl Card */}
-          <div className="rounded-2xl bg-white dark:bg-[#161D24] border border-slate-200/80 dark:border-slate-800 p-5 shadow-2xs space-y-4">
+          <div className="rounded-2xl bg-app-surface dark:bg-app-surface-dark border border-slate-200/80 dark:border-slate-800 p-5 shadow-2xs space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3">
                 <div className="w-10 h-10 rounded-xl theme-bg-soft theme-text flex items-center justify-center shrink-0">
@@ -506,7 +507,7 @@ export const PrayerView = memo(function PrayerView({
               </button>
             </div>
 
-            <div className="rounded-xl bg-slate-50 dark:bg-[#11171D] p-3.5 flex items-center justify-between gap-3">
+            <div className="rounded-xl bg-app-inset dark:bg-app-inset-dark p-3.5 flex items-center justify-between gap-3">
               <div className="min-w-0 flex-1">
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">
                   موعد منبّه قيام الليل
@@ -521,7 +522,7 @@ export const PrayerView = memo(function PrayerView({
               <button
                 type="button"
                 onClick={onTestQiyamAlarm}
-                className="min-h-[40px] px-3 rounded-xl bg-white dark:bg-[#161D24] border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-100 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                className="min-h-[40px] px-3 rounded-xl bg-app-surface dark:bg-app-surface-dark border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-100 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
               >
                 <BellRing className="w-3.5 h-3.5 theme-text" />
                 <span>تجربة</span>
@@ -566,17 +567,17 @@ export const PrayerView = memo(function PrayerView({
                       onUpdateReminders({ qiyamCustomTime: e.target.value });
                     }
                   }}
-                  className="min-h-[38px] px-2.5 rounded-xl bg-slate-50 dark:bg-[#11171D] border border-slate-200 dark:border-slate-700 text-xs font-bold tabular-nums text-slate-900 dark:text-slate-100"
+                  className="min-h-[38px] px-2.5 rounded-xl bg-app-inset dark:bg-app-inset-dark border border-slate-200 dark:border-slate-700 text-xs font-bold tabular-nums text-slate-900 dark:text-slate-100"
                 />
               </div>
             )}
           </div>
 
           {/* White Days Alarm Card */}
-          <div className="rounded-2xl bg-white dark:bg-[#161D24] border border-slate-200/80 dark:border-slate-800 p-5 shadow-2xs space-y-4">
+          <div className="rounded-2xl bg-app-surface dark:bg-app-surface-dark border border-slate-200/80 dark:border-slate-800 p-5 shadow-2xs space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-xl theme-bg-soft theme-text flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                   <Calendar className="w-5 h-5" />
                 </div>
                 <div>
@@ -624,7 +625,7 @@ export const PrayerView = memo(function PrayerView({
                   className={`rounded-xl p-2.5 text-center border ${
                     entry.isToday
                       ? 'theme-bg text-white border-transparent'
-                      : 'bg-slate-50 dark:bg-[#11171D] border-slate-200/70 dark:border-slate-800 text-slate-800 dark:text-slate-100'
+                      : 'bg-app-inset dark:bg-app-inset-dark border-slate-200/70 dark:border-slate-800 text-slate-800 dark:text-slate-100'
                   }`}
                 >
                   <p className="text-xs font-bold tabular-nums">
@@ -671,7 +672,7 @@ export const PrayerView = memo(function PrayerView({
                       onUpdateReminders({ whiteDaysEveTime: e.target.value });
                     }
                   }}
-                  className="min-h-[34px] px-2 rounded-lg bg-slate-50 dark:bg-[#11171D] border border-slate-200 dark:border-slate-700 text-xs font-bold tabular-nums text-slate-900 dark:text-slate-100 disabled:opacity-45"
+                  className="min-h-[34px] px-2 rounded-lg bg-app-inset dark:bg-app-inset-dark border border-slate-200 dark:border-slate-700 text-xs font-bold tabular-nums text-slate-900 dark:text-slate-100 disabled:opacity-45"
                 />
               </div>
 
@@ -707,7 +708,7 @@ export const PrayerView = memo(function PrayerView({
           </div>
 
           {/* Monday & Thursday Fasting Reminder Card (Every Sunday & Wednesday, 10 mins before Isha) */}
-          <div className="rounded-2xl bg-white dark:bg-[#161D24] border border-slate-200/80 dark:border-slate-800 p-5 shadow-2xs space-y-4">
+          <div className="rounded-2xl bg-app-surface dark:bg-app-surface-dark border border-slate-200/80 dark:border-slate-800 p-5 shadow-2xs space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3">
                 <div className="w-10 h-10 rounded-xl theme-bg-soft theme-text flex items-center justify-center shrink-0">
@@ -751,7 +752,7 @@ export const PrayerView = memo(function PrayerView({
               </button>
             </div>
 
-            <div className="rounded-xl bg-slate-50 dark:bg-[#11171D] p-3.5 flex items-center justify-between gap-3">
+            <div className="rounded-xl bg-app-inset dark:bg-app-inset-dark p-3.5 flex items-center justify-between gap-3">
               <div className="min-w-0 flex-1">
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">
                   وقت الإشعار (قبل العشاء بـ {d(10)} د)
@@ -770,7 +771,7 @@ export const PrayerView = memo(function PrayerView({
               <button
                 type="button"
                 onClick={onTestMonThuFastingAlarm}
-                className="min-h-[40px] px-3 rounded-xl bg-white dark:bg-[#161D24] border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-100 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                className="min-h-[40px] px-3 rounded-xl bg-app-surface dark:bg-app-surface-dark border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-100 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
               >
                 <BellRing className="w-3.5 h-3.5 theme-text" />
                 <span>تجربة</span>
@@ -783,7 +784,7 @@ export const PrayerView = memo(function PrayerView({
           </div>
 
           {/* Friday Pre-Maghrib Dua Reminder Card (Every Friday before Maghrib) */}
-          <div className="rounded-2xl bg-white dark:bg-[#161D24] border border-slate-200/80 dark:border-slate-800 p-5 shadow-2xs space-y-4">
+          <div className="rounded-2xl bg-app-surface dark:bg-app-surface-dark border border-slate-200/80 dark:border-slate-800 p-5 shadow-2xs space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3">
                 <div className="w-10 h-10 rounded-xl theme-bg-soft theme-text flex items-center justify-center shrink-0">
@@ -827,7 +828,7 @@ export const PrayerView = memo(function PrayerView({
               </button>
             </div>
 
-            <div className="rounded-xl bg-slate-50 dark:bg-[#11171D] p-3.5 flex items-center justify-between gap-3">
+            <div className="rounded-xl bg-app-inset dark:bg-app-inset-dark p-3.5 flex items-center justify-between gap-3">
               <div className="min-w-0 flex-1">
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">
                   موعد التذكير (قبل المغرب بـ {d(fridayLeadMins)} د)
@@ -844,7 +845,7 @@ export const PrayerView = memo(function PrayerView({
               <button
                 type="button"
                 onClick={onTestFridayDuaAlarm}
-                className="min-h-[40px] px-3 rounded-xl bg-white dark:bg-[#161D24] border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-100 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                className="min-h-[40px] px-3 rounded-xl bg-app-surface dark:bg-app-surface-dark border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-100 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
               >
                 <BellRing className="w-3.5 h-3.5 theme-text" />
                 <span>تجربة</span>
@@ -873,7 +874,7 @@ export const PrayerView = memo(function PrayerView({
           </div>
 
           {/* Friday Surah Al-Kahf Reminder Card (Every Friday at 11:00 AM Libya Time) */}
-          <div className="rounded-2xl bg-white dark:bg-[#161D24] border border-slate-200/80 dark:border-slate-800 p-5 shadow-2xs space-y-4">
+          <div className="rounded-2xl bg-app-surface dark:bg-app-surface-dark border border-slate-200/80 dark:border-slate-800 p-5 shadow-2xs space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3">
                 <div className="w-10 h-10 rounded-xl theme-bg-soft theme-text flex items-center justify-center shrink-0">
@@ -917,7 +918,7 @@ export const PrayerView = memo(function PrayerView({
               </button>
             </div>
 
-            <div className="rounded-xl bg-slate-50 dark:bg-[#11171D] p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div className="rounded-xl bg-app-inset dark:bg-app-inset-dark p-3.5 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">
                   موعد التذكير الأسبوعي (يوم الجمعة)
@@ -944,12 +945,12 @@ export const PrayerView = memo(function PrayerView({
                     const formatted = formatMinutesTo12h(parseHHMMToMinutes(e.target.value));
                     onNotify(`تم ضبط تذكير سورة الكهف على ${d(formatted)} كل جمعة`);
                   }}
-                  className="min-h-[40px] px-2.5 rounded-xl bg-white dark:bg-[#161D24] border border-slate-200 dark:border-slate-700 text-xs font-bold tabular-nums text-slate-900 dark:text-slate-100"
+                  className="min-h-[40px] px-2.5 rounded-xl bg-app-surface dark:bg-app-surface-dark border border-slate-200 dark:border-slate-700 text-xs font-bold tabular-nums text-slate-900 dark:text-slate-100"
                 />
                 <button
                   type="button"
                   onClick={onTestFridayKahfAlarm}
-                  className="min-h-[40px] px-3 rounded-xl bg-white dark:bg-[#161D24] border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-100 inline-flex items-center gap-1.5 whitespace-nowrap"
+                  className="min-h-[40px] px-3 rounded-xl bg-app-surface dark:bg-app-surface-dark border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-100 inline-flex items-center gap-1.5 whitespace-nowrap"
                 >
                   <BellRing className="w-3.5 h-3.5 theme-text" />
                   <span>تجربة</span>

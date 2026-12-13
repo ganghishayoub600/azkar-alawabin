@@ -1,6 +1,6 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { BookOpen, Clock, Compass, Settings, Sparkles } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AlarmAlertModal } from './components/AlarmAlertModal';
+import { BottomNavBar, MainTabId } from './components/BottomNavBar';
 import { HisnHomeView } from './components/HisnHomeView';
 import { PrayerView } from './components/PrayerView';
 import { QiblaView } from './components/QiblaView';
@@ -8,21 +8,11 @@ import { SettingsView } from './components/SettingsView';
 import { TasbeehView } from './components/TasbeehView';
 import { useAdhkarStore } from './hooks/useAdhkarStore';
 
-type MainTabId = 'azkar' | 'prayer' | 'tasbeeh' | 'qibla' | 'settings';
+export interface AppProps {
+  readonly className?: string;
+}
 
-const BOTTOM_TABS: {
-  id: MainTabId;
-  label: string;
-  icon: React.ComponentType<{ className?: string }>;
-}[] = [
-  { id: 'azkar', label: 'الأذكار', icon: BookOpen },
-  { id: 'prayer', label: 'الصلاة', icon: Clock },
-  { id: 'tasbeeh', label: 'السبحة', icon: Sparkles },
-  { id: 'qibla', label: 'القبلة', icon: Compass },
-  { id: 'settings', label: 'إعدادات', icon: Settings },
-];
-
-export default function App() {
+export default function App(_props: Readonly<AppProps>) {
   const store = useAdhkarStore();
   const [activeTab, setActiveTab] = useState<MainTabId>('azkar');
   const [requestedChapterId, setRequestedChapterId] = useState<string | null>(null);
@@ -68,7 +58,7 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-dvh flex flex-col bg-[#F7F8FA] text-[#111827] dark:bg-[#0D1117] dark:text-[#F1F5F9] transition-colors duration-200">
+    <div className="min-h-dvh flex flex-col bg-app-bg text-app-ink dark:bg-app-bg-dark dark:text-app-ink-dark transition-colors duration-200">
       {/* Main Active Screen */}
       <main className="flex-1 w-full pb-safe-main">
         {activeTab === 'azkar' && (
@@ -79,6 +69,7 @@ export default function App() {
             fontScalePercent={store.settings.fontScalePercent}
             useArabicDigits={store.settings.useArabicDigits}
             hapticsEnabled={store.settings.hapticsEnabled}
+            feedbackMuted={store.settings.feedbackMuted}
             autoScrollNext={store.settings.autoScrollNext}
             overallDailyStats={store.overallDailyStats}
             dailyPrayers={store.dailyPrayers}
@@ -89,6 +80,7 @@ export default function App() {
             onResetDhikr={store.resetDhikr}
             onResetChapter={store.resetChapter}
             onToggleFavoriteChapter={store.toggleFavoriteChapter}
+            onToggleFeedbackMuted={store.toggleFeedbackMuted}
             externalChapterId={requestedChapterId}
             onClearExternalChapter={clearRequestedChapter}
             onOpenPrayerTab={openPrayerTab}
@@ -125,6 +117,7 @@ export default function App() {
             formulas={store.allTasbeehFormulas}
             useArabicDigits={store.settings.useArabicDigits}
             hapticsEnabled={store.settings.hapticsEnabled}
+            feedbackMuted={store.settings.feedbackMuted}
             onTap={store.tapTasbeeh}
             onSelectFormula={store.selectTasbeehFormula}
             onSetTarget={store.setTasbeehTarget}
@@ -132,6 +125,7 @@ export default function App() {
             onResetAll={store.resetTasbeehAll}
             onAddCustomFormula={store.addCustomTasbeehFormula}
             onRemoveCustomFormula={store.removeCustomTasbeehFormula}
+            onToggleFeedbackMuted={store.toggleFeedbackMuted}
             onNotify={showToast}
           />
         )}
@@ -182,44 +176,8 @@ export default function App() {
         )}
       </div>
 
-      {/* Fixed Bottom Navigation Bar: 5 Sections Only (Active tab inside colored Pill with icon + label; others icons only) */}
-      <nav
-        aria-label="شريط التنقل السفلي"
-        className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#131920]/95 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 pb-safe shadow-[0_-2px_12px_rgba(0,0,0,0.04)]"
-      >
-        <div className="max-w-lg mx-auto h-16 px-3 flex items-center justify-around gap-1">
-          {BOTTOM_TABS.map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => navigateTab(tab.id)}
-                aria-label={tab.label}
-                aria-current={isActive ? 'page' : undefined}
-                title={tab.label}
-                className={`min-h-[44px] flex items-center justify-center gap-2 transition-all duration-200 whitespace-nowrap ${
-                  isActive
-                    ? 'theme-bg text-white rounded-full px-4 py-2 shadow-sm'
-                    : 'min-w-[44px] text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 rounded-2xl p-2'
-                }`}
-              >
-                <Icon
-                  className={`w-[21px] h-[21px] shrink-0 ${
-                    isActive ? 'stroke-[2.2]' : 'stroke-[1.9]'
-                  }`}
-                />
-                {isActive && (
-                  <span className="text-xs sm:text-sm font-bold leading-none">
-                    {tab.label}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </nav>
+      {/* Fixed Bottom Navigation Bar */}
+      <BottomNavBar activeTab={activeTab} onSelectTab={navigateTab} />
     </div>
   );
 }

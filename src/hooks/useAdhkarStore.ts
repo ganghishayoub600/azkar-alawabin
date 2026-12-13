@@ -43,6 +43,7 @@ export interface UserSettings {
   sacredFont: SacredFontId; // 'amiri' | 'scheherazade'
   lineHeightScale: number; // 1.7 to 2.9
   hapticsEnabled: boolean;
+  feedbackMuted: boolean;
   autoScrollNext: boolean;
 }
 
@@ -161,6 +162,7 @@ function getInitialSettings(): UserSettings {
     sacredFont: 'amiri',
     lineHeightScale: 2.25,
     hapticsEnabled: true,
+    feedbackMuted: false,
     autoScrollNext: true,
   };
   const saved = readJson<Partial<UserSettings>>(STORAGE_KEYS.settings, {});
@@ -183,6 +185,8 @@ function getInitialSettings(): UserSettings {
     sacredFont: saved.sacredFont === 'scheherazade' ? 'scheherazade' : 'amiri',
     hapticsEnabled:
       typeof saved.hapticsEnabled === 'boolean' ? saved.hapticsEnabled : defaults.hapticsEnabled,
+    feedbackMuted:
+      typeof saved.feedbackMuted === 'boolean' ? saved.feedbackMuted : defaults.feedbackMuted,
     autoScrollNext:
       typeof saved.autoScrollNext === 'boolean' ? saved.autoScrollNext : defaults.autoScrollNext,
     fontScalePercent: Number.isFinite(rawScale)
@@ -978,6 +982,10 @@ export function useAdhkarStore() {
     setSettings((prev) => ({ ...prev, theme: prev.theme === 'dark' ? 'light' : 'dark' }));
   }, []);
 
+  const toggleFeedbackMuted = useCallback(() => {
+    setSettings((prev) => ({ ...prev, feedbackMuted: !prev.feedbackMuted }));
+  }, []);
+
   const updateReminders = useCallback((patch: Partial<ReminderSettings>) => {
     setReminders((prev) => {
       const nextCityId =
@@ -1156,6 +1164,7 @@ export function useAdhkarStore() {
     overallDailyStats,
     updateSettings,
     toggleTheme,
+    toggleFeedbackMuted,
     updateReminders,
     togglePrayerAlert,
     dismissActiveAlarm,

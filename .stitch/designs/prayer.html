@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport" />
+  <title>مواقيت الصلاة - أذكار التائبين</title>
+  <link href="https://fonts.googleapis.com" rel="preconnect" />
+  <link crossorigin href="https://fonts.gstatic.com" rel="preconnect" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#6B21A8",
+            "secondary": "#581C87",
+            "on-primary": "#FFFFFF",
+            "primary-fixed": "#f1dbff",
+            "primary-container": "#F3E8FF",
+            "on-primary-container": "#581C87",
+            "background": "#F7F8FA",
+            "surface": "#FFFFFF",
+            "on-surface": "#111827",
+            "on-surface-variant": "#4c4452",
+            "surface-container-low": "#F8FAFC",
+            "surface-container": "#F1F5F9",
+            "outline": "#94A3B8",
+            "outline-variant": "#cfc2d4",
+            "tertiary": "#059669",
+            "tertiary-container": "#ECFDF5",
+            "on-tertiary-container": "#065F46",
+            "accent-amber": "#FDE68A",
+            "error": "#E11D48",
+            "dark-surface": "#161D24",
+            "dark-on-surface": "#F1F5F9",
+            "dark-surface-inset": "#11171D",
+            "inverse-primary": "#C084FC",
+            "on-primary-fixed": "#2d0050"
+          },
+          borderRadius: {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          spacing: {
+            "space-xs": "4px",
+            "space-sm": "8px",
+            "space-md": "16px",
+            "space-lg": "24px",
+            "space-xl": "32px",
+            "gutter": "14px"
+          },
+          fontFamily: {
+            "caption-xs": ["Tajawal", "sans-serif"],
+            "title-sm": ["Tajawal", "sans-serif"],
+            "headline-md": ["Tajawal", "sans-serif"],
+            "body-base": ["Tajawal", "sans-serif"],
+            "sacred-body": ["Amiri", "serif"],
+            "display-lg": ["Amiri", "serif"]
+          },
+          fontSize: {
+            "caption-xs": ["12px", { lineHeight: "18px", fontWeight: "500" }],
+            "title-sm": ["16px", { lineHeight: "24px", fontWeight: "700" }],
+            "headline-md": ["24px", { lineHeight: "32px", fontWeight: "700" }],
+            "body-base": ["14px", { lineHeight: "22px", fontWeight: "500" }],
+            "sacred-body": ["23px", { lineHeight: "52px", fontWeight: "400" }],
+            "display-lg": ["32px", { lineHeight: "42px", fontWeight: "700" }]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Tajawal', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      min-height: max(884px, 100dvh);
+    }
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-surface min-h-screen flex justify-center antialiased">
+  <div class="w-full max-w-[390px] min-h-screen bg-background relative flex flex-col pb-24">
+    <!-- 1. Curved Royal Purple Header -->
+    <header class="relative bg-gradient-to-b from-primary to-secondary text-on-primary rounded-b-[2rem] pt-5 pb-6 px-4 shadow-md overflow-hidden">
+      <!-- Subtle Translucent Mosque Skyline Silhouette -->
+      <div class="absolute inset-x-0 bottom-0 h-20 overflow-hidden rounded-b-[2rem] pointer-events-none opacity-15">
+        <svg class="w-full h-full object-cover object-bottom" fill="none" viewBox="0 0 390 80" xmlns="http://www.w3.org/2000/svg">
+          <path class="text-on-primary" d="M0 80V62H22V48C22 40 28 34 36 34C44 34 50 40 50 48V62H64V26L68 14L72 26V62H92V54C92 48 98 44 104 44C110 44 116 48 116 54V62H140V46C140 31 154 20 172 20C190 20 204 31 204 46V62H224V22L228 8L232 22V62H252V50C252 43 259 38 267 38C275 38 282 43 282 50V62H308V36L312 22L316 36V62H338V52C338 45 345 40 353 40C361 40 368 45 368 52V62H390V80H0Z" fill="currentColor"></path>
+        </svg>
+      </div>
+
+      <!-- Top Row: Title, Hijri Date & City Selector -->
+      <div class="relative z-10 flex items-start justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-1.5 text-on-primary/85 font-caption-xs text-caption-xs">
+            <span class="material-symbols-outlined text-[15px]">location_on</span>
+            <span id="header-city-label">توقيت ليبيا · طرابلس</span>
+          </div>
+          <h1 class="font-headline-md text-headline-md text-on-primary font-extrabold mt-0.5">مواقيت الصلاة</h1>
+          <p class="font-caption-xs text-caption-xs text-on-primary/80 mt-0.5 tabular-nums">الأحد، ٤ رجب ١٤٤٨ هـ</p>
+        </div>
+
+        <select id="city-select" aria-label="اختيار المدينة الليبية" onchange="changeCity(this.value)"
+          class="min-h-10 px-3 py-1.5 rounded-xl bg-on-primary/15 border border-on-primary/25 text-on-primary font-caption-xs text-caption-xs font-bold focus:outline-none focus:ring-2 focus:ring-accent-amber/60">
+          <option value="tripoli" class="text-on-surface bg-surface">طرابلس</option>
+          <option value="benghazi" class="text-on-surface bg-surface">بنغازي</option>
+          <option value="misrata" class="text-on-surface bg-surface">مصراتة</option>
+          <option value="sebha" class="text-on-surface bg-surface">سبها</option>
+          <option value="zawiya" class="text-on-surface bg-surface">الزاوية</option>
+          <option value="bayda" class="text-on-surface bg-surface">البيضاء</option>
+          <option value="sirte" class="text-on-surface bg-surface">سرت</option>
+          <option value="tobruk" class="text-on-surface bg-surface">طبرق</option>
+        </select>
+      </div>
+
+      <!-- Next Prayer Frosted Hero Card -->
+      <div class="relative z-10 mt-4 bg-on-primary/15 border border-on-primary/20 backdrop-blur-md rounded-2xl p-4 flex items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-1.5 font-caption-xs text-caption-xs text-on-primary/85">
+            <span class="w-2 h-2 rounded-full bg-accent-amber"></span>
+            <span>الصلاة القادمة</span>
+          </div>
+          <div class="flex items-baseline gap-2 mt-1">
+            <h2 class="font-headline-md text-headline-md text-on-primary font-extrabold" id="next-prayer-name">الفجر</h2>
+            <span class="font-body-base text-body-base text-on-primary/90 tabular-nums" id="next-prayer-time">٦:٣٣ ص</span>
+          </div>
+        </div>
+        <div class="text-left">
+          <p class="font-caption-xs text-caption-xs text-on-primary/80">الوقت المتبقي</p>
+          <p class="font-headline-md text-headline-md text-accent-amber font-extrabold tabular-nums tracking-wide mt-0.5" dir="ltr" id="prayer-countdown">05:35:12</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="px-space-md pt-4 flex flex-col gap-4">
+      <!-- 2. Today's 6 Prayers -->
+      <section aria-labelledby="six-prayers-heading" class="flex flex-col gap-2.5">
+        <div class="flex items-baseline justify-between">
+          <h2 id="six-prayers-heading" class="font-title-sm text-title-sm text-on-surface">صلوات اليوم</h2>
+          <span class="font-caption-xs text-caption-xs text-on-surface-variant">اضغط على الجرس لتفعيل التنبيه</span>
+        </div>
+
+        <div id="prayers-list" class="flex flex-col gap-2">
+          <!-- Fajr (Next / Highlighted) -->
+          <div class="rounded-2xl px-3.5 py-3 flex items-center justify-between gap-3 bg-primary text-on-primary shadow-sm">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-on-primary/15 flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]">wb_twilight</span>
+              </div>
+              <div>
+                <p class="font-title-sm text-title-sm leading-tight">الفجر</p>
+                <p class="font-caption-xs text-caption-xs text-on-primary/80 mt-0.5">الصلاة القادمة</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <span class="font-title-sm text-title-sm tabular-nums" id="time-fajr">٦:٣٣ ص</span>
+              <button type="button" onclick="toggleBell(this)" aria-pressed="true" aria-label="تنبيه الفجر"
+                class="w-10 h-10 rounded-xl bg-on-primary/20 hover:bg-on-primary/30 flex items-center justify-center transition-colors">
+                <span class="material-symbols-outlined text-[19px]">notifications_active</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Sunrise -->
+          <div class="rounded-2xl px-3.5 py-3 flex items-center justify-between gap-3 bg-surface border border-outline-variant/40 shadow-sm">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-primary-container text-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]">wb_sunny</span>
+              </div>
+              <p class="font-title-sm text-title-sm text-on-surface">الشروق</p>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <span class="font-title-sm text-title-sm text-on-surface tabular-nums" id="time-sunrise">٨:٠١ ص</span>
+              <button type="button" onclick="toggleBell(this)" aria-pressed="false" aria-label="تنبيه الشروق"
+                class="w-10 h-10 rounded-xl bg-surface-container text-outline hover:text-primary flex items-center justify-center transition-colors">
+                <span class="material-symbols-outlined text-[19px]">notifications_off</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dhuhr -->
+          <div class="rounded-2xl px-3.5 py-3 flex items-center justify-between gap-3 bg-surface border border-outline-variant/40 shadow-sm">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-primary-container text-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]">light_mode</span>
+              </div>
+              <p class="font-title-sm text-title-sm text-on-surface">الظهر</p>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <span class="font-title-sm text-title-sm text-on-surface tabular-nums" id="time-dhuhr">١:٠٣ م</span>
+              <button type="button" onclick="toggleBell(this)" aria-pressed="true" aria-label="تنبيه الظهر"
+                class="w-10 h-10 rounded-xl bg-primary-container text-primary flex items-center justify-center transition-colors">
+                <span class="material-symbols-outlined text-[19px]">notifications_active</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Asr -->
+          <div class="rounded-2xl px-3.5 py-3 flex items-center justify-between gap-3 bg-surface border border-outline-variant/40 shadow-sm">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-primary-container text-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]">partly_cloudy_day</span>
+              </div>
+              <p class="font-title-sm text-title-sm text-on-surface">العصر</p>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <span class="font-title-sm text-title-sm text-on-surface tabular-nums" id="time-asr">٣:٤٣ م</span>
+              <button type="button" onclick="toggleBell(this)" aria-pressed="true" aria-label="تنبيه العصر"
+                class="w-10 h-10 rounded-xl bg-primary-container text-primary flex items-center justify-center transition-colors">
+                <span class="material-symbols-outlined text-[19px]">notifications_active</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Maghrib -->
+          <div class="rounded-2xl px-3.5 py-3 flex items-center justify-between gap-3 bg-surface border border-outline-variant/40 shadow-sm">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-primary-container text-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]">nights_stay</span>
+              </div>
+              <p class="font-title-sm text-title-sm text-on-surface">المغرب</p>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <span class="font-title-sm text-title-sm text-on-surface tabular-nums" id="time-maghrib">٦:٠٢ م</span>
+              <button type="button" onclick="toggleBell(this)" aria-pressed="true" aria-label="تنبيه المغرب"
+                class="w-10 h-10 rounded-xl bg-primary-container text-primary flex items-center justify-center transition-colors">
+                <span class="material-symbols-outlined text-[19px]">notifications_active</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Isha -->
+          <div class="rounded-2xl px-3.5 py-3 flex items-center justify-between gap-3 bg-surface border border-outline-variant/40 shadow-sm">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-primary-container text-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]">dark_mode</span>
+              </div>
+              <p class="font-title-sm text-title-sm text-on-surface">العشاء</p>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <span class="font-title-sm text-title-sm text-on-surface tabular-nums" id="time-isha">٧:٣٠ م</span>
+              <button type="button" onclick="toggleBell(this)" aria-pressed="true" aria-label="تنبيه العشاء"
+                class="w-10 h-10 rounded-xl bg-primary-container text-primary flex items-center justify-center transition-colors">
+                <span class="material-symbols-outlined text-[19px]">notifications_active</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Qiyam Al-Layl Card -->
+      <section class="rounded-2xl bg-surface border border-outline-variant/40 p-4 shadow-sm flex flex-col gap-3.5">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-primary-container text-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]">bedtime</span>
+            </div>
+            <div>
+              <h3 class="font-title-sm text-title-sm text-on-surface">قيام الليل (الثلث الأخير)</h3>
+              <p class="font-caption-xs text-caption-xs text-on-surface-variant mt-0.5 tabular-nums text-balance">الثلث الأخير: ٢:٢٢ ص · منتصف الليل: ١٢:١٧ ص</p>
+            </div>
+          </div>
+          <button type="button" id="qiyam-switch" role="switch" aria-checked="false" onclick="toggleFeatureSwitch('qiyam-switch')"
+            class="min-h-[36px] px-3 rounded-xl font-caption-xs text-caption-xs font-bold inline-flex items-center gap-1.5 bg-surface-container text-on-surface-variant transition-colors shrink-0">
+            <span class="material-symbols-outlined text-[15px]">notifications_off</span>
+            <span>متوقف</span>
+          </button>
+        </div>
+
+        <div class="rounded-xl bg-surface-container-low border border-outline-variant/25 p-3 flex items-center justify-between gap-3">
+          <div>
+            <p class="font-caption-xs text-caption-xs text-on-surface-variant">موعد منبّه قيام الليل</p>
+            <p class="font-headline-md text-headline-md text-primary font-extrabold tabular-nums mt-0.5" id="qiyam-alarm-time">٢:٢٢ ص</p>
+            <p class="font-caption-xs text-caption-xs text-on-surface-variant mt-0.5">يبدأ الثلث الأخير بعد ١ س و ٢٥ د</p>
+          </div>
+          <button type="button" onclick="testAlarm('منبّه قيام الليل')"
+            class="min-h-10 px-3 rounded-xl bg-surface border border-outline-variant/50 font-caption-xs text-caption-xs font-bold text-on-surface inline-flex items-center gap-1.5 hover:bg-primary-container/50 transition-colors shrink-0">
+            <span class="material-symbols-outlined text-[16px] text-primary">notifications_active</span>
+            <span>تجربة</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2" id="qiyam-presets">
+          <button type="button" onclick="selectQiyamPreset(this, '٢:٢٢ ص')"
+            class="qiyam-preset min-h-10 px-2.5 py-1.5 rounded-xl font-caption-xs text-caption-xs font-bold border bg-primary-container border-primary text-primary transition-colors">بداية الثلث الأخير</button>
+          <button type="button" onclick="selectQiyamPreset(this, '٥:٣٣ ص')"
+            class="qiyam-preset min-h-10 px-2.5 py-1.5 rounded-xl font-caption-xs text-caption-xs font-medium border border-outline-variant/50 text-on-surface-variant hover:border-primary/40 transition-colors">قبل الفجر بساعة</button>
+          <button type="button" onclick="selectQiyamPreset(this, '٦:٠٣ ص')"
+            class="qiyam-preset min-h-10 px-2.5 py-1.5 rounded-xl font-caption-xs text-caption-xs font-medium border border-outline-variant/50 text-on-surface-variant hover:border-primary/40 transition-colors">قبل الفجر بـ ٣٠ د</button>
+          <button type="button" onclick="selectQiyamPreset(this, '٣:٠٠ ص')"
+            class="qiyam-preset min-h-10 px-2.5 py-1.5 rounded-xl font-caption-xs text-caption-xs font-medium border border-outline-variant/50 text-on-surface-variant hover:border-primary/40 transition-colors">وقت مخصص</button>
+        </div>
+      </section>
+
+      <!-- 4. White Days (الأيام البيض) Card -->
+      <section class="rounded-2xl bg-surface border border-outline-variant/40 p-4 shadow-sm flex flex-col gap-3.5">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-tertiary-container text-tertiary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]">brightness_3</span>
+            </div>
+            <div>
+              <h3 class="font-title-sm text-title-sm text-on-surface">منبّه الأيام البيض</h3>
+              <p class="font-caption-xs text-caption-xs text-on-surface-variant mt-0.5">تبقّى ٩ أيام على الأيام البيض</p>
+            </div>
+          </div>
+          <button type="button" id="whitedays-switch" role="switch" aria-checked="true" onclick="toggleFeatureSwitch('whitedays-switch')"
+            class="min-h-[36px] px-3 rounded-xl font-caption-xs text-caption-xs font-bold inline-flex items-center gap-1.5 bg-tertiary-container text-on-tertiary-container transition-colors shrink-0">
+            <span class="material-symbols-outlined text-[15px]">notifications_active</span>
+            <span>مفعّل</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div class="rounded-xl p-2.5 text-center border bg-surface-container-low border-outline-variant/30">
+            <p class="font-caption-xs text-caption-xs font-bold text-on-surface tabular-nums">١٣ رجب</p>
+            <p class="font-caption-xs text-caption-xs text-on-surface-variant mt-0.5">الثلاثاء</p>
+          </div>
+          <div class="rounded-xl p-2.5 text-center border bg-surface-container-low border-outline-variant/30">
+            <p class="font-caption-xs text-caption-xs font-bold text-on-surface tabular-nums">١٤ رجب</p>
+            <p class="font-caption-xs text-caption-xs text-on-surface-variant mt-0.5">الأربعاء</p>
+          </div>
+          <div class="rounded-xl p-2.5 text-center border bg-surface-container-low border-outline-variant/30">
+            <p class="font-caption-xs text-caption-xs font-bold text-on-surface tabular-nums">١٥ رجب</p>
+            <p class="font-caption-xs text-caption-xs text-on-surface-variant mt-0.5">الخميس</p>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label class="flex items-center justify-between gap-2 cursor-pointer">
+            <span class="inline-flex items-center gap-2 font-caption-xs text-caption-xs text-on-surface">
+              <input type="checkbox" checked class="rounded border-outline-variant text-primary focus:ring-primary" />
+              <span>تذكير ليلة ١٢ هجري</span>
+            </span>
+            <span class="px-2.5 py-1 rounded-lg bg-surface-container-low border border-outline-variant/40 font-caption-xs text-caption-xs font-bold tabular-nums text-on-surface">٠٨:٠٠ م</span>
+          </label>
+          <label class="flex items-center justify-between gap-2 cursor-pointer">
+            <span class="inline-flex items-center gap-2 font-caption-xs text-caption-xs text-on-surface">
+              <input type="checkbox" checked class="rounded border-outline-variant text-primary focus:ring-primary" />
+              <span>تذكير صباح أيام ١٣-١٥</span>
+            </span>
+            <span class="px-2.5 py-1 rounded-lg bg-surface-container-low border border-outline-variant/40 font-caption-xs text-caption-xs font-bold tabular-nums text-on-surface">٠٧:٣٠ ص</span>
+          </label>
+        </div>
+      </section>
+    </main>
+
+    <!-- Toast Feedback -->
+    <div id="toast" hidden class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-on-surface text-surface px-4 py-2 rounded-full font-caption-xs text-caption-xs shadow-lg whitespace-nowrap"></div>
+
+    <!-- 5. Shared Bottom Navigation Bar (الصلاة Active) -->
+    <nav aria-label="شريط التنقل السفلي" class="fixed bottom-0 left-0 right-0 max-w-[390px] mx-auto z-50 flex justify-around items-center px-space-sm py-space-sm bg-surface/95 backdrop-blur-md rounded-t-xl shadow-lg border-t border-outline-variant/30">
+      <a href="../93e0db3842b8405a95636018dbeea1c3/index.html" class="flex flex-col items-center justify-center text-on-surface-variant px-space-sm py-space-xs hover:bg-surface-container-low hover:text-primary rounded-full active:scale-95 transition-all duration-200">
+        <span class="material-symbols-outlined text-[22px]">menu_book</span>
+        <span class="font-caption-xs text-caption-xs mt-0.5">الأذكار</span>
+      </a>
+      <a href="../mobile-prayer/PrayerTimes.html" aria-current="page" class="flex flex-col items-center justify-center bg-primary text-on-primary rounded-full px-space-md py-space-xs active:scale-95 transition-all duration-200">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">mosque</span>
+        <span class="font-caption-xs text-caption-xs mt-0.5 font-bold">الصلاة</span>
+      </a>
+      <a href="../2ae7419816a44b38ad2b75a96fb08912/index.html" class="flex flex-col items-center justify-center text-on-surface-variant px-space-sm py-space-xs hover:bg-surface-container-low hover:text-primary rounded-full active:scale-95 transition-all duration-200">
+        <span class="material-symbols-outlined text-[22px]">radio_button_checked</span>
+        <span class="font-caption-xs text-caption-xs mt-0.5">السبحة</span>
+      </a>
+      <a href="../5913c70a32634bfbbb6e6fb68fd6de32/index.html" class="flex flex-col items-center justify-center text-on-surface-variant px-space-sm py-space-xs hover:bg-surface-container-low hover:text-primary rounded-full active:scale-95 transition-all duration-200">
+        <span class="material-symbols-outlined text-[22px]">explore</span>
+        <span class="font-caption-xs text-caption-xs mt-0.5">القبلة</span>
+      </a>
+      <a href="../b5d2d837c8e84c34819e09ceda425bbd/index.html" class="flex flex-col items-center justify-center text-on-surface-variant px-space-sm py-space-xs hover:bg-surface-container-low hover:text-primary rounded-full active:scale-95 transition-all duration-200">
+        <span class="material-symbols-outlined text-[22px]">settings</span>
+        <span class="font-caption-xs text-caption-xs mt-0.5">إعدادات</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    const cityTimes = {
+      tripoli:  { name: 'طرابلس',  fajr: '٦:٣٣ ص', sunrise: '٨:٠١ ص', dhuhr: '١:٠٣ م', asr: '٣:٤٣ م', maghrib: '٦:٠٢ م', isha: '٧:٣٠ م' },
+      benghazi: { name: 'بنغازي',  fajr: '٦:٠٨ ص', sunrise: '٧:٣٤ ص', dhuhr: '١٢:٣٨ م', asr: '٣:١٩ م', maghrib: '٥:٣٩ م', isha: '٧:٠٦ م' },
+      misrata:  { name: 'مصراتة',  fajr: '٦:٢٥ ص', sunrise: '٧:٥٢ ص', dhuhr: '١٢:٥٥ م', asr: '٣:٣٦ م', maghrib: '٥:٥٥ م', isha: '٧:٢٣ م' },
+      sebha:    { name: 'سبها',    fajr: '٦:١٩ ص', sunrise: '٧:٣٩ ص', dhuhr: '١٢:٥١ م', asr: '٣:٣٨ م', maghrib: '٦:٠٠ م', isha: '٧:٢٤ م' },
+      zawiya:   { name: 'الزاوية', fajr: '٦:٣٥ ص', sunrise: '٨:٠٣ ص', dhuhr: '١:٠٥ م', asr: '٣:٤٥ م', maghrib: '٦:٠٤ م', isha: '٧:٣٢ م' },
+      bayda:    { name: 'البيضاء', fajr: '٦:٠٠ ص', sunrise: '٧:٢٧ ص', dhuhr: '١٢:٣٠ م', asr: '٣:١١ م', maghrib: '٥:٣٠ م', isha: '٦:٥٨ م' },
+      sirte:    { name: 'سرت',     fajr: '٦:١٩ ص', sunrise: '٧:٤٥ ص', dhuhr: '١٢:٤٨ م', asr: '٣:٣٠ م', maghrib: '٥:٥٠ م', isha: '٧:١٧ م' },
+      tobruk:   { name: 'طبرق',    fajr: '٥:٥٢ ص', sunrise: '٧:١٩ ص', dhuhr: '١٢:٢٢ م', asr: '٣:٠٣ م', maghrib: '٥:٢٢ م', isha: '٦:٥٠ م' }
+    };
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.hidden = false;
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => { toast.hidden = true; }, 2200);
+    }
+
+    function changeCity(key) {
+      const data = cityTimes[key] || cityTimes.tripoli;
+      document.getElementById('header-city-label').textContent = `توقيت ليبيا · ${data.name}`;
+      document.getElementById('next-prayer-time').textContent = data.fajr;
+      document.getElementById('time-fajr').textContent = data.fajr;
+      document.getElementById('time-sunrise').textContent = data.sunrise;
+      document.getElementById('time-dhuhr').textContent = data.dhuhr;
+      document.getElementById('time-asr').textContent = data.asr;
+      document.getElementById('time-maghrib').textContent = data.maghrib;
+      document.getElementById('time-isha').textContent = data.isha;
+      showToast(`تم تحديث المواقيت لمدينة ${data.name}`);
+    }
+
+    function toggleBell(btn) {
+      const isPressed = btn.getAttribute('aria-pressed') === 'true';
+      const next = !isPressed;
+      btn.setAttribute('aria-pressed', String(next));
+      const icon = btn.querySelector('.material-symbols-outlined');
+      const isHighlightedRow = btn.className.includes('bg-on-primary');
+      if (next) {
+        icon.textContent = 'notifications_active';
+        if (!isHighlightedRow) {
+          btn.classList.remove('bg-surface-container', 'text-outline');
+          btn.classList.add('bg-primary-container', 'text-primary');
+        }
+        showToast('تم تفعيل التنبيه');
+      } else {
+        icon.textContent = 'notifications_off';
+        if (!isHighlightedRow) {
+          btn.classList.remove('bg-primary-container', 'text-primary');
+          btn.classList.add('bg-surface-container', 'text-outline');
+        }
+        showToast('تم كتم التنبيه');
+      }
+    }
+
+    function toggleFeatureSwitch(id) {
+      const btn = document.getElementById(id);
+      const checked = btn.getAttribute('aria-checked') === 'true';
+      const next = !checked;
+      btn.setAttribute('aria-checked', String(next));
+      const icon = btn.querySelector('.material-symbols-outlined');
+      const label = btn.querySelector('span:last-child');
+      if (next) {
+        icon.textContent = 'notifications_active';
+        label.textContent = 'مفعّل';
+        btn.className = 'min-h-[36px] px-3 rounded-xl font-caption-xs text-caption-xs font-bold inline-flex items-center gap-1.5 bg-tertiary-container text-on-tertiary-container transition-colors shrink-0';
+      } else {
+        icon.textContent = 'notifications_off';
+        label.textContent = 'متوقف';
+        btn.className = 'min-h-[36px] px-3 rounded-xl font-caption-xs text-caption-xs font-bold inline-flex items-center gap-1.5 bg-surface-container text-on-surface-variant transition-colors shrink-0';
+      }
+    }
+
+    function selectQiyamPreset(btn, timeText) {
+      document.querySelectorAll('.qiyam-preset').forEach(el => {
+        el.className = 'qiyam-preset min-h-10 px-2.5 py-1.5 rounded-xl font-caption-xs text-caption-xs font-medium border border-outline-variant/50 text-on-surface-variant hover:border-primary/40 transition-colors';
+      });
+      btn.className = 'qiyam-preset min-h-10 px-2.5 py-1.5 rounded-xl font-caption-xs text-caption-xs font-bold border bg-primary-container border-primary text-primary transition-colors';
+      document.getElementById('qiyam-alarm-time').textContent = timeText;
+    }
+
+    function testAlarm(name) {
+      showToast(`تجربة تنبيه ${name}`);
+    }
+
+    (function () {
+      const el = document.getElementById('prayer-countdown');
+      if (!el) return;
+      let totalSeconds = 5 * 3600 + 35 * 60 + 12;
+      setInterval(() => {
+        if (totalSeconds <= 0) return;
+        totalSeconds--;
+        const h = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+        const m = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+        const s = String(totalSeconds % 60).padStart(2, '0');
+        el.textContent = `${h}:${m}:${s}`;
+      }, 1000);
+    })();
+  </script>
+</body>
+</html>

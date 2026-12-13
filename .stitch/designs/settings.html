@@ -1,0 +1,527 @@
+<!DOCTYPE html><html dir="rtl" lang="ar"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>الإعدادات - أذكار الطيبين</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&amp;family=Scheherazade+New:wght@400;700&amp;family=Tajawal:wght@400;500;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary-fixed": "#f2daff",
+            "outline-variant": "#E2E8F0",
+            "on-secondary": "#ffffff",
+            "surface-container-lowest": "#ffffff",
+            "on-background": "#111827",
+            "tertiary": "#059669",
+            "on-primary-fixed": "#2d0050",
+            "primary-fixed-dim": "#dfb7ff",
+            "on-primary": "#ffffff",
+            "surface-dim": "#F1F5F9",
+            "secondary-container": "#F8FAFC",
+            "on-tertiary": "#FFFFFF",
+            "on-primary-container": "#581C87",
+            "surface-container-low": "#F8FAFC",
+            "dark-surface": "#161D24",
+            "on-tertiary-container": "#065F46",
+            "on-secondary-container": "#334155",
+            "surface-container-high": "#efe5f1",
+            "surface-bright": "#FFFFFF",
+            "tertiary-fixed": "#85f8c4",
+            "primary-container": "#6b21a8",
+            "on-tertiary-fixed": "#002114",
+            "inverse-primary": "#dfb7ff",
+            "surface-variant": "#e9dfeb",
+            "secondary-fixed-dim": "#e0b6ff",
+            "on-surface-variant": "#4c4452",
+            "dark-background": "#0D1117",
+            "tertiary-container": "#ECFDF5",
+            "on-tertiary-fixed-variant": "#005137",
+            "primary-fixed": "#f1dbff",
+            "surface-container-highest": "#CBD5E1",
+            "accent-amber": "#FDE68A",
+            "surface-container": "#F1F5F9",
+            "inverse-on-surface": "#f8edf9",
+            "on-primary-fixed-variant": "#661aa3",
+            "error-container": "#ffdad6",
+            "on-secondary-fixed": "#2d004f",
+            "on-error": "#FFFFFF",
+            "secondary": "#581C87",
+            "outline": "#94A3B8",
+            "on-error-container": "#9F1239",
+            "surface": "#FFFFFF",
+            "dark-surface-inset": "#11171D",
+            "on-surface": "#1f1a22",
+            "primary": "#6B21A8",
+            "tertiary-fixed-dim": "#68dba9",
+            "on-secondary-fixed-variant": "#632892",
+            "dark-on-surface": "#F1F5F9",
+            "surface-tint": "#803abd",
+            "error": "#E11D48",
+            "inverse-surface": "#342e37",
+            "background": "#F7F8FA"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin": "16px",
+            "space-xs": "4px",
+            "space-xl": "32px",
+            "space-md": "16px",
+            "gutter": "14px",
+            "space-lg": "24px",
+            "space-sm": "8px"
+          },
+          "fontFamily": {
+            "headline-md": ["Tajawal"],
+            "caption-xs": ["Tajawal"],
+            "display-lg": ["Amiri"],
+            "title-sm": ["Tajawal"],
+            "body-base": ["Tajawal"],
+            "sacred-body": ["Amiri"]
+          },
+          "fontSize": {
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "0", "fontWeight": "700" }],
+            "caption-xs": ["12px", { "lineHeight": "18px", "letterSpacing": "0", "fontWeight": "500" }],
+            "display-lg": ["32px", { "lineHeight": "42px", "letterSpacing": "0", "fontWeight": "700" }],
+            "title-sm": ["16px", { "lineHeight": "24px", "letterSpacing": "0", "fontWeight": "700" }],
+            "body-base": ["14px", { "lineHeight": "22px", "letterSpacing": "0", "fontWeight": "500" }],
+            "sacred-body": ["23px", { "lineHeight": "52px", "letterSpacing": "0", "fontWeight": "400" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Tajawal', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    /* Custom range slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #E2E8F0;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 20px;
+      width: 20px;
+      border-radius: 9999px;
+      background: #6B21A8;
+      margin-top: -7px;
+      box-shadow: 0 2px 4px rgba(107, 33, 168, 0.3);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:active {
+      transform: scale(1.15);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen pb-24">
+<!-- TopAppBar: Curved Royal Purple Header with subtle mosque silhouette -->
+<header class="relative overflow-hidden bg-primary dark:bg-dark-surface text-on-primary dark:text-dark-on-surface rounded-b-xl shadow-sm dark:shadow-none px-4 pt-5 pb-7">
+<!-- Subtle Mosque Silhouette Background -->
+<div aria-hidden="true" class="pointer-events-none absolute -left-4 -bottom-5 opacity-10 select-none">
+<span class="material-symbols-outlined text-[130px] leading-none">mosque</span>
+</div>
+<div class="relative z-10 flex justify-between items-start w-full">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-on-primary" data-icon="mosque">mosque</span>
+<h1 class="font-headline-md text-headline-md font-extrabold tracking-tight text-on-primary dark:text-dark-on-surface">الإعدادات</h1>
+</div>
+<p class="font-body-base text-body-base text-primary-fixed/90 max-w-xs leading-relaxed">
+          تخصيص ألوان الواجهة، الخط، الأرقام، وجدولة تنبيهات الأذكار اليومية
+        </p>
+</div>
+<button aria-label="التنبيهات" class="p-2 rounded-full hover:bg-secondary dark:hover:bg-surface-container-high active:scale-95 transition-all duration-200" type="button">
+<span class="material-symbols-outlined text-on-primary" data-icon="notifications">notifications</span>
+</button>
+</div>
+</header>
+<!-- Main Content -->
+<main class="px-4 py-5 space-y-4 max-w-md mx-auto">
+<!-- 2. بطاقة المظهر والعرض -->
+<section class="bg-surface border border-outline-variant rounded-xl p-4 shadow-sm space-y-4">
+<div class="flex items-center gap-2 pb-1">
+<span class="material-symbols-outlined text-primary" data-icon="palette">palette</span>
+<h2 class="font-title-sm text-title-sm text-on-background">المظهر والعرض</h2>
+</div>
+<div class="divide-y divide-outline-variant">
+<!-- لون الواجهة -->
+<button class="w-full flex items-center justify-between py-3 text-right hover:bg-surface-container-low rounded-lg px-1 transition-colors" onclick="location.href='../e12f02ff509b4aa0ab08264a472bdc44/index.html'" type="button">
+<div class="flex flex-col">
+<span class="font-body-base text-body-base text-on-background font-bold">لون الواجهة</span>
+<span class="font-caption-xs text-caption-xs text-on-surface-variant">اللون الحالي: بنفسجي</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-6 h-6 rounded-full bg-primary ring-2 ring-primary-fixed"></span>
+<span class="material-symbols-outlined text-outline text-[20px]" data-icon="chevron_left">chevron_left</span>
+</div>
+</button>
+<!-- الوضع الليلي -->
+<div class="flex items-center justify-between py-3 px-1">
+<div class="flex flex-col">
+<span class="font-body-base text-body-base text-on-background font-bold">الوضع الليلي</span>
+<span class="font-caption-xs text-caption-xs text-on-surface-variant" id="dark-mode-label">معطل</span>
+</div>
+<button aria-checked="false" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-surface-container-highest transition-colors duration-200 ease-in-out focus:outline-none" onclick="toggleDarkMode(this)" role="switch" type="button">
+<span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface shadow ring-0 transition duration-200 ease-in-out translate-x-0"></span>
+</button>
+</div>
+<!-- أرقام عربية -->
+<div class="flex items-center justify-between pt-3 px-1">
+<div class="flex flex-col">
+<span class="font-body-base text-body-base text-on-background font-bold">أرقام عربية</span>
+<span class="font-caption-xs text-caption-xs text-on-surface-variant">الأرقام الهندية العربية ٠١٢٣٤٥٦٧٨٩</span>
+</div>
+<button aria-checked="true" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-primary transition-colors duration-200 ease-in-out focus:outline-none" onclick="toggleSwitch(this)" role="switch" type="button">
+<span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface shadow ring-0 transition duration-200 ease-in-out -translate-x-5"></span>
+</button>
+</div>
+</div>
+</section>
+<!-- 3. بطاقة جدولة تنبيهات الأذكار اليومية -->
+<section class="bg-surface border border-outline-variant rounded-xl p-4 shadow-sm space-y-4">
+<div class="flex items-center justify-between gap-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary" data-icon="alarm">alarm</span>
+<h2 class="font-title-sm text-title-sm text-on-background">جدولة تنبيهات الأذكار اليومية</h2>
+</div>
+<button class="inline-flex items-center gap-1 bg-primary hover:bg-secondary text-on-primary font-caption-xs text-caption-xs font-bold px-3 py-1.5 rounded-lg active:scale-95 transition-all" onclick="toggleAddAlertForm()" type="button">
+<span>+ إضافة تنبيه</span>
+</button>
+</div>
+<!-- نموذج إضافة تنبيه سريع -->
+<form class="hidden bg-surface-container-low border border-outline-variant rounded-xl p-3 space-y-2.5" id="add-alert-form" onsubmit="addCustomAlert(event)">
+<div class="grid grid-cols-3 gap-2">
+<input class="col-span-2 rounded-lg border border-outline-variant bg-surface px-2.5 py-1.5 font-body-base text-body-base text-on-background focus:border-primary focus:ring-primary" id="new-alert-title" placeholder="اسم التنبيه (مثلاً: أذكار النوم)" required type="text" />
+<input class="rounded-lg border border-outline-variant bg-surface px-2 py-1.5 font-caption-xs text-caption-xs text-on-background focus:border-primary focus:ring-primary" dir="ltr" id="new-alert-time" required type="time" value="21:30" />
+</div>
+<div class="flex justify-end gap-2">
+<button class="px-3 py-1 rounded-lg border border-outline-variant font-caption-xs text-caption-xs text-on-surface-variant hover:bg-surface" onclick="toggleAddAlertForm()" type="button">إلغاء</button>
+<button class="px-3 py-1 rounded-lg bg-primary text-on-primary font-caption-xs text-caption-xs font-bold hover:bg-secondary" type="submit">حفظ التنبيه</button>
+</div>
+</form>
+<div class="space-y-2.5" id="alerts-list">
+<!-- أذكار الصباح -->
+<div class="flex items-center justify-between bg-surface-container-low border border-outline-variant rounded-xl p-3">
+<div class="flex flex-col">
+<span class="font-body-base text-body-base text-on-background font-bold">أذكار الصباح</span>
+<span class="font-caption-xs text-caption-xs text-primary font-bold tabular-nums">٦:٣٠ ص</span>
+</div>
+<div class="flex items-center gap-3">
+<button aria-checked="true" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-primary transition-colors duration-200 ease-in-out focus:outline-none" onclick="toggleSwitch(this)" role="switch" type="button">
+<span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface shadow ring-0 transition duration-200 ease-in-out -translate-x-5"></span>
+</button>
+<button aria-label="حذف" class="text-error/80 hover:text-error p-1 rounded-lg hover:bg-error-container/40 transition-colors" onclick="this.closest('div.flex.items-center.justify-between').remove()" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="delete">delete</span>
+</button>
+</div>
+</div>
+<!-- أذكار المساء -->
+<div class="flex items-center justify-between bg-surface-container-low border border-outline-variant rounded-xl p-3">
+<div class="flex flex-col">
+<span class="font-body-base text-body-base text-on-background font-bold">أذكار المساء</span>
+<span class="font-caption-xs text-caption-xs text-primary font-bold tabular-nums">٥:٣٠ م</span>
+</div>
+<div class="flex items-center gap-3">
+<button aria-checked="true" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-primary transition-colors duration-200 ease-in-out focus:outline-none" onclick="toggleSwitch(this)" role="switch" type="button">
+<span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface shadow ring-0 transition duration-200 ease-in-out -translate-x-5"></span>
+</button>
+<button aria-label="حذف" class="text-error/80 hover:text-error p-1 rounded-lg hover:bg-error-container/40 transition-colors" onclick="this.closest('div.flex.items-center.justify-between').remove()" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="delete">delete</span>
+</button>
+</div>
+</div>
+<!-- الاستغفار والتوبة -->
+<div class="flex items-center justify-between bg-surface-container-low border border-outline-variant rounded-xl p-3">
+<div class="flex flex-col">
+<span class="font-body-base text-body-base text-on-background font-bold">الاستغفار والتوبة</span>
+<span class="font-caption-xs text-caption-xs text-primary font-bold tabular-nums">١٠:٠٠ م</span>
+</div>
+<div class="flex items-center gap-3">
+<button aria-checked="true" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-primary transition-colors duration-200 ease-in-out focus:outline-none" onclick="toggleSwitch(this)" role="switch" type="button">
+<span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface shadow ring-0 transition duration-200 ease-in-out -translate-x-5"></span>
+</button>
+<button aria-label="حذف" class="text-error/80 hover:text-error p-1 rounded-lg hover:bg-error-container/40 transition-colors" onclick="this.closest('div.flex.items-center.justify-between').remove()" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="delete">delete</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- 4. بطاقة خط النصوص الشرعية -->
+<section class="bg-surface border border-outline-variant rounded-xl p-4 shadow-sm space-y-5">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary" data-icon="text_fields">text_fields</span>
+<h2 class="font-title-sm text-title-sm text-on-background">خط النصوص الشرعية</h2>
+</div>
+<!-- اختيار الخط -->
+<div class="grid grid-cols-2 gap-3">
+<button class="flex flex-col items-center justify-center p-3 rounded-xl border-2 border-primary bg-primary-fixed/30 text-center transition-all" id="font-amiri-btn" onclick="selectFont(&#39;Amiri&#39;)" type="button">
+<span class="font-sacred-body text-title-sm text-primary font-bold">أبجد هوز</span>
+<span class="font-caption-xs text-caption-xs text-on-background font-bold mt-1">خط أميري (Amiri)</span>
+</button>
+<button class="flex flex-col items-center justify-center p-3 rounded-xl border border-outline-variant bg-surface-container-low text-center hover:border-primary/50 transition-all" id="font-scheherazade-btn" onclick="selectFont(&#39;Scheherazade New&#39;)" type="button">
+<span class="text-title-sm text-on-surface-variant font-bold" style="font-family: &#39;Scheherazade New&#39;, serif;">أبجد هوز</span>
+<span class="font-caption-xs text-caption-xs text-on-surface-variant mt-1">خط شهرزاد (Scheherazade New)</span>
+</button>
+</div>
+<!-- حجم خط القراءة -->
+<div class="space-y-2">
+<div class="flex items-center justify-between">
+<span class="font-body-base text-body-base text-on-background font-bold">حجم خط القراءة</span>
+<span class="font-caption-xs text-caption-xs text-primary font-bold bg-primary-fixed/40 px-2 py-0.5 rounded-full" id="font-size-val">100%</span>
+</div>
+<div class="flex items-center gap-3">
+<button class="w-8 h-8 flex items-center justify-center rounded-lg border border-outline-variant bg-surface-container-low text-on-background font-body-base text-body-base font-bold hover:bg-surface-container-high active:scale-95 transition-all" onclick="adjustFontSize(-10)" type="button">-أ</button>
+<input class="w-full" id="font-size-slider" max="140" min="80" oninput="updateFontSize(this.value)" step="5" type="range" value="100">
+<button class="w-8 h-8 flex items-center justify-center rounded-lg border border-outline-variant bg-surface-container-low text-on-background font-body-base text-body-base font-bold hover:bg-surface-container-high active:scale-95 transition-all" onclick="adjustFontSize(10)" type="button">+أ</button>
+</div>
+</div>
+<!-- تباعد الأسطر -->
+<div class="space-y-2">
+<div class="flex items-center justify-between">
+<span class="font-body-base text-body-base text-on-background font-bold">تباعد الأسطر</span>
+<span class="font-caption-xs text-caption-xs text-primary font-bold bg-primary-fixed/40 px-2 py-0.5 rounded-full" id="line-height-val">2.25</span>
+</div>
+<input class="w-full" id="line-height-slider" max="2.8" min="1.6" oninput="updateLineHeight(this.value)" step="0.05" type="range" value="2.25">
+<div class="grid grid-cols-3 gap-2 pt-1">
+<button class="line-preset-btn py-1.5 px-2 rounded-lg border border-outline-variant bg-surface-container-low font-caption-xs text-caption-xs text-on-surface-variant hover:border-primary/50 transition-all" onclick="setLineHeightPreset(1.75, this)" type="button">متقارب</button>
+<button class="line-preset-btn py-1.5 px-2 rounded-lg border-2 border-primary bg-primary-fixed/30 font-caption-xs text-caption-xs text-primary font-bold transition-all" onclick="setLineHeightPreset(2.25, this)" type="button">متوازن</button>
+<button class="line-preset-btn py-1.5 px-2 rounded-lg border border-outline-variant bg-surface-container-low font-caption-xs text-caption-xs text-on-surface-variant hover:border-primary/50 transition-all" onclick="setLineHeightPreset(2.65, this)" type="button">مريح وواسع</button>
+</div>
+</div>
+<!-- معاينة مباشرة للنص الشرعي -->
+<div class="bg-surface-container-low border border-outline-variant rounded-xl p-4 space-y-2">
+<span class="font-caption-xs text-caption-xs text-on-surface-variant block">معاينة مباشرة للنص الشرعي</span>
+<p class="font-sacred-body text-sacred-body text-on-background text-right" id="sacred-preview" style="font-size: 23px; line-height: 2.25;">
+          اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ.
+        </p>
+</div>
+</section>
+<!-- 5. بطاقة المدينة والتفضيلات -->
+<section class="bg-surface border border-outline-variant rounded-xl p-4 shadow-sm space-y-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary" data-icon="tune">tune</span>
+<h2 class="font-title-sm text-title-sm text-on-background">المدينة والتفضيلات</h2>
+</div>
+<div class="divide-y divide-outline-variant">
+<!-- المدينة (توقيت ليبيا) -->
+<div class="flex items-center justify-between py-3 gap-3">
+<span class="font-body-base text-body-base text-on-background font-bold">المدينة (توقيت ليبيا)</span>
+<select aria-label="المدينة" class="rounded-xl border border-outline-variant bg-surface-container-low px-3 py-1.5 font-body-base text-body-base text-on-background focus:border-primary focus:ring-primary">
+<option selected value="tripoli">طرابلس</option>
+<option value="benghazi">بنغازي</option>
+<option value="misrata">مصراتة</option>
+<option value="sabha">سبها</option>
+<option value="zawiya">الزاوية</option>
+<option value="bayda">البيضاء</option>
+<option value="sirte">سرت</option>
+<option value="tobruk">طبرق</option>
+</select>
+</div>
+<!-- الاهتزاز عند النقر -->
+<div class="flex items-center justify-between py-3">
+<span class="font-body-base text-body-base text-on-background font-bold">الاهتزاز عند النقر</span>
+<button aria-checked="true" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-primary transition-colors duration-200 ease-in-out focus:outline-none" onclick="toggleSwitch(this)" role="switch" type="button">
+<span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface shadow ring-0 transition duration-200 ease-in-out -translate-x-5"></span>
+</button>
+</div>
+<!-- التمرير التلقائي للذكر التالي -->
+<div class="flex items-center justify-between py-3">
+<span class="font-body-base text-body-base text-on-background font-bold">التمرير التلقائي للذكر التالي</span>
+<button aria-checked="true" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-primary transition-colors duration-200 ease-in-out focus:outline-none" onclick="toggleSwitch(this)" role="switch" type="button">
+<span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface shadow ring-0 transition duration-200 ease-in-out -translate-x-5"></span>
+</button>
+</div>
+<!-- نغمة التنبيهات -->
+<div class="flex items-center justify-between py-3">
+<span class="font-body-base text-body-base text-on-background font-bold">نغمة التنبيهات</span>
+<button aria-checked="true" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-primary transition-colors duration-200 ease-in-out focus:outline-none" onclick="toggleSwitch(this)" role="switch" type="button">
+<span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface shadow ring-0 transition duration-200 ease-in-out -translate-x-5"></span>
+</button>
+</div>
+<!-- إشعارات المتصفح -->
+<div class="flex items-center justify-between pt-3">
+<span class="font-body-base text-body-base text-on-background font-bold">إشعارات المتصفح</span>
+<button class="bg-primary hover:bg-secondary text-on-primary font-caption-xs text-caption-xs font-bold px-4 py-1.5 rounded-lg active:scale-95 transition-all" type="button">
+            تفعيل
+          </button>
+</div>
+</div>
+</section>
+</main>
+<!-- 6. BottomNavBar -->
+<nav aria-label="التنقل السفلي" class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-2 bg-surface dark:bg-dark-surface rounded-t-xl shadow-md dark:shadow-none">
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-dark-on-surface p-2 hover:bg-primary-container dark:hover:bg-dark-surface-inset hover:text-primary dark:hover:text-inverse-primary rounded-xl transition-all duration-200" href="../93e0db3842b8405a95636018dbeea1c3/index.html">
+<span class="material-symbols-outlined" data-icon="menu_book">menu_book</span>
+<span class="font-caption-xs text-caption-xs mt-0.5">الأذكار</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-dark-on-surface p-2 hover:bg-primary-container dark:hover:bg-dark-surface-inset hover:text-primary dark:hover:text-inverse-primary rounded-xl transition-all duration-200" href="../mobile-prayer/PrayerTimes.html">
+<span class="material-symbols-outlined" data-icon="mosque">mosque</span>
+<span class="font-caption-xs text-caption-xs mt-0.5">الصلاة</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-dark-on-surface p-2 hover:bg-primary-container dark:hover:bg-dark-surface-inset hover:text-primary dark:hover:text-inverse-primary rounded-xl transition-all duration-200" href="../2ae7419816a44b38ad2b75a96fb08912/index.html">
+<span class="material-symbols-outlined" data-icon="toll">toll</span>
+<span class="font-caption-xs text-caption-xs mt-0.5">السبحة</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-dark-on-surface p-2 hover:bg-primary-container dark:hover:bg-dark-surface-inset hover:text-primary dark:hover:text-inverse-primary rounded-xl transition-all duration-200" href="../5913c70a32634bfbbb6e6fb68fd6de32/index.html">
+<span class="material-symbols-outlined" data-icon="explore">explore</span>
+<span class="font-caption-xs text-caption-xs mt-0.5">القبلة</span>
+</a>
+<a aria-current="page" class="flex flex-row items-center justify-center gap-2 bg-primary dark:bg-inverse-primary text-on-primary dark:text-on-primary-fixed rounded-full px-4 py-2 transition-all duration-200" href="../b5d2d837c8e84c34819e09ceda425bbd/index.html">
+<span class="material-symbols-outlined" data-icon="settings" data-weight="fill" style="font-variation-settings: &#39;FILL&#39; 1;">settings</span>
+<span class="font-caption-xs text-caption-xs font-bold">إعدادات</span>
+</a>
+</nav>
+<script>
+    function toggleSwitch(btn, labelId, onText, offText) {
+      const isChecked = btn.getAttribute('aria-checked') === 'true';
+      const nextState = !isChecked;
+      btn.setAttribute('aria-checked', String(nextState));
+      const knob = btn.querySelector('span');
+      if (nextState) {
+        btn.classList.remove('bg-surface-container-highest');
+        btn.classList.add('bg-primary');
+        knob.classList.remove('translate-x-0');
+        knob.classList.add('-translate-x-5');
+      } else {
+        btn.classList.remove('bg-primary');
+        btn.classList.add('bg-surface-container-highest');
+        knob.classList.remove('-translate-x-5');
+        knob.classList.add('translate-x-0');
+      }
+      if (labelId) {
+        document.getElementById(labelId).textContent = nextState ? onText : offText;
+      }
+    }
+
+    function selectFont(fontName) {
+      const preview = document.getElementById('sacred-preview');
+      preview.style.fontFamily = `'${fontName}', serif`;
+
+      const amiriBtn = document.getElementById('font-amiri-btn');
+      const schehBtn = document.getElementById('font-scheherazade-btn');
+
+      if (fontName === 'Amiri') {
+        amiriBtn.className = 'flex flex-col items-center justify-center p-3 rounded-xl border-2 border-primary bg-primary-fixed/30 text-center transition-all';
+        schehBtn.className = 'flex flex-col items-center justify-center p-3 rounded-xl border border-outline-variant bg-surface-container-low text-center hover:border-primary/50 transition-all';
+      } else {
+        schehBtn.className = 'flex flex-col items-center justify-center p-3 rounded-xl border-2 border-primary bg-primary-fixed/30 text-center transition-all';
+        amiriBtn.className = 'flex flex-col items-center justify-center p-3 rounded-xl border border-outline-variant bg-surface-container-low text-center hover:border-primary/50 transition-all';
+      }
+    }
+
+    function updateFontSize(val) {
+      document.getElementById('font-size-val').textContent = val + '%';
+      const preview = document.getElementById('sacred-preview');
+      preview.style.fontSize = (23 * (val / 100)).toFixed(1) + 'px';
+    }
+
+    function adjustFontSize(delta) {
+      const slider = document.getElementById('font-size-slider');
+      const next = Math.min(140, Math.max(80, parseInt(slider.value, 10) + delta));
+      slider.value = next;
+      updateFontSize(next);
+    }
+
+    function updateLineHeight(val) {
+      document.getElementById('line-height-val').textContent = parseFloat(val).toFixed(2);
+      document.getElementById('sacred-preview').style.lineHeight = val;
+    }
+
+    function setLineHeightPreset(val, btn) {
+      const slider = document.getElementById('line-height-slider');
+      slider.value = val;
+      updateLineHeight(val);
+
+      document.querySelectorAll('.line-preset-btn').forEach(el => {
+        el.className = 'line-preset-btn py-1.5 px-2 rounded-lg border border-outline-variant bg-surface-container-low font-caption-xs text-caption-xs text-on-surface-variant hover:border-primary/50 transition-all';
+      });
+      btn.className = 'line-preset-btn py-1.5 px-2 rounded-lg border-2 border-primary bg-primary-fixed/30 font-caption-xs text-caption-xs text-primary font-bold transition-all';
+    }
+
+    function toggleDarkMode(btn) {
+      toggleSwitch(btn, 'dark-mode-label', 'مفعل', 'معطل');
+      const isDark = btn.getAttribute('aria-checked') === 'true';
+      document.documentElement.classList.toggle('dark', isDark);
+      document.body.classList.toggle('bg-dark-background', isDark);
+      document.body.classList.toggle('text-dark-on-surface', isDark);
+      document.body.classList.toggle('bg-background', !isDark);
+      document.body.classList.toggle('text-on-background', !isDark);
+    }
+
+    function toggleAddAlertForm() {
+      const form = document.getElementById('add-alert-form');
+      form.classList.toggle('hidden');
+    }
+
+    function toArabicTime(timeStr) {
+      const arabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+      const [hStr, mStr] = timeStr.split(':');
+      let h = parseInt(hStr, 10);
+      const period = h >= 12 ? 'م' : 'ص';
+      h = h % 12 || 12;
+      const formatted = `${h}:${mStr} ${period}`;
+      return formatted.replace(/\d/g, d => arabicDigits[d]);
+    }
+
+    function addCustomAlert(e) {
+      e.preventDefault();
+      const titleInput = document.getElementById('new-alert-title');
+      const timeInput = document.getElementById('new-alert-time');
+      const title = titleInput.value.trim();
+      if (!title) return;
+
+      const list = document.getElementById('alerts-list');
+      const row = document.createElement('div');
+      row.className = 'flex items-center justify-between bg-surface-container-low border border-outline-variant rounded-xl p-3';
+      row.innerHTML = `
+        <div class="flex flex-col">
+          <span class="font-body-base text-body-base text-on-background font-bold"></span>
+          <span class="font-caption-xs text-caption-xs text-primary font-bold tabular-nums">${toArabicTime(timeInput.value)}</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <button aria-checked="true" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-primary transition-colors duration-200 ease-in-out focus:outline-none" onclick="toggleSwitch(this)" role="switch" type="button">
+            <span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface shadow ring-0 transition duration-200 ease-in-out -translate-x-5"></span>
+          </button>
+          <button aria-label="حذف" class="text-error/80 hover:text-error p-1 rounded-lg hover:bg-error-container/40 transition-colors" onclick="this.closest('div.flex.items-center.justify-between').remove()" type="button">
+            <span class="material-symbols-outlined text-[20px]" data-icon="delete">delete</span>
+          </button>
+        </div>
+      `;
+      row.querySelector('.font-bold').textContent = title;
+      list.appendChild(row);
+      titleInput.value = '';
+      toggleAddAlertForm();
+    }
+  </script>
+</body></html>

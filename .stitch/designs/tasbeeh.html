@@ -1,0 +1,469 @@
+<!DOCTYPE html><html dir="rtl" lang="ar"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport">
+<title>السبحة الإلكترونية - أذكار التائبين</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&amp;family=Tajawal:wght@400;500;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-highest": "#e9dfeb",
+            "on-primary-fixed": "#2d0050",
+            "dark-surface": "#161D24",
+            "error-container": "#FFE4E6",
+            "surface-container-high": "#E2E8F0",
+            "on-secondary-container": "#334155",
+            "primary-container": "#6b21a8",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary-fixed-variant": "#005137",
+            "on-primary": "#FFFFFF",
+            "outline-variant": "#cfc2d4",
+            "on-tertiary": "#ffffff",
+            "inverse-on-surface": "#f8edf9",
+            "on-error": "#ffffff",
+            "tertiary-container": "#00563a",
+            "dark-background": "#0D1117",
+            "surface-dim": "#F1F5F9",
+            "accent-amber": "#FDE68A",
+            "on-tertiary-container": "#5bcf9e",
+            "primary-fixed": "#f1dbff",
+            "on-error-container": "#93000a",
+            "on-background": "#1f1a22",
+            "surface-tint": "#803abd",
+            "tertiary-fixed-dim": "#68dba9",
+            "on-secondary-fixed": "#2d004f",
+            "dark-on-surface": "#F1F5F9",
+            "surface": "#FFFFFF",
+            "on-surface": "#1f1a22",
+            "inverse-primary": "#dfb7ff",
+            "on-primary-container": "#d7a8ff",
+            "surface-container": "#F1F5F9",
+            "secondary-fixed-dim": "#e0b6ff",
+            "dark-surface-inset": "#11171D",
+            "inverse-surface": "#342e37",
+            "secondary": "#581C87",
+            "secondary-container": "#cb8ffd",
+            "outline": "#94A3B8",
+            "on-secondary-fixed-variant": "#632892",
+            "on-primary-fixed-variant": "#661aa3",
+            "on-secondary": "#ffffff",
+            "background": "#F7F8FA",
+            "surface-container-low": "#fbf0fc",
+            "on-tertiary-fixed": "#002114",
+            "surface-bright": "#FFFFFF",
+            "on-surface-variant": "#4c4452",
+            "tertiary": "#059669",
+            "tertiary-fixed": "#85f8c4",
+            "primary-fixed-dim": "#dfb7ff",
+            "surface-variant": "#e9dfeb",
+            "error": "#E11D48",
+            "primary": "#6B21A8",
+            "secondary-fixed": "#f2daff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin": "16px",
+            "space-xs": "4px",
+            "space-lg": "24px",
+            "space-sm": "8px",
+            "space-md": "16px",
+            "gutter": "14px",
+            "space-xl": "32px"
+          },
+          "fontFamily": {
+            "caption-xs": ["Tajawal"],
+            "display-lg": ["Amiri"],
+            "sacred-body": ["Amiri"],
+            "title-sm": ["Tajawal"],
+            "body-base": ["Tajawal"],
+            "headline-md": ["Tajawal"]
+          },
+          "fontSize": {
+            "caption-xs": ["12px", { "lineHeight": "18px", "letterSpacing": "0", "fontWeight": "500" }],
+            "display-lg": ["32px", { "lineHeight": "42px", "letterSpacing": "0", "fontWeight": "700" }],
+            "sacred-body": ["23px", { "lineHeight": "52px", "letterSpacing": "0", "fontWeight": "400" }],
+            "title-sm": ["16px", { "lineHeight": "24px", "letterSpacing": "0", "fontWeight": "700" }],
+            "body-base": ["14px", { "lineHeight": "22px", "letterSpacing": "0", "fontWeight": "500" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "0", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    @keyframes ripple-pulse {
+      0% {
+        transform: scale(0.92);
+        opacity: 0.45;
+      }
+      100% {
+        transform: scale(1.14);
+        opacity: 0;
+      }
+    }
+    .ripple-animate {
+      animation: ripple-pulse 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body-base text-body-base antialiased min-h-screen flex flex-col justify-between pb-24 selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- 1. Curved Compact Header -->
+<header class="relative bg-primary text-on-primary px-4 pt-5 pb-5 shadow-sm overflow-hidden" style="border-bottom-left-radius: 24px; border-bottom-right-radius: 24px;">
+<!-- Subtle translucent white mosque silhouette watermark along bottom edge -->
+<div class="pointer-events-none absolute bottom-0 left-6 opacity-10 flex items-end gap-1">
+<span class="material-symbols-outlined text-on-primary" style="font-size: 64px; line-height: 0.7;">mosque</span>
+</div>
+<!-- Top Row -->
+<div class="relative z-10 flex items-center justify-between mb-4">
+<h1 class="font-headline-md text-headline-md font-bold text-on-primary">السبحة الإلكترونية</h1>
+<div class="flex items-center gap-2">
+<button aria-label="كتم الصوت والاهتزاز" aria-pressed="false" class="flex items-center justify-center bg-white/15 hover:bg-white/25 border border-white/20 active:scale-95 transition-all duration-200 text-on-primary rounded-xl p-1.5 backdrop-blur-sm" id="mute-toggle-btn" type="button">
+<span class="material-symbols-outlined" id="mute-icon" style="font-size: 20px;">volume_up</span>
+</button>
+<button class="flex items-center gap-1.5 bg-surface/15 hover:bg-surface/25 active:scale-95 transition-all duration-200 text-on-primary rounded-full px-3.5 py-1.5 font-body-base text-body-base backdrop-blur-sm" id="reset-current-btn" type="button">
+<span class="material-symbols-outlined" style="font-size: 18px;">refresh</span>
+<span>تصفير</span>
+</button>
+</div>
+</div>
+<!-- Second Control Row -->
+<div class="relative z-10 flex items-center justify-between gap-2">
+<!-- 3-segment goal switcher -->
+<div aria-label="تحديد الهدف" class="inline-flex items-center bg-surface/15 p-1 rounded-full backdrop-blur-sm" role="group">
+<button class="goal-btn bg-surface text-primary font-title-sm text-title-sm rounded-full px-3 py-1 transition-all duration-200 shadow-sm" data-goal="33" type="button">33</button>
+<button class="goal-btn text-on-primary/90 hover:text-on-primary font-body-base text-body-base rounded-full px-3 py-1 transition-all duration-200" data-goal="100" type="button">100</button>
+<button class="goal-btn text-on-primary/90 hover:text-on-primary font-body-base text-body-base rounded-full px-3 py-1 transition-all duration-200" data-goal="0" type="button">∞</button>
+</div>
+<!-- Translucent formula dropdown pill -->
+<div class="relative">
+<button class="flex items-center gap-1.5 bg-surface/15 hover:bg-surface/25 active:scale-95 transition-all duration-200 text-on-primary rounded-full px-3.5 py-1.5 font-body-base text-body-base backdrop-blur-sm max-w-[190px]" id="formula-dropdown-btn" type="button">
+<span class="truncate" id="selected-formula-short">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ</span>
+<span class="material-symbols-outlined shrink-0" style="font-size: 18px;">expand_more</span>
+</button>
+<!-- Dropdown Menu -->
+<div class="hidden absolute left-0 mt-2 w-60 bg-surface text-on-surface rounded-xl shadow-lg border border-surface-container-high py-1.5 z-50" id="formula-menu">
+<button class="formula-option w-full text-right px-4 py-2.5 hover:bg-surface-container-low font-body-base text-body-base text-primary font-bold" data-full="سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ" data-short="سُبْحَانَ اللَّهِ وَبِحَمْدِهِ" data-virtue="كلمتان خفيفتان على اللسان، ثقيلتان في الميزان" type="button">
+            سُبْحَانَ اللَّهِ وَبِحَمْدِهِ
+          </button>
+<button class="formula-option w-full text-right px-4 py-2.5 hover:bg-surface-container-low font-body-base text-body-base text-on-surface" data-full="أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ" data-short="أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ" data-virtue="من لزم الاستغفار جعل الله له من كل هم فرجاً" type="button">
+            أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ
+          </button>
+<button class="formula-option w-full text-right px-4 py-2.5 hover:bg-surface-container-low font-body-base text-body-base text-on-surface" data-full="لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ" data-short="لَا إِلَهَ إِلَّا اللَّهُ" data-virtue="أفضل الذكر لا إله إلا الله" type="button">
+            لَا إِلَهَ إِلَّا اللَّهُ
+          </button>
+<button class="formula-option w-full text-right px-4 py-2.5 hover:bg-surface-container-low font-body-base text-body-base text-on-surface" data-full="اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ" data-short="اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ" data-virtue="من صلى عليّ صلاة صلى الله عليه بها عشراً" type="button">
+            اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ
+          </button>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 flex flex-col items-center justify-between px-4 pt-5 pb-4 max-w-md mx-auto w-full gap-4">
+<!-- 2. Sacred Formula Display -->
+<section class="text-center px-2">
+<h2 class="font-sacred-body text-sacred-body text-on-background leading-snug" id="formula-full-text">
+        سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ
+      </h2>
+<p class="font-caption-xs text-caption-xs text-on-surface-variant mt-1" id="formula-virtue-text">
+        كلمتان خفيفتان على اللسان، ثقيلتان في الميزان
+      </p>
+</section>
+<!-- 3. Hero Circular Tap Core -->
+<section class="flex flex-col items-center justify-center my-1">
+<div class="relative flex items-center justify-center w-[252px] h-[252px]">
+<!-- Subtle concentric ripple halo -->
+<div class="pointer-events-none absolute inset-0 rounded-full border-2 border-primary/25 opacity-0" id="tap-ripple"></div>
+<!-- Circular Progress Ring (252px) -->
+<svg class="w-[252px] h-[252px] -rotate-90 transform" viewBox="0 0 252 252">
+<!-- Track -->
+<circle class="text-surface-container-high" cx="126" cy="126" fill="none" r="116" stroke="currentColor" stroke-width="10"></circle>
+<!-- Progress Arc -->
+<circle class="text-primary transition-all duration-300 ease-out" cx="126" cy="126" fill="none" id="progress-ring" r="116" stroke="currentColor" stroke-dasharray="728.85" stroke-dashoffset="265.03" stroke-linecap="round" stroke-width="10"></circle>
+</svg>
+<!-- Elevated Tactile Circular Tap Surface (212px) -->
+<button aria-label="اضغط للتسبيح" class="absolute w-[212px] h-[212px] rounded-full bg-surface shadow-lg border border-surface-container-high/70 flex flex-col items-center justify-center active:scale-95 transition-transform duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary select-none cursor-pointer" id="tasbeeh-tap-btn" type="button">
+<span class="font-display-lg text-display-lg text-on-background tracking-tight" id="counter-display" style="font-size: 64px; line-height: 72px;">٢١</span>
+</button>
+</div>
+<p class="font-caption-xs text-caption-xs text-on-surface-variant mt-3">
+        اضغط في أي مكان للتسبيح
+      </p>
+</section>
+<!-- 4. 4-Column Stats Summary Card -->
+<section class="w-full flex flex-col items-center">
+<div class="w-full bg-surface rounded-xl border border-surface-container-high p-3.5 shadow-sm">
+<div class="grid grid-cols-4 divide-x divide-x-reverse divide-surface-container-high text-center">
+<div class="px-1">
+<p class="font-caption-xs text-caption-xs text-on-surface-variant mb-0.5">الدورات</p>
+<p class="font-title-sm text-title-sm text-on-background" id="stat-rounds">٢</p>
+</div>
+<div class="px-1">
+<p class="font-caption-xs text-caption-xs text-on-surface-variant mb-0.5">الهدف</p>
+<p class="font-title-sm text-title-sm text-primary" id="stat-goal">٣٣</p>
+</div>
+<div class="px-1">
+<p class="font-caption-xs text-caption-xs text-on-surface-variant mb-0.5">اليوم</p>
+<p class="font-title-sm text-title-sm text-on-background" id="stat-today">٨٧</p>
+</div>
+<div class="px-1">
+<p class="font-caption-xs text-caption-xs text-on-surface-variant mb-0.5">الإجمالي</p>
+<p class="font-title-sm text-title-sm text-on-background" id="stat-total">١,٤٢٠</p>
+</div>
+</div>
+</div>
+<button class="mt-2.5 font-caption-xs text-caption-xs text-on-surface-variant hover:text-error transition-colors duration-200 underline underline-offset-4" id="reset-total-btn" type="button">
+        تصفير المجموع الكلي
+      </button>
+</section>
+</main>
+<!-- 5. Fixed Bottom Navigation Bar (Shared Component: BottomNavBar) -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 py-2 bg-surface dark:bg-dark-surface rounded-t-xl shadow-md dark:shadow-none">
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline px-3 py-1.5 hover:bg-surface-container-low dark:hover:bg-dark-surface-inset active:scale-95 transition-all duration-200 rounded-full" href="../93e0db3842b8405a95636018dbeea1c3/index.html">
+<span class="material-symbols-outlined">menu_book</span>
+<span class="font-caption-xs text-caption-xs mt-0.5">الأذكار</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline px-3 py-1.5 hover:bg-surface-container-low dark:hover:bg-dark-surface-inset active:scale-95 transition-all duration-200 rounded-full" href="../mobile-prayer/PrayerTimes.html">
+<span class="material-symbols-outlined">mosque</span>
+<span class="font-caption-xs text-caption-xs mt-0.5">الصلاة</span>
+</a>
+<a aria-current="page" class="flex flex-col items-center justify-center bg-primary dark:bg-primary-container text-on-primary dark:text-on-primary-container rounded-full px-3 py-1.5 active:scale-95 transition-all duration-200" href="../2ae7419816a44b38ad2b75a96fb08912/index.html">
+<span class="material-symbols-outlined" style="font-variation-settings: &#39;FILL&#39; 1;">toll</span>
+<span class="font-caption-xs text-caption-xs mt-0.5">السبحة</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline px-3 py-1.5 hover:bg-surface-container-low dark:hover:bg-dark-surface-inset active:scale-95 transition-all duration-200 rounded-full" href="../5913c70a32634bfbbb6e6fb68fd6de32/index.html">
+<span class="material-symbols-outlined">explore</span>
+<span class="font-caption-xs text-caption-xs mt-0.5">القبلة</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline px-3 py-1.5 hover:bg-surface-container-low dark:hover:bg-dark-surface-inset active:scale-95 transition-all duration-200 rounded-full" href="../b5d2d837c8e84c34819e09ceda425bbd/index.html">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-caption-xs text-caption-xs mt-0.5">إعدادات</span>
+</a>
+</nav>
+<script>
+    (function () {
+      const arabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+      function toArabicNum(num) {
+        return num.toString().replace(/\d/g, d => arabicDigits[d]);
+      }
+      function formatArabicNumberWithCommas(num) {
+        return toArabicNum(num.toLocaleString('en-US'));
+      }
+
+      let isMuted = false;
+
+      let audioCtx = null;
+      function getAudioContext() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTapSound() {
+        if (isMuted) return;
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(540, now);
+          osc.frequency.exponentialRampToValueAtTime(380, now + 0.045);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.045, now + 0.006);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.06);
+        } catch (e) {}
+      }
+
+      function playCompleteSound() {
+        if (isMuted) return;
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const notes = [523.25, 659.25];
+          notes.forEach((freq, idx) => {
+            const start = now + idx * 0.11;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, start);
+
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.linearRampToValueAtTime(0.06, start + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.45);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.48);
+          });
+        } catch (e) {}
+      }
+
+      function triggerHaptic(pattern) {
+        if (isMuted) return;
+        if (navigator.vibrate) {
+          try {
+            navigator.vibrate(pattern);
+          } catch (e) {}
+        }
+      }
+
+      const muteToggleBtn = document.getElementById('mute-toggle-btn');
+      const muteIcon = document.getElementById('mute-icon');
+      muteToggleBtn.addEventListener('click', () => {
+        isMuted = !isMuted;
+        muteIcon.textContent = isMuted ? 'volume_off' : 'volume_up';
+        muteToggleBtn.setAttribute('aria-pressed', isMuted ? 'true' : 'false');
+      });
+
+      let count = 21;
+      let goal = 33; // 0 means infinity
+      let rounds = 2;
+      let today = 87;
+      let total = 1420;
+
+      const circumference = 2 * Math.PI * 116; // ~728.85
+      const progressRing = document.getElementById('progress-ring');
+      const counterDisplay = document.getElementById('counter-display');
+      const statRounds = document.getElementById('stat-rounds');
+      const statGoal = document.getElementById('stat-goal');
+      const statToday = document.getElementById('stat-today');
+      const statTotal = document.getElementById('stat-total');
+      const tapBtn = document.getElementById('tasbeeh-tap-btn');
+      const tapRipple = document.getElementById('tap-ripple');
+
+      function updateUI() {
+        counterDisplay.textContent = toArabicNum(count);
+        statRounds.textContent = toArabicNum(rounds);
+        statGoal.textContent = goal === 0 ? '∞' : toArabicNum(goal);
+        statToday.textContent = formatArabicNumberWithCommas(today);
+        statTotal.textContent = formatArabicNumberWithCommas(total);
+
+        if (goal === 0) {
+          progressRing.style.strokeDashoffset = 0;
+        } else {
+          const progress = Math.min(count / goal, 1);
+          const offset = circumference * (1 - progress);
+          progressRing.style.strokeDashoffset = offset.toFixed(2);
+        }
+      }
+
+      function triggerRipple() {
+        tapRipple.classList.remove('ripple-animate');
+        void tapRipple.offsetWidth;
+        tapRipple.classList.add('ripple-animate');
+      }
+
+      tapBtn.addEventListener('click', () => {
+        count += 1;
+        today += 1;
+        total += 1;
+        if (goal > 0 && count >= goal) {
+          rounds += 1;
+          count = 0;
+          triggerHaptic([35, 60, 45]);
+          playCompleteSound();
+        } else {
+          triggerHaptic(12);
+          playTapSound();
+        }
+        triggerRipple();
+        updateUI();
+      });
+
+      document.getElementById('reset-current-btn').addEventListener('click', () => {
+        count = 0;
+        updateUI();
+      });
+
+      document.getElementById('reset-total-btn').addEventListener('click', () => {
+        count = 0;
+        rounds = 0;
+        today = 0;
+        total = 0;
+        updateUI();
+      });
+
+      // Goal switcher
+      const goalBtns = document.querySelectorAll('.goal-btn');
+      goalBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          goal = parseInt(btn.dataset.goal, 10);
+          goalBtns.forEach(b => {
+            b.classList.remove('bg-surface', 'text-primary', 'font-title-sm', 'text-title-sm', 'shadow-sm');
+            b.classList.add('text-on-primary/90', 'font-body-base', 'text-body-base');
+          });
+          btn.classList.add('bg-surface', 'text-primary', 'font-title-sm', 'text-title-sm', 'shadow-sm');
+          btn.classList.remove('text-on-primary/90', 'font-body-base', 'text-body-base');
+          if (goal > 0 && count >= goal) {
+            count = 0;
+          }
+          updateUI();
+        });
+      });
+
+      // Formula dropdown
+      const dropdownBtn = document.getElementById('formula-dropdown-btn');
+      const formulaMenu = document.getElementById('formula-menu');
+      const shortLabel = document.getElementById('selected-formula-short');
+      const fullText = document.getElementById('formula-full-text');
+      const virtueText = document.getElementById('formula-virtue-text');
+
+      dropdownBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        formulaMenu.classList.toggle('hidden');
+      });
+
+      document.querySelectorAll('.formula-option').forEach(opt => {
+        opt.addEventListener('click', () => {
+          shortLabel.textContent = opt.dataset.short;
+          fullText.textContent = opt.dataset.full;
+          virtueText.textContent = opt.dataset.virtue;
+          formulaMenu.classList.add('hidden');
+        });
+      });
+
+      document.addEventListener('click', () => {
+        formulaMenu.classList.add('hidden');
+      });
+
+      updateUI();
+    })();
+  </script>
+</body></html>

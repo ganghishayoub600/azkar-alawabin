@@ -1,0 +1,120 @@
+{
+  "projectId": "8140318422346909585",
+  "sourceProjectId": "14102638281081758966",
+  "title": "MIGRATED COPY of أذكار التائبين — Azkar Al-Taibeen",
+  "deviceType": "MOBILE",
+  "Last Sync Time": "2026-12-13T12:41:00.000Z",
+  "designSystem": {
+    "sourceUri": "docs/12623681576976192222.md",
+    "localPath": ".stitch/DESIGN.md",
+    "styleGuidePath": ".stitch/style-guide.json"
+  },
+  "screens": {
+    "home": {
+      "id": "node_93e0db3842b8405a95636018dbeea1c3",
+      "label": "أذكار التائبين - الرئيسية (جوال)",
+      "deviceType": "MOBILE",
+      "sourceUri": "screens/93e0db3842b8405a95636018dbeea1c3/index.html",
+      "localHtml": ".stitch/designs/home.html",
+      "localScreenshot": ".stitch/designs/home.png",
+      "width": 390,
+      "height": 1021,
+      "x": 124,
+      "y": 1041
+    },
+    "category": {
+      "id": "node_9014518141703206737",
+      "label": "قائمة الأبواب (/category) - جوال",
+      "deviceType": "MOBILE",
+      "sourceUri": "screens/mobile-category/CategoryList.html",
+      "localHtml": ".stitch/designs/category.html",
+      "width": 390,
+      "height": 1405,
+      "x": 1550,
+      "y": 13457
+    },
+    "reader": {
+      "id": "node_626969c3e27049ee868f022249af85f5",
+      "label": "قراءة الأذكار (/reader) - جوال",
+      "deviceType": "MOBILE",
+      "sourceUri": "screens/626969c3e27049ee868f022249af85f5/index.html",
+      "localHtml": ".stitch/designs/reader.html",
+      "localScreenshot": ".stitch/designs/reader.png",
+      "width": 390,
+      "height": 884,
+      "x": -213,
+      "y": 11370
+    },
+    "completion": {
+      "id": "node_e206024e62dc4ba6b6c5d922c973e847",
+      "label": "تهنئة إتمام الأذكار - جوال",
+      "deviceType": "MOBILE",
+      "sourceUri": "screens/e206024e62dc4ba6b6c5d922c973e847/index.html",
+      "localHtml": ".stitch/designs/completion.html",
+      "localScreenshot": ".stitch/designs/completion.png",
+      "width": 390,
+      "height": 884,
+      "x": 3850,
+      "y": 960
+    },
+    "prayer": {
+      "id": "node_10016873444912754820",
+      "label": "مواقيت الصلاة - جوال",
+      "deviceType": "MOBILE",
+      "sourceUri": "screens/mobile-prayer/PrayerTimes.html",
+      "localHtml": ".stitch/designs/prayer.html",
+      "width": 390,
+      "height": 1372,
+      "x": 1060,
+      "y": 13457
+    },
+    "tasbeeh": {
+      "id": "node_2ae7419816a44b38ad2b75a96fb08912",
+      "label": "السبحة الإلكترونية - جوال",
+      "deviceType": "MOBILE",
+      "sourceUri": "screens/2ae7419816a44b38ad2b75a96fb08912/index.html",
+      "localHtml": ".stitch/designs/tasbeeh.html",
+      "localScreenshot": ".stitch/designs/tasbeeh.png",
+      "width": 390,
+      "height": 884,
+      "x": 2936,
+      "y": 1870
+    },
+    "qibla": {
+      "id": "node_5913c70a32634bfbbb6e6fb68fd6de32",
+      "label": "اتجاه القبلة - جوال",
+      "deviceType": "MOBILE",
+      "sourceUri": "screens/5913c70a32634bfbbb6e6fb68fd6de32/index.html",
+      "localHtml": ".stitch/designs/qibla.html",
+      "localScreenshot": ".stitch/designs/qibla.png",
+      "width": 390,
+      "height": 884,
+      "x": 404,
+      "y": 11390
+    },
+    "settings": {
+      "id": "node_b5d2d837c8e84c34819e09ceda425bbd",
+      "label": "الإعدادات - جوال",
+      "deviceType": "MOBILE",
+      "sourceUri": "screens/b5d2d837c8e84c34819e09ceda425bbd/index.html",
+      "localHtml": ".stitch/designs/settings.html",
+      "localScreenshot": ".stitch/designs/settings.png",
+      "width": 390,
+      "height": 1811,
+      "x": 921,
+      "y": 11390
+    },
+    "theme-picker": {
+      "id": "node_e12f02ff509b4aa0ab08264a472bdc44",
+      "label": "اختيار لون الواجهة (Theme Picker) - جوال",
+      "deviceType": "MOBILE",
+      "sourceUri": "screens/e12f02ff509b4aa0ab08264a472bdc44/index.html",
+      "localHtml": ".stitch/designs/theme-picker.html",
+      "localScreenshot": ".stitch/designs/theme-picker.png",
+      "width": 390,
+      "height": 884,
+      "x": 485,
+      "y": 13446
+    }
+  }
+}

@@ -1,25 +1,28 @@
 import React, { memo, useEffect, useRef, useState } from 'react';
-import { ChevronDown, Plus, RotateCcw, Trash2, X } from 'lucide-react';
+import { ChevronDown, Plus, RotateCcw, Trash2, Volume2, VolumeX, X } from 'lucide-react';
 import { TasbeehFormula } from '../data/azkarData';
 import { TasbeehState, triggerHaptic } from '../hooks/useAdhkarStore';
+import { playChapterCompleteChime, playTasbeehTapSound } from '../utils/alarmAudio';
 import { formatDigits } from '../utils/themeAndDigits';
 import { ConfirmDialog } from './ConfirmDialog';
 import { MosqueHeaderBackdrop } from './MosqueHeaderBackdrop';
 import { ProgressRing } from './ProgressRing';
 
-interface TasbeehViewProps {
-  tasbeeh: TasbeehState;
-  formulas: TasbeehFormula[];
-  useArabicDigits: boolean;
-  hapticsEnabled: boolean;
-  onTap: () => void;
-  onSelectFormula: (formulaId: string) => void;
-  onSetTarget: (target: number) => void;
-  onResetCurrent: () => void;
-  onResetAll: () => void;
-  onAddCustomFormula: (text: string) => void;
-  onRemoveCustomFormula: (formulaId: string) => void;
-  onNotify: (message: string) => void;
+export interface TasbeehViewProps {
+  readonly tasbeeh: TasbeehState;
+  readonly formulas: readonly TasbeehFormula[];
+  readonly useArabicDigits: boolean;
+  readonly hapticsEnabled: boolean;
+  readonly feedbackMuted: boolean;
+  readonly onTap: () => void;
+  readonly onSelectFormula: (formulaId: string) => void;
+  readonly onSetTarget: (target: number) => void;
+  readonly onResetCurrent: () => void;
+  readonly onResetAll: () => void;
+  readonly onAddCustomFormula: (text: string) => void;
+  readonly onRemoveCustomFormula: (formulaId: string) => void;
+  readonly onToggleFeedbackMuted: () => void;
+  readonly onNotify: (message: string) => void;
 }
 
 const TARGET_OPTIONS = [
@@ -33,6 +36,7 @@ export const TasbeehView = memo(function TasbeehView({
   formulas,
   useArabicDigits,
   hapticsEnabled,
+  feedbackMuted,
   onTap,
   onSelectFormula,
   onSetTarget,
@@ -40,9 +44,11 @@ export const TasbeehView = memo(function TasbeehView({
   onResetAll,
   onAddCustomFormula,
   onRemoveCustomFormula,
+  onToggleFeedbackMuted,
   onNotify,
-}: TasbeehViewProps) {
+}: Readonly<TasbeehViewProps>) {
   const [pulse, setPulse] = useState(false);
+  const [rippleKey, setRippleKey] = useState(0);
   const [confirmMode, setConfirmMode] = useState<'none' | 'current' | 'all'>('none');
   const [formulaSheetOpen, setFormulaSheetOpen] = useState(false);
   const [customInput, setCustomInput] = useState('');
@@ -92,17 +98,28 @@ export const TasbeehView = memo(function TasbeehView({
 
   const handleTap = () => {
     setPulse(true);
+    setRippleKey((k) => k + 1);
     if (pulseTimerRef.current) window.clearTimeout(pulseTimerRef.current);
     pulseTimerRef.current = window.setTimeout(() => setPulse(false), 150);
 
     const nextCount = tasbeeh.currentCount + 1;
     const hitTarget = tasbeeh.target > 0 && nextCount % tasbeeh.target === 0;
-    triggerHaptic(hitTarget ? [25, 50, 35] : 16, hapticsEnabled);
-    onTap();
+    const effectiveHaptics = hapticsEnabled && !feedbackMuted;
 
     if (hitTarget) {
+      triggerHaptic([35, 60, 45], effectiveHaptics);
+      if (!feedbackMuted) {
+        playChapterCompleteChime();
+      }
       onNotify(`أتممت ${d(nextCount)} تسبيحة — تقبّل الله`);
+    } else {
+      triggerHaptic(12, effectiveHaptics);
+      if (!feedbackMuted) {
+        playTasbeehTapSound();
+      }
     }
+
+    onTap();
   };
 
   const handleAddSubmit = (e: React.FormEvent) => {
@@ -117,8 +134,8 @@ export const TasbeehView = memo(function TasbeehView({
 
   return (
     <div className="min-h-[calc(100dvh-5.5rem)] flex flex-col">
-      {/* Curved Theme Top Header with Target Selector (33 | 100 | ∞) & Reset Button */}
-      <header className="relative overflow-hidden rounded-b-3xl theme-bg text-white px-5 pt-safe-compact pb-6 shadow-md">
+      {/* Curved Theme Top Header with Mute Toggle, Reset Pill, Target Selector & Formula Picker */}
+      <header className="relative overflow-hidden rounded-b-3xl theme-header-gradient text-white px-5 pt-safe-compact pb-6 shadow-md">
         <MosqueHeaderBackdrop className="pointer-events-none absolute inset-x-0 bottom-0 h-28 w-full text-white" />
 
         <div className="relative z-10 max-w-3xl mx-auto space-y-4">
@@ -128,10 +145,35 @@ export const TasbeehView = memo(function TasbeehView({
             <div className="flex items-center gap-2">
               <button
                 type="button"
+                onClick={() => {
+                  const nextMuted = !feedbackMuted;
+                  onToggleFeedbackMuted();
+                  onNotify(
+                    nextMuted
+                      ? 'تم كتم الصوت والاهتزاز'
+                      : 'تم تفعيل الصوت والاهتزاز'
+                  );
+                }}
+                aria-pressed={feedbackMuted}
+                aria-label={
+                  feedbackMuted ? 'إلغاء كتم الصوت والاهتزاز' : 'كتم الصوت والاهتزاز'
+                }
+                title={feedbackMuted ? 'إلغاء الكتم' : 'كتم الصوت والاهتزاز'}
+                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 backdrop-blur-xs active:scale-95 transition-all"
+              >
+                {feedbackMuted ? (
+                  <VolumeX className="w-5 h-5 text-amber-200" />
+                ) : (
+                  <Volume2 className="w-5 h-5" />
+                )}
+              </button>
+
+              <button
+                type="button"
                 onClick={() => setConfirmMode('current')}
                 disabled={tasbeeh.currentCount === 0}
                 aria-label="تصفير العداد"
-                className="min-h-[42px] px-3.5 rounded-xl bg-white/16 hover:bg-white/24 disabled:opacity-45 border border-white/20 text-xs font-bold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                className="min-h-[40px] px-4 rounded-full bg-white/15 hover:bg-white/25 disabled:opacity-45 border border-white/20 backdrop-blur-xs text-xs font-bold inline-flex items-center gap-1.5 transition-all active:scale-95 whitespace-nowrap"
               >
                 <RotateCcw className="w-4 h-4" />
                 <span>تصفير</span>
@@ -139,12 +181,12 @@ export const TasbeehView = memo(function TasbeehView({
             </div>
           </div>
 
-          {/* Top Target Segmented Options: (33 | 100 | ∞) */}
+          {/* Second Control Row: (33 | 100 | ∞) + Formula Selector Pill */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div
               role="group"
               aria-label="تحديد هدف التسبيح"
-              className="inline-flex items-center gap-1 p-1 rounded-2xl bg-black/18 border border-white/15"
+              className="inline-flex items-center gap-1 p-1 rounded-full bg-black/18 border border-white/15 backdrop-blur-xs"
             >
               {TARGET_OPTIONS.map((opt) => {
                 const active = tasbeeh.target === opt.value;
@@ -153,7 +195,7 @@ export const TasbeehView = memo(function TasbeehView({
                     key={opt.value}
                     type="button"
                     onClick={() => onSetTarget(opt.value)}
-                    className={`min-h-[38px] min-w-[54px] px-4 rounded-xl text-sm font-bold tabular-nums transition-all ${
+                    className={`min-h-[36px] min-w-[50px] px-3.5 rounded-full text-sm font-bold tabular-nums transition-all ${
                       active
                         ? 'bg-white theme-text shadow-xs'
                         : 'text-white/85 hover:text-white'
@@ -165,11 +207,11 @@ export const TasbeehView = memo(function TasbeehView({
               })}
             </div>
 
-            {/* Formula Picker Trigger */}
+            {/* Formula Picker Pill */}
             <button
               type="button"
               onClick={() => setFormulaSheetOpen(true)}
-              className="min-h-[40px] px-3.5 rounded-xl bg-white/15 hover:bg-white/22 border border-white/20 text-xs font-bold inline-flex items-center gap-1.5 max-w-full sm:max-w-[240px] truncate"
+              className="min-h-[40px] px-4 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 backdrop-blur-xs text-xs font-bold inline-flex items-center gap-1.5 max-w-full sm:max-w-[240px] truncate transition-all active:scale-95"
             >
               <span className="truncate">{activeFormula.text}</span>
               <ChevronDown className="w-4 h-4 shrink-0" />
@@ -192,7 +234,7 @@ export const TasbeehView = memo(function TasbeehView({
         aria-label={`اضغط في أي مكان للتسبيح — العدد الحالي ${tasbeeh.currentCount}`}
         className="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 py-6 flex flex-col items-center justify-between gap-6 cursor-pointer select-none focus:outline-none"
       >
-        {/* Active Formula Text */}
+        {/* Active Formula Display */}
         <div className="text-center max-w-xl space-y-1.5">
           <p className="font-sacred text-2xl sm:text-3xl font-bold leading-[1.9] text-slate-900 dark:text-slate-100 [text-wrap:balance]">
             {activeFormula.text}
@@ -202,80 +244,85 @@ export const TasbeehView = memo(function TasbeehView({
           </p>
         </div>
 
-        {/* Large Center Circle + SVG Progress Ring */}
-        <div
-          className={`relative transition-transform duration-150 ${
-            pulse ? 'scale-[0.94]' : 'scale-100'
-          }`}
-        >
-          {/* Subtle ripple ring on tap */}
-          <span
-            aria-hidden="true"
-            className={`pointer-events-none absolute -inset-3 rounded-full border-2 theme-border transition-all duration-200 ${
-              pulse ? 'opacity-45 scale-105' : 'opacity-0 scale-95'
+        {/* Center Progress Ring + Tap Core + Hint Below */}
+        <div className="flex flex-col items-center gap-3.5">
+          <div
+            className={`relative transition-transform duration-150 ${
+              pulse ? 'scale-[0.95]' : 'scale-100'
             }`}
-          />
-
-          <ProgressRing
-            progress={cycleProgress}
-            size={252}
-            strokeWidth={11}
-            trackClassName="text-slate-200 dark:text-slate-800"
-            indicatorClassName="theme-text"
           >
-            <div className="w-[212px] h-[212px] rounded-full bg-white dark:bg-[#161D24] border border-slate-200/80 dark:border-slate-800 shadow-lg flex flex-col items-center justify-center gap-1.5 px-3">
-              <span className={`${countFontClass} font-extrabold tabular-nums theme-text leading-none`}>
-                {d(tasbeeh.currentCount)}
-              </span>
-              <span className="text-xs font-medium text-slate-400 dark:text-slate-500 mt-2">
-                اضغط في أي مكان للتسبيح
-              </span>
-            </div>
-          </ProgressRing>
+            {rippleKey > 0 && (
+              <span
+                key={rippleKey}
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 rounded-full border-2 theme-border animate-tasbeeh-ripple"
+              />
+            )}
+
+            <ProgressRing
+              progress={cycleProgress}
+              size={252}
+              strokeWidth={11}
+              trackClassName="text-slate-200 dark:text-slate-800"
+              indicatorClassName="theme-text"
+            >
+              <div className="w-[212px] h-[212px] rounded-full bg-app-surface dark:bg-app-surface-dark border border-slate-200/80 dark:border-slate-800 shadow-lg flex items-center justify-center px-3">
+                <span
+                  className={`${countFontClass} font-extrabold tabular-nums text-slate-900 dark:text-slate-100 leading-none`}
+                >
+                  {d(tasbeeh.currentCount)}
+                </span>
+              </div>
+            </ProgressRing>
+          </div>
+
+          <span className="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">
+            اضغط في أي مكان للتسبيح
+          </span>
         </div>
 
-        {/* Bottom Stats Bar: Rounds, Target, Today & Lifetime Total */}
+        {/* Bottom 4-Column Stats Summary Card & Reset Link */}
         <div
-          className="w-full rounded-2xl bg-white dark:bg-[#161D24] border border-slate-200/80 dark:border-slate-800 p-4 shadow-2xs"
+          className="w-full flex flex-col items-center gap-3"
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="grid grid-cols-4 gap-2 text-center">
-            <div>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">الدورات</p>
-              <p className="text-lg font-bold tabular-nums theme-text mt-0.5">
-                {d(completedRounds)}
-              </p>
-            </div>
-            <div className="border-r border-slate-100 dark:border-slate-800">
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">الهدف</p>
-              <p className="text-lg font-bold tabular-nums text-slate-800 dark:text-slate-100 mt-0.5">
-                {tasbeeh.target === 0 ? '∞' : d(tasbeeh.target)}
-              </p>
-            </div>
-            <div className="border-r border-slate-100 dark:border-slate-800">
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">اليوم</p>
-              <p className="text-lg font-bold tabular-nums text-slate-800 dark:text-slate-100 mt-0.5">
-                {d(tasbeeh.todayTotal)}
-              </p>
-            </div>
-            <div className="border-r border-slate-100 dark:border-slate-800">
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">الإجمالي</p>
-              <p className="text-lg font-bold tabular-nums text-slate-800 dark:text-slate-100 mt-0.5">
-                {d(tasbeeh.lifetimeTotal)}
-              </p>
+          <div className="w-full rounded-2xl bg-app-surface dark:bg-app-surface-dark border border-slate-200/80 dark:border-slate-800 p-4 shadow-2xs">
+            <div className="grid grid-cols-4 gap-2 text-center">
+              <div>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">الدورات</p>
+                <p className="text-lg font-bold tabular-nums text-slate-900 dark:text-slate-100 mt-0.5">
+                  {d(completedRounds)}
+                </p>
+              </div>
+              <div className="border-r border-slate-100 dark:border-slate-800">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">الهدف</p>
+                <p className="text-lg font-bold tabular-nums theme-text mt-0.5">
+                  {tasbeeh.target === 0 ? '∞' : d(tasbeeh.target)}
+                </p>
+              </div>
+              <div className="border-r border-slate-100 dark:border-slate-800">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">اليوم</p>
+                <p className="text-lg font-bold tabular-nums text-slate-900 dark:text-slate-100 mt-0.5">
+                  {d(tasbeeh.todayTotal)}
+                </p>
+              </div>
+              <div className="border-r border-slate-100 dark:border-slate-800">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">الإجمالي</p>
+                <p className="text-lg font-bold tabular-nums text-slate-900 dark:text-slate-100 mt-0.5">
+                  {d(tasbeeh.lifetimeTotal)}
+                </p>
+              </div>
             </div>
           </div>
 
           {tasbeeh.lifetimeTotal > 0 && (
-            <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-center">
-              <button
-                type="button"
-                onClick={() => setConfirmMode('all')}
-                className="text-xs font-medium text-rose-600 dark:text-rose-400 hover:underline"
-              >
-                تصفير المجموع الكلي
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setConfirmMode('all')}
+              className="text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 underline underline-offset-4 transition-colors"
+            >
+              تصفير المجموع الكلي
+            </button>
           )}
         </div>
       </div>
@@ -289,7 +336,7 @@ export const TasbeehView = memo(function TasbeehView({
           onClick={() => setFormulaSheetOpen(false)}
         >
           <div
-            className="w-full max-w-md max-h-[82dvh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#161D24] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden"
+            className="w-full max-w-md max-h-[82dvh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-app-surface dark:bg-app-surface-dark border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
@@ -344,7 +391,7 @@ export const TasbeehView = memo(function TasbeehView({
 
             <form
               onSubmit={handleAddSubmit}
-              className="p-4 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2 bg-slate-50 dark:bg-[#11171D]"
+              className="p-4 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2 bg-app-inset dark:bg-app-inset-dark"
             >
               <input
                 type="text"
@@ -352,7 +399,7 @@ export const TasbeehView = memo(function TasbeehView({
                 onChange={(e) => setCustomInput(e.target.value)}
                 placeholder="أضف صيغة ذكر جديدة..."
                 maxLength={140}
-                className="flex-1 min-h-[44px] px-3.5 rounded-xl bg-white dark:bg-[#161D24] border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100 focus:outline-none"
+                className="flex-1 min-h-[44px] px-3.5 rounded-xl bg-app-surface dark:bg-app-surface-dark border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100 focus:outline-none"
               />
               <button
                 type="submit"

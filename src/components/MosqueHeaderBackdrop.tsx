@@ -1,10 +1,12 @@
 import { memo } from 'react';
 
+export interface MosqueHeaderBackdropProps {
+  readonly className?: string;
+}
+
 export const MosqueHeaderBackdrop = memo(function MosqueHeaderBackdrop({
   className = '',
-}: {
-  className?: string;
-}) {
+}: Readonly<MosqueHeaderBackdropProps>) {
   return (
     <svg
       viewBox="0 0 800 180"

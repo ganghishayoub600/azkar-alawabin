@@ -13,7 +13,7 @@ export interface AccentThemeOption {
 export const ACCENT_THEMES: AccentThemeOption[] = [
   {
     id: 'purple',
-    name: 'بنفسجي',
+    name: 'بنفسجي ملكي',
     primary: '#6B21A8',
     dark: '#581C87',
     soft: '#F3E8FF',
@@ -31,7 +31,7 @@ export const ACCENT_THEMES: AccentThemeOption[] = [
   },
   {
     id: 'teal',
-    name: 'فيروزي',
+    name: 'تركواز',
     primary: '#0F766E',
     dark: '#115E59',
     soft: '#CCFBF1',

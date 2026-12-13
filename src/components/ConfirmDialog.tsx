@@ -1,15 +1,15 @@
 import { memo, useEffect } from 'react';
 import { X } from 'lucide-react';
 
-interface ConfirmDialogProps {
-  open: boolean;
-  title: string;
-  description: string;
-  confirmLabel: string;
-  cancelLabel?: string;
-  destructive?: boolean;
-  onConfirm: () => void;
-  onCancel: () => void;
+export interface ConfirmDialogProps {
+  readonly open: boolean;
+  readonly title: string;
+  readonly description: string;
+  readonly confirmLabel: string;
+  readonly cancelLabel?: string;
+  readonly destructive?: boolean;
+  readonly onConfirm: () => void;
+  readonly onCancel: () => void;
 }
 
 export const ConfirmDialog = memo(function ConfirmDialog({
@@ -21,7 +21,7 @@ export const ConfirmDialog = memo(function ConfirmDialog({
   destructive = false,
   onConfirm,
   onCancel,
-}: ConfirmDialogProps) {
+}: Readonly<ConfirmDialogProps>) {
   useEffect(() => {
     if (!open) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -42,7 +42,7 @@ export const ConfirmDialog = memo(function ConfirmDialog({
       onClick={onCancel}
     >
       <div
-        className="w-full max-w-sm rounded-3xl bg-white dark:bg-[#161D24] border border-slate-200 dark:border-slate-800 p-6 shadow-xl transition-transform duration-200"
+        className="w-full max-w-sm rounded-3xl bg-app-surface dark:bg-app-surface-dark border border-slate-200 dark:border-slate-800 p-6 shadow-xl transition-transform duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">

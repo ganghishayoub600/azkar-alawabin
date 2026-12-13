@@ -15,13 +15,13 @@ import { ActiveAlarm } from '../hooks/useAdhkarStore';
 import { playSereneChime } from '../utils/alarmAudio';
 import { formatDigits } from '../utils/themeAndDigits';
 
-interface AlarmAlertModalProps {
-  alarm: ActiveAlarm | null;
-  soundEnabled: boolean;
-  useArabicDigits: boolean;
-  onDismiss: () => void;
-  onOpenTasbeeh: () => void;
-  onOpenChapter?: (chapterId: string) => void;
+export interface AlarmAlertModalProps {
+  readonly alarm: ActiveAlarm | null;
+  readonly soundEnabled: boolean;
+  readonly useArabicDigits: boolean;
+  readonly onDismiss: () => void;
+  readonly onOpenTasbeeh: () => void;
+  readonly onOpenChapter?: (chapterId: string) => void;
 }
 
 export const AlarmAlertModal = memo(function AlarmAlertModal({
@@ -31,7 +31,7 @@ export const AlarmAlertModal = memo(function AlarmAlertModal({
   onDismiss,
   onOpenTasbeeh,
   onOpenChapter,
-}: AlarmAlertModalProps) {
+}: Readonly<AlarmAlertModalProps>) {
   useEffect(() => {
     if (!alarm) return;
     const handleKey = (e: KeyboardEvent) => {
@@ -77,7 +77,7 @@ export const AlarmAlertModal = memo(function AlarmAlertModal({
       onClick={onDismiss}
     >
       <div
-        className="w-full max-w-md rounded-3xl bg-white dark:bg-[#161D24] border border-slate-200 dark:border-slate-800 p-6 sm:p-7 shadow-2xl space-y-5"
+        className="w-full max-w-md rounded-3xl bg-app-surface dark:bg-app-surface-dark border border-slate-200 dark:border-slate-800 p-6 sm:p-7 shadow-2xl space-y-5"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">
@@ -127,7 +127,7 @@ export const AlarmAlertModal = memo(function AlarmAlertModal({
           {d(alarm.body)}
         </p>
 
-        <div className="rounded-2xl bg-slate-50 dark:bg-[#11171D] border border-slate-200/70 dark:border-slate-800 p-4 font-sacred text-base sm:text-lg leading-loose text-slate-800 dark:text-slate-100 text-center">
+        <div className="rounded-2xl bg-app-inset dark:bg-app-inset-dark border border-slate-200/70 dark:border-slate-800 p-4 font-sacred text-base sm:text-lg leading-loose text-slate-800 dark:text-slate-100 text-center">
           {sacredQuote}
         </div>
 

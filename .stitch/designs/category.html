@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport" />
+  <title>قائمة الأبواب - أذكار التائبين</title>
+  <link href="https://fonts.googleapis.com" rel="preconnect" />
+  <link crossorigin href="https://fonts.gstatic.com" rel="preconnect" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#6B21A8",
+            "secondary": "#581C87",
+            "on-primary": "#FFFFFF",
+            "primary-fixed": "#f1dbff",
+            "primary-container": "#F3E8FF",
+            "on-primary-container": "#581C87",
+            "background": "#F7F8FA",
+            "surface": "#FFFFFF",
+            "on-surface": "#111827",
+            "on-surface-variant": "#4c4452",
+            "surface-container-low": "#F8FAFC",
+            "surface-container": "#F1F5F9",
+            "outline": "#94A3B8",
+            "outline-variant": "#cfc2d4",
+            "tertiary": "#059669",
+            "tertiary-container": "#ECFDF5",
+            "accent-amber": "#FDE68A",
+            "error": "#E11D48",
+            "dark-surface": "#161D24",
+            "dark-on-surface": "#F1F5F9"
+          },
+          borderRadius: {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          spacing: {
+            "space-xs": "4px",
+            "space-sm": "8px",
+            "space-md": "16px",
+            "space-lg": "24px",
+            "space-xl": "32px",
+            "gutter": "14px"
+          },
+          fontFamily: {
+            "caption-xs": ["Tajawal", "sans-serif"],
+            "title-sm": ["Tajawal", "sans-serif"],
+            "headline-md": ["Tajawal", "sans-serif"],
+            "body-base": ["Tajawal", "sans-serif"],
+            "sacred-body": ["Amiri", "serif"],
+            "display-lg": ["Amiri", "serif"]
+          },
+          fontSize: {
+            "caption-xs": ["12px", { lineHeight: "18px", fontWeight: "500" }],
+            "title-sm": ["16px", { lineHeight: "24px", fontWeight: "700" }],
+            "headline-md": ["24px", { lineHeight: "32px", fontWeight: "700" }],
+            "body-base": ["14px", { lineHeight: "22px", fontWeight: "500" }],
+            "sacred-body": ["23px", { lineHeight: "52px", fontWeight: "400" }],
+            "display-lg": ["32px", { lineHeight: "42px", fontWeight: "700" }]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Tajawal', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      min-height: max(884px, 100dvh);
+    }
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-surface min-h-screen flex justify-center antialiased">
+  <div class="w-full max-w-[390px] min-h-screen bg-background relative flex flex-col pb-24">
+    <!-- 1. Curved Royal Purple Header with Search & Favorites Filter -->
+    <header class="relative bg-gradient-to-b from-primary to-secondary text-on-primary rounded-b-[2rem] pt-5 pb-6 px-4 shadow-md overflow-hidden">
+      <div class="absolute inset-x-0 bottom-0 h-20 overflow-hidden rounded-b-[2rem] pointer-events-none opacity-15">
+        <svg class="w-full h-full object-cover object-bottom" fill="none" viewBox="0 0 390 80" xmlns="http://www.w3.org/2000/svg">
+          <path class="text-on-primary" d="M0 80V62H22V48C22 40 28 34 36 34C44 34 50 40 50 48V62H64V26L68 14L72 26V62H92V54C92 48 98 44 104 44C110 44 116 48 116 54V62H140V46C140 31 154 20 172 20C190 20 204 31 204 46V62H224V22L228 8L232 22V62H252V50C252 43 259 38 267 38C275 38 282 43 282 50V62H308V36L312 22L316 36V62H338V52C338 45 345 40 353 40C361 40 368 45 368 52V62H390V80H0Z" fill="currentColor"></path>
+        </svg>
+      </div>
+
+      <div class="relative z-10 flex flex-col gap-3.5">
+        <!-- Top Row -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <button type="button" aria-label="العودة للأقسام" onclick="location.href='../93e0db3842b8405a95636018dbeea1c3/index.html'"
+              class="w-10 h-10 rounded-xl bg-on-primary/15 hover:bg-on-primary/25 flex items-center justify-center transition-colors shrink-0">
+              <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+            </button>
+            <div class="min-w-0">
+              <h1 class="font-title-sm text-title-sm text-on-primary font-extrabold truncate">جميع أذكار التائبين</h1>
+              <p class="font-caption-xs text-caption-xs text-on-primary/80 tabular-nums" id="chapters-count">١٣٦ باباً</p>
+            </div>
+          </div>
+
+          <button type="button" id="fav-filter-btn" aria-pressed="false" onclick="toggleFavFilter()"
+            class="min-h-10 px-3 rounded-xl font-caption-xs text-caption-xs font-bold inline-flex items-center gap-1.5 bg-on-primary/15 hover:bg-on-primary/25 text-on-primary transition-colors shrink-0">
+            <span class="material-symbols-outlined text-[16px]" id="fav-filter-icon">favorite</span>
+            <span>المفضلة</span>
+          </button>
+        </div>
+
+        <!-- Search Input -->
+        <div class="relative">
+          <span class="material-symbols-outlined text-[18px] text-on-primary/75 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+          <input id="search-input" type="search" placeholder="ابحث داخل هذا التصنيف..." oninput="filterChapters()"
+            class="w-full min-h-11 pr-10 pl-4 rounded-xl bg-on-primary/15 placeholder:text-on-primary/75 text-on-primary font-body-base text-body-base border border-on-primary/20 focus:outline-none focus:bg-on-primary/20 focus-visible:ring-2 focus-visible:ring-accent-amber/60" />
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Chapters List -->
+    <main class="px-space-md pt-4 flex flex-col gap-2.5" id="chapters-list">
+      <!-- Rendered dynamically below -->
+    </main>
+
+    <!-- Empty State -->
+    <div id="empty-state" hidden class="px-space-md py-12 flex flex-col items-center text-center gap-2">
+      <div class="w-12 h-12 rounded-2xl bg-primary-container text-primary flex items-center justify-center">
+        <span class="material-symbols-outlined text-[24px]">search_off</span>
+      </div>
+      <p class="font-title-sm text-title-sm text-on-surface">لا توجد أبواب مطابقة</p>
+      <p class="font-caption-xs text-caption-xs text-on-surface-variant">جرّب البحث بكلمة أخرى أو إظهار جميع الأبواب</p>
+    </div>
+
+    <!-- 2. Shared Bottom Navigation Bar (الأذكار Active) -->
+    <nav aria-label="شريط التنقل السفلي" class="fixed bottom-0 left-0 right-0 max-w-[390px] mx-auto z-50 flex justify-around items-center px-space-sm py-space-sm bg-surface/95 backdrop-blur-md rounded-t-xl shadow-lg border-t border-outline-variant/30">
+      <a href="../93e0db3842b8405a95636018dbeea1c3/index.html" aria-current="page" class="flex flex-col items-center justify-center bg-primary text-on-primary rounded-full px-space-md py-space-xs active:scale-95 transition-all duration-200">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">menu_book</span>
+        <span class="font-caption-xs text-caption-xs mt-0.5 font-bold">الأذكار</span>
+      </a>
+      <a href="../mobile-prayer/PrayerTimes.html" class="flex flex-col items-center justify-center text-on-surface-variant px-space-sm py-space-xs hover:bg-surface-container-low hover:text-primary rounded-full active:scale-95 transition-all duration-200">
+        <span class="material-symbols-outlined text-[22px]">mosque</span>
+        <span class="font-caption-xs text-caption-xs mt-0.5">الصلاة</span>
+      </a>
+      <a href="../2ae7419816a44b38ad2b75a96fb08912/index.html" class="flex flex-col items-center justify-center text-on-surface-variant px-space-sm py-space-xs hover:bg-surface-container-low hover:text-primary rounded-full active:scale-95 transition-all duration-200">
+        <span class="material-symbols-outlined text-[22px]">radio_button_checked</span>
+        <span class="font-caption-xs text-caption-xs mt-0.5">السبحة</span>
+      </a>
+      <a href="../5913c70a32634bfbbb6e6fb68fd6de32/index.html" class="flex flex-col items-center justify-center text-on-surface-variant px-space-sm py-space-xs hover:bg-surface-container-low hover:text-primary rounded-full active:scale-95 transition-all duration-200">
+        <span class="material-symbols-outlined text-[22px]">explore</span>
+        <span class="font-caption-xs text-caption-xs mt-0.5">القبلة</span>
+      </a>
+      <a href="../b5d2d837c8e84c34819e09ceda425bbd/index.html" class="flex flex-col items-center justify-center text-on-surface-variant px-space-sm py-space-xs hover:bg-surface-container-low hover:text-primary rounded-full active:scale-95 transition-all duration-200">
+        <span class="material-symbols-outlined text-[22px]">settings</span>
+        <span class="font-caption-xs text-caption-xs mt-0.5">إعدادات</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    const chapters = [
+      { id: '١',  title: 'أذكار الاستيقاظ من النوم', meta: '٣ أذكار · اليوم والليلة', fav: true },
+      { id: '٢',  title: 'أذكار الصباح', meta: '٢٣ ذكراً · اليوم والليلة', fav: true },
+      { id: '٣',  title: 'أذكار المساء', meta: '٢٢ ذكراً · اليوم والليلة', fav: true },
+      { id: '٤',  title: 'أذكار النوم', meta: '١٠ أذكار · اليوم والليلة', fav: false },
+      { id: '٥',  title: 'الدعاء إذا تقلب ليلاً', meta: 'ذكر واحد · اليوم والليلة', fav: false },
+      { id: '٦',  title: 'دعاء الفزع في النوم ومن بُلي بالوحشة', meta: 'ذكر واحد · اليوم والليلة', fav: false },
+      { id: '٧',  title: 'ما يفعل من رأى الرؤيا أو الحلم', meta: 'ذكران · اليوم والليلة', fav: false },
+      { id: '٨',  title: 'دعاء لبس الثوب', meta: 'ذكر واحد · البيت والأهل', fav: false },
+      { id: '٩',  title: 'دعاء دخول الخلاء', meta: 'ذكر واحد · البيت والأهل', fav: false },
+      { id: '١٠', title: 'الذكر عند الخروج من المنزل', meta: 'ذكران · البيت والأهل', fav: true },
+      { id: '١١', title: 'الذكر عند دخول المنزل', meta: 'ذكر واحد · البيت والأهل', fav: false },
+      { id: '١٢', title: 'دعاء الذهاب إلى المسجد', meta: 'ذكر واحد · الوضوء والصلاة', fav: false },
+      { id: '١٣', title: 'الأذكار بعد السلام من الصلاة', meta: '٩ أذكار · الوضوء والصلاة', fav: true },
+      { id: '١٤', title: 'دعاء الهم والحزن', meta: 'ذكران · الفرح والخوف', fav: false },
+      { id: '١٥', title: 'دعاء الكرب', meta: 'ذكر واحد · الفرح والخوف', fav: false }
+    ];
+
+    let onlyFavs = false;
+
+    function renderChapters() {
+      const query = document.getElementById('search-input').value.trim();
+      const list = document.getElementById('chapters-list');
+      const empty = document.getElementById('empty-state');
+
+      const filtered = chapters.filter(c => {
+        if (onlyFavs && !c.fav) return false;
+        if (query && !c.title.includes(query) && !c.meta.includes(query)) return false;
+        return true;
+      });
+
+      list.innerHTML = '';
+      if (filtered.length === 0) {
+        empty.hidden = false;
+        return;
+      }
+      empty.hidden = true;
+
+      filtered.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'flex items-center gap-2 rounded-2xl bg-surface border border-outline-variant/40 shadow-sm overflow-hidden';
+
+        const mainBtn = document.createElement('button');
+        mainBtn.type = 'button';
+        mainBtn.className = 'flex-1 min-h-[64px] px-3.5 py-3 text-right flex items-center gap-3 min-w-0 active:bg-surface-container-low transition-colors';
+        mainBtn.onclick = () => {
+          location.href = '../626969c3e27049ee868f022249af85f5/index.html';
+        };
+        mainBtn.innerHTML = `
+          <span class="w-9 h-9 rounded-xl flex items-center justify-center font-caption-xs text-caption-xs font-bold tabular-nums shrink-0 bg-primary-container text-primary">${item.id}</span>
+          <div class="min-w-0 flex-1">
+            <h2 class="font-body-base text-body-base font-bold text-on-surface leading-snug">${item.title}</h2>
+            <p class="font-caption-xs text-caption-xs text-on-surface-variant mt-0.5 tabular-nums">${item.meta}</p>
+          </div>
+        `;
+
+        const favBtn = document.createElement('button');
+        favBtn.type = 'button';
+        favBtn.setAttribute('aria-label', item.fav ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة');
+        favBtn.className = 'min-h-[48px] min-w-[48px] ml-1 flex items-center justify-center rounded-xl hover:bg-surface-container transition-colors shrink-0';
+        favBtn.innerHTML = `<span class="material-symbols-outlined text-[20px] ${item.fav ? 'text-error' : 'text-outline'}" style="${item.fav ? "font-variation-settings: 'FILL' 1;" : ''}">favorite</span>`;
+        favBtn.onclick = () => {
+          item.fav = !item.fav;
+          renderChapters();
+        };
+
+        card.appendChild(mainBtn);
+        card.appendChild(favBtn);
+        list.appendChild(card);
+      });
+    }
+
+    function filterChapters() {
+      renderChapters();
+    }
+
+    function toggleFavFilter() {
+      onlyFavs = !onlyFavs;
+      const btn = document.getElementById('fav-filter-btn');
+      const icon = document.getElementById('fav-filter-icon');
+      btn.setAttribute('aria-pressed', String(onlyFavs));
+      if (onlyFavs) {
+        btn.classList.remove('bg-on-primary/15', 'text-on-primary');
+        btn.classList.add('bg-surface', 'text-primary');
+        icon.style.fontVariationSettings = "'FILL' 1";
+      } else {
+        btn.classList.remove('bg-surface', 'text-primary');
+        btn.classList.add('bg-on-primary/15', 'text-on-primary');
+        icon.style.fontVariationSettings = "'FILL' 0";
+      }
+      renderChapters();
+    }
+
+    renderChapters();
+  </script>
+</body>
+</html>

@@ -4,6 +4,15 @@
 @theme {
   --font-sans: "Tajawal", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-sacred: "Amiri", Georgia, "Times New Roman", serif;
+  --color-app-bg: #F7F8FA;
+  --color-app-bg-dark: #0D1117;
+  --color-app-surface: #FFFFFF;
+  --color-app-surface-dark: #161D24;
+  --color-app-inset: #F8FAFC;
+  --color-app-inset-dark: #11171D;
+  --color-app-nav-dark: #131920;
+  --color-app-ink: #111827;
+  --color-app-ink-dark: #F1F5F9;
 }
 
 :root {
@@ -69,6 +78,51 @@
 
 .dark .theme-border {
   border-color: var(--theme-primary-light);
+}
+
+.theme-header-gradient {
+  background: linear-gradient(180deg, var(--theme-primary) 0%, var(--theme-primary-dark) 100%);
+}
+
+.theme-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: #E2E8F0;
+  outline: none;
+  cursor: pointer;
+}
+
+.dark .theme-range {
+  background: #334155;
+}
+
+.theme-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: var(--theme-primary);
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--theme-primary) 38%, transparent);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.theme-range::-webkit-slider-thumb:active {
+  transform: scale(1.15);
+}
+
+.theme-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: var(--theme-primary);
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--theme-primary) 38%, transparent);
+  cursor: pointer;
 }
 
 .pt-safe-header {
@@ -464,6 +518,40 @@
     radial-gradient(76% 42% at 82% 36%, color-mix(in srgb, var(--theme-primary) 13%, transparent) 0%, transparent 76%);
 }
 
+@keyframes completion-pop-in {
+  0% {
+    transform: scale(0.88);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.03);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes tasbeeh-ripple-pulse {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.45;
+  }
+  100% {
+    transform: scale(1.14);
+    opacity: 0;
+  }
+}
+
+.animate-pop-in {
+  animation: completion-pop-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-tasbeeh-ripple {
+  animation: tasbeeh-ripple-pulse 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -472,8 +560,9 @@
   .sky-sun-orb,
   .sky-cloud,
   .sky-stars::before,
-  .sky-stars::after {
+  .sky-stars::after,
+  .animate-pop-in,
+  .animate-tasbeeh-ripple {
     animation: none !important;
   }
 }
-
