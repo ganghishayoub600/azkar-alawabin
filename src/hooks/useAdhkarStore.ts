@@ -465,7 +465,7 @@ export function getResolvedDuhaAlarmHHMM(
   }
 }
 
-export function useAdhkarStore() {
+export function useAdhkarStore(enableSecondTicker = true) {
   const [settings, setSettings] = useState<UserSettings>(getInitialSettings);
   const [reminders, setReminders] = useState<ReminderSettings>(getInitialReminders);
   const [daily, setDaily] = useState<DailyProgressState>(getInitialDailyProgress);
@@ -523,7 +523,7 @@ export function useAdhkarStore() {
     }
   }, [tasbeeh]);
 
-  // Live 1-second ticker for real-time prayer countdown and Libya midnight rollover
+  // Live ticker: 1s for countdown tabs (azkar/prayer), 15s elsewhere for midnight/alarm accuracy
   useEffect(() => {
     const tick = () => {
       const current = new Date();
@@ -537,7 +537,11 @@ export function useAdhkarStore() {
       );
     };
 
-    const intervalId = window.setInterval(tick, 1000);
+    if (enableSecondTicker) {
+      tick();
+    }
+    const intervalMs = enableSecondTicker ? 1000 : 15000;
+    const intervalId = window.setInterval(tick, intervalMs);
     const onVisibility = () => {
       if (document.visibilityState === 'visible') tick();
     };
@@ -546,10 +550,11 @@ export function useAdhkarStore() {
       window.clearInterval(intervalId);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, []);
+  }, [enableSecondTicker]);
 
   const libyaParts = useMemo(() => getLibyaDateParts(now), [now]);
   const libyaMinuteKey = `${libyaParts.dateKey}-${libyaParts.hour}-${libyaParts.minute}`;
+  const libyaWeekdayIdx = useMemo(() => getLibyaWeekdayIndex(now), [libyaParts.dateKey]);
 
   const dailyPrayers = useMemo(
     () => calculateLibyaDailyPrayers(reminders.cityId, now),
@@ -727,9 +732,6 @@ export function useAdhkarStore() {
     }
 
     // 6. Check Sunday & Wednesday Fasting Reminder (10 minutes before Isha — Libya Time)
-    const libyaWeekdayIdx = new Date(
-      Date.UTC(libyaParts.year, libyaParts.month - 1, libyaParts.day, 12, 0, 0)
-    ).getUTCDay();
     if (reminders.monThuFastingEnabled && (libyaWeekdayIdx === 0 || libyaWeekdayIdx === 3)) {
       const ishaEntry = alarmPrayerSnapshot.prayers.find((p) => p.id === 'isha');
       if (ishaEntry) {
@@ -797,11 +799,9 @@ export function useAdhkarStore() {
   }, [
     libyaMinuteKey,
     libyaParts.dateKey,
-    libyaParts.year,
-    libyaParts.month,
-    libyaParts.day,
     libyaParts.hour,
     libyaParts.minute,
+    libyaWeekdayIdx,
     alarmPrayerSnapshot,
     alarmDuhaSnapshot,
     reminders,
@@ -820,11 +820,11 @@ export function useAdhkarStore() {
     fireAlarm({
       kind: 'duha',
       title: 'تجربة منبّه صلاة الضحى',
-      body: `يبدأ وقت صلاة الضحى في ${duhaSchedule.city.name} الساعة ${duhaSchedule.startLabel}، وأفضل وقتها ${duhaSchedule.bestLabel}، وتنتهي الساعة ${duhaSchedule.endLabel} بتوقيت ليبيا.`,
+      body: `يبدأ وقت صلاة الضحى في ${alarmDuhaSnapshot.city.name} الساعة ${alarmDuhaSnapshot.startLabel}، وأفضل وقتها ${alarmDuhaSnapshot.bestLabel}، وتنتهي الساعة ${alarmDuhaSnapshot.endLabel} بتوقيت ليبيا.`,
       timeLabel: duhaTime12h,
       isTest: true,
     });
-  }, [fireAlarm, duhaSchedule, resolvedDuhaHHMM]);
+  }, [fireAlarm, alarmDuhaSnapshot, resolvedDuhaHHMM]);
 
   const testQiyamAlarm = useCallback(() => {
     fireAlarm({
@@ -847,22 +847,22 @@ export function useAdhkarStore() {
   }, [fireAlarm, whiteDaysInfo]);
 
   const testMonThuFastingAlarm = useCallback(() => {
-    const ishaEntry = dailyPrayers.prayers.find((p) => p.id === 'isha');
+    const ishaEntry = alarmPrayerSnapshot.prayers.find((p) => p.id === 'isha');
     const targetMin = ishaEntry ? (ishaEntry.minutes - 10 + 1440) % 1440 : 19 * 60 + 30;
     const alertTime12h = formatMinutesTo12h(targetMin);
-    const weekdayIdx = getLibyaWeekdayIndex(now);
+    const weekdayIdx = getLibyaWeekdayIndex(new Date());
     const upcomingDay = weekdayIdx >= 1 && weekdayIdx <= 3 ? 'الخميس' : 'الاثنين';
     fireAlarm({
       kind: 'mon_thu_fasting',
       title: `تذكير بصيام يوم ${upcomingDay}`,
-      body: `يظهر هذا التنبيه كل أحد وأربعاء قبل صلاة العشاء بـ 10 دقائق (${alertTime12h} في ${dailyPrayers.city.name} بتوقيت ليبيا) لتذكيرك بتبييت نية صيام الاثنين والخميس.`,
+      body: `يظهر هذا التنبيه كل أحد وأربعاء قبل صلاة العشاء بـ 10 دقائق (${alertTime12h} في ${alarmPrayerSnapshot.city.name} بتوقيت ليبيا) لتذكيرك بتبييت نية صيام الاثنين والخميس.`,
       timeLabel: alertTime12h,
       isTest: true,
     });
-  }, [fireAlarm, dailyPrayers.prayers, dailyPrayers.city.name, now]);
+  }, [fireAlarm, alarmPrayerSnapshot]);
 
   const testFridayDuaAlarm = useCallback(() => {
-    const maghribEntry = dailyPrayers.prayers.find((p) => p.id === 'maghrib');
+    const maghribEntry = alarmPrayerSnapshot.prayers.find((p) => p.id === 'maghrib');
     const leadMins = reminders.fridayDuaMinutesBeforeMaghrib || 30;
     const targetMin = maghribEntry
       ? (maghribEntry.minutes - leadMins + 1440) % 1440
@@ -872,14 +872,13 @@ export function useAdhkarStore() {
       kind: 'friday_dua',
       chapterId: 'ts-6-istighfar-tawbah',
       title: 'ساعة الاستجابة قبل مغرب الجمعة',
-      body: `تذكير كل جمعة قبل صلاة المغرب بـ ${leadMins} دقيقة (${alertTime12h} في ${dailyPrayers.city.name} بتوقيت ليبيا) بأن هذا الوقت مستجاب فيه الدعاء بإذن الله.`,
+      body: `تذكير كل جمعة قبل صلاة المغرب بـ ${leadMins} دقيقة (${alertTime12h} في ${alarmPrayerSnapshot.city.name} بتوقيت ليبيا) بأن هذا الوقت مستجاب فيه الدعاء بإذن الله.`,
       timeLabel: alertTime12h,
       isTest: true,
     });
   }, [
     fireAlarm,
-    dailyPrayers.prayers,
-    dailyPrayers.city.name,
+    alarmPrayerSnapshot,
     reminders.fridayDuaMinutesBeforeMaghrib,
   ]);
 
@@ -889,11 +888,11 @@ export function useAdhkarStore() {
     fireAlarm({
       kind: 'friday_kahf',
       title: 'تذكير بقراءة سورة الكهف',
-      body: `يظهر هذا التنبيه كل يوم جمعة الساعة ${alertTime12h} بتوقيت ليبيا (${dailyPrayers.city.name}) لتذكيرك بقراءة سورة الكهف واغتنام نورها ما بين الجمعتين.`,
+      body: `يظهر هذا التنبيه كل يوم جمعة الساعة ${alertTime12h} بتوقيت ليبيا (${alarmPrayerSnapshot.city.name}) لتذكيرك بقراءة سورة الكهف واغتنام نورها ما بين الجمعتين.`,
       timeLabel: alertTime12h,
       isTest: true,
     });
-  }, [fireAlarm, dailyPrayers.city.name, reminders.fridayKahfTime]);
+  }, [fireAlarm, alarmPrayerSnapshot.city.name, reminders.fridayKahfTime]);
 
   const addCustomAdhkarReminder = useCallback(
     (chapterId: string, timeHHMM: string, note?: string) => {

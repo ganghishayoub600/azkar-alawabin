@@ -1,19 +1,42 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# أذكار الأوابين (`com.azkar.alawabin`)
 
-# Run and deploy your AI Studio app
+تطبيق أذكار عربي متكامل يعمل **دون اتصال بالإنترنت** على الويب وأندرويد (عبر Capacitor):
 
-This contains everything you need to run your app locally.
-https://ai.studio/apps/a45eaf3a-8f40-4d0b-b27e-f61ebe3584b0
+- **١٣٦ باباً من الأذكار والأدعية بالتشكيل الكامل** مع وضع القراءة المركّز وتقدّم اليوم والمفضلة.
+- **مواقيت الصلاة وصلاة الضحى وقيام الليل بتوقيت ليبيا** ومنبّهات الأيام البيض وصيام الاثنين والخميس وساعة الجمعة وسورة الكهف.
+- **السبحة الإلكترونية** مع أهداف قابلة للتخصيص وإضافة أذكار شخصية ومؤثرات صوتية مدمجة عبر Web Audio.
+- **بوصلة القبلة** بالاعتماد على حساس الاتجاه والموقع الجغرافي للمدن الليبية.
+- **تخصيص كامل للمظهر** (الوضع الفاتح والداكن، ٦ ألوان، خط أميري أو شهرزاد، التحكم بحجم الخط وتباعد الأسطر).
 
-## Run Locally
+## التقنيات المستخدمة
 
-**Prerequisites:**  Node.js
+- **React 19** + **TypeScript (strict)**
+- **Vite 8** (Rolldown) + **Tailwind CSS v4**
+- **Capacitor 8** (Android `minSdk 24` — `targetSdk 36`)
+- **Lucide React** + **@fontsource** (`Amiri`, `Scheherazade New`, `Tajawal`)
 
+## التشغيل والتطوير محلياً
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+```bash
+npm install
+npm run dev
+```
+
+### أوامر التحقق والبناء
+
+```bash
+npm run lint        # فحص TypeScript الصارم (tsc --noEmit)
+npm run build       # بناء حزمة الإنتاج في dist/
+npm run android:sync # بناء الويب ومزامنة مشروع أندرويد
+```
+
+### بناء نسخة أندرويد (APK)
+
+```bash
+cd android
+sh ./gradlew assembleDebug assembleRelease --no-daemon
+```
+
+## الإصدارات التلقائية
+
+دفع أي وسم إصدار يبدأ بـ `v*` (مثل `v1.0.0`) أو تشغيل المسار يدوياً يشغّل [`.github/workflows/android-release.yml`](./.github/workflows/android-release.yml) لبناء التطبيق ونشر ملف APK تلقائياً في صفحة **GitHub Releases**.
